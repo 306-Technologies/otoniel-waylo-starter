@@ -1,0 +1,28 @@
+type: object
+description: A named set of permissions. System roles are seeded and can't be deleted. A Super Admin role can do everything and its permissions can't be changed.
+required: [id, name, description, is_super_admin, is_system, permissions, user_count, created_at, updated_at]
+properties:
+  id:
+    type: string
+  name:
+    type: string
+  description:
+    type:
+      - string
+      - "null"
+  is_super_admin:
+    type: boolean
+  is_system:
+    type: boolean
+  permissions:
+    type: array
+    items:
+      type: string
+  user_count:
+    type: integer
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

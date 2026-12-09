@@ -1,0 +1,12 @@
+type: object
+description: The rows that matched, ready for `POST /store/carts/{id}/line-items/bulk`, and the rows that didn't.
+required: [lines, errors]
+properties:
+  lines:
+    type: array
+    items:
+      $ref: ./QuickOrderLine.yaml
+  errors:
+    type: array
+    items:
+      $ref: ./QuickOrderRowError.yaml

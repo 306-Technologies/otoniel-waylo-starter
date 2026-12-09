@@ -1,0 +1,23 @@
+{
+  "name": "create-waylo-commerce",
+  "version": "0.1.2",
+  "description": "Create a Waylo Commerce store: clones the repo and runs its setup. Usage: npm create waylo-commerce@latest my-store",
+  "type": "module",
+  "bin": {
+    "create-waylo-commerce": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "args.mjs"
+  ],
+  "scripts": {
+    "test:unit": "node --test tests/*.test.mjs",
+    "lint": "node --check index.mjs && node --check args.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

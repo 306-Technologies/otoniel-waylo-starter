@@ -1,0 +1,74 @@
+type: object
+description: |
+  A quote with its draft order, buyer, company, source cart, and messages.
+  `draft_order` holds the lines as they stand, without the merchant's open
+  edit; the preview shows them as quoted.
+required:
+  - id
+  - status
+  - company_id
+  - customer_id
+  - cart_id
+  - draft_order_id
+  - order_change_id
+  - expires_at
+  - accepted_at
+  - customer
+  - company
+  - messages
+  - cart
+  - draft_order
+  - created_at
+  - updated_at
+properties:
+  id:
+    type: string
+  status:
+    $ref: ./QuoteStatus.yaml
+  company_id:
+    type: string
+  customer_id:
+    type: string
+  cart_id:
+    type: string
+    description: The cart the quote was requested from. It can't be checked out.
+  draft_order_id:
+    type: string
+    description: The native draft order holding the quote's lines. Becomes the order's `id` on acceptance.
+  order_change_id:
+    type: string
+    description: The native order edit holding the merchant's changes. Opened when the quote is created, confirmed on acceptance.
+  expires_at:
+    type:
+      - string
+      - "null"
+    format: date-time
+    description: Set when the merchant sends the quote, from the `quote.validity_days` setting. Cleared when the buyer asks for changes.
+  accepted_at:
+    type:
+      - string
+      - "null"
+    format: date-time
+  customer:
+    $ref: ./QuoteCustomer.yaml
+  company:
+    $ref: ./QuoteCompany.yaml
+  cart:
+    type: object
+    required:
+      - id
+    properties:
+      id:
+        type: string
+  messages:
+    type: array
+    items:
+      $ref: ./QuoteMessage.yaml
+  draft_order:
+    $ref: ./QuoteOrder.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

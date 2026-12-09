@@ -1,0 +1,11 @@
+description: One product from the file with everything read from it.
+allOf:
+  - $ref: ./ImportProduct.yaml
+  - type: object
+    required: [data]
+    properties:
+      data:
+        description: The product as read from the file. `null` when the file's rows couldn't be read as a product (`skip` or `error`).
+        oneOf:
+          - $ref: ./ImportProductData.yaml
+          - type: "null"

@@ -1,0 +1,24 @@
+type: object
+description: |
+  The body a webhook action POSTs. Delivered at least once: dedupe on `id`. Headers follow Standard Webhooks:
+  `webhook-id` (the delivery id), `webhook-timestamp` (Unix seconds) and `webhook-signature`
+  (`v1,` plus base64 HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>`, keyed with the secret after `whsec_`, base64-decoded).
+  New fields may be added in v1.
+required: [id, type, version, timestamp, data]
+properties:
+  id:
+    type: string
+    description: The event id. The same for every action and retry of one event.
+  type:
+    type: string
+    description: The event name, or `automation.test` for a test.
+  version:
+    type: string
+    const: v1
+  timestamp:
+    type: string
+    format: date-time
+  data:
+    type: object
+    description: The event's record as it was when the event was handled, with the event's `fields`.
+    additionalProperties: true

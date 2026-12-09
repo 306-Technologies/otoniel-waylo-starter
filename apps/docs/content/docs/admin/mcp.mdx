@@ -1,0 +1,77 @@
+---
+title: MCP server
+description: Connect Claude Code or another MCP client to your store by signing in, as staff or as a buyer, limited by what you can already do.
+---
+
+Waylo Commerce serves the [Model Context Protocol](https://modelcontextprotocol.io), so an AI client can look things up in your store and make changes for you. It works through the same admin and store routes as every other client, so their validation and [staff access](/docs/admin/staff-access) rules apply.
+
+There are two endpoints:
+
+| Endpoint | For | Signs in as |
+|---|---|---|
+| `/mcp/admin` | Staff | Your staff account. The client can do what your role allows in the dashboard. |
+| `/mcp/store` | Buyers | Your customer account. The client works with your own account and company. |
+
+## Connect
+
+Add the endpoint to Claude Code, then sign in when it asks:
+
+```bash
+claude mcp add --transport http waylo https://your-store.example/mcp/admin
+```
+
+Run `/mcp` in Claude Code and choose **Authenticate**. A browser page opens on your store, names the client, and asks you to sign in with your email and password. Nothing to paste: the client gets its own token, which lasts an hour and renews itself for up to 30 days. Buyers do the same with `/mcp/store`.
+
+For a local store, use `http://localhost:9000/mcp/admin`. Any MCP client that supports Streamable HTTP and OAuth sign-in connects the same way.
+
+<Callout>
+  Accounts that sign in with another provider (such as Google) or need a second sign-in step can't use the sign-in page yet.
+</Callout>
+
+## Who can connect
+
+- **Staff** need the **MCP connections** access under **Settings > Access control**: *View* to connect and read, *Edit* to make changes. Super Admins have both. A role can use the dashboard while its MCP sessions stay read-only.
+- Within that, every call is decided by your role exactly as in the dashboard. What you can't do there, the client can't do either.
+- **Buyers** reach only store routes, signed in as themselves: their company, approval requests, quotes, carts and orders. They can never reach the admin.
+- Some routes are off limits through MCP for everyone: roles, API keys, invites, users, automations, workflow runs and the MCP connections themselves, and reading invites, API keys, notifications or automation deliveries.
+
+## Confirmation
+
+Before anything that moves money or deletes data, the client has to ask you first. That covers refunds, payment captures, marking payments as paid, order cancels, credit lines and transfers, completing returns, claims and exchanges, confirming order edits, converting draft orders, price list, tax rule and company credit changes, and every delete. For buyers it covers placing an order, accepting a quote, deciding an approval and changing an employee or their spending limit.
+
+The client gets a summary of the action and a one-time code that works for five minutes, only for that exact action. It should show you the summary and wait for your yes. A client you don't trust could skip asking, so only connect clients you trust, and check the address the sign-in page says it returns to.
+
+<Callout type="warn">
+  Confirmation covers money and deletions, not every change your role allows. Text your buyers wrote (company names, quote and approval messages, addresses) reaches the AI and can steer what it asks for next, so read what the client proposes before you agree. Store data the client reads, including customer details, goes to its AI provider. Give the *Edit* level of MCP connections only to roles that need it.
+</Callout>
+
+## Disconnect and audit
+
+- Staff see and disconnect their own clients under **Profile**. Buyers do it on the **AI clients** page of their account.
+- Super Admins see and disconnect everyone's clients under **Settings > MCP server**, and the list of every MCP call: who, through which client, which route and how it ended, filtered by person and date. Calls are kept for 90 days. Request bodies and query values are never stored.
+- Each person can make 120 calls a minute on `/mcp/admin` and 30 on `/mcp/store`.
+
+## Tools
+
+| Tool | Does |
+|---|---|
+| `search_api` | Finds routes by keywords, both the standard commerce routes and the B2B ones (companies, quotes, approvals). Returns the path, the parameters and the body fields to send. |
+| `call_admin_api` | Calls an `/admin` route as you, for example `GET /admin/orders`. Staff only. |
+| `call_store_api` | Calls a `/store` route: as you on `/mcp/store`, as a guest shopper on `/mcp/admin`. |
+
+Ask in plain language, for example "list the five newest companies" or "which of my quotes are waiting for me". The client searches for the right route and calls it.
+
+## Secret API keys
+
+For unattended automation, `/mcp/admin` also accepts an admin secret API key instead of a sign-in:
+
+```bash
+claude mcp add --transport http waylo https://your-store.example/mcp/admin \
+  --header "Authorization: Basic sk_your_token"
+```
+
+A key isn't limited by staff roles, so its MCP calls are read-only until a Super Admin turns on **Allow changes with a secret API key** under **Settings > MCP server** (the `mcp.allow_writes` setting). Even then it only creates and updates companies, customers and their addresses, draft products, and new categories, tags and types. `/mcp` still accepts keys for one release; move to `/mcp/admin`.
+
+## Errors
+
+A call returns the route's status and response. When the route answers with an error, the tool reports it with the same status and message, so the client can correct the request. Responses over 100,000 characters are cut short; ask for fewer fields or a smaller `limit`.

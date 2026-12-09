@@ -1,0 +1,21 @@
+type: object
+additionalProperties: false
+description: What the rule applies to. A line matches when its product is listed, or has any of the listed types, categories or tags. Empty lists, or no object, mean every product.
+properties:
+  product_ids:
+    type: array
+    description: Only for `per_measure` rules; other methods refuse it.
+    items:
+      type: string
+  product_type_ids:
+    type: array
+    items:
+      type: string
+  category_ids:
+    type: array
+    items:
+      type: string
+  tag_ids:
+    type: array
+    items:
+      type: string

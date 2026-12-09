@@ -1,0 +1,81 @@
+---
+title: Spending limits
+description: Per-employee budgets that reset each period and are enforced at checkout.
+---
+
+A spending limit caps how much one employee can order in a period, so buyers can order on their own within a budget. Limits are checked on the server when a cart is completed. Storefronts read them only to show the buyer where they stand.
+
+## Limits
+
+An employee has at most one limit per currency:
+
+| Field | Meaning |
+|---|---|
+| `amount` | The most they can spend in the period, in major units (`49.99`). |
+| `currency_code` | The currency the limit applies to. |
+| `period` | How often it resets. `null` uses the company or tenant `spending.default_period`. |
+
+No limit in a currency means no limit row, not an amount of `0`. An employee's limits are on every employee response as `spending_limits`.
+
+## Periods
+
+| Period | Resets |
+|---|---|
+| `daily` | At midnight. |
+| `weekly` | At midnight on `spending.week_starts_on` (Monday by default). |
+| `monthly` | On the 1st. |
+| `quarterly` | On 1 January, April, July and October. |
+| `yearly` | On 1 January. |
+| `none` | Never. Every order counts. |
+
+Periods start at midnight in the `spending.timezone` setting, not the server's or the buyer's time zone.
+
+## What counts as spend
+
+Spend in a period is the total at placement of the buyer's orders in that currency, except canceled orders and quote drafts. Canceling an order frees its amount. Orders in other currencies never count, because currencies aren't converted.
+
+Refunds and order edits after placement don't change spend.
+
+## At checkout
+
+When a company buyer completes a cart, the cart total plus their spend in the period must not be more than their limit in the cart's currency. A cart that lands exactly on the limit passes.
+
+| Situation | Result |
+|---|---|
+| Within the limit, or no limit in the cart's currency | Order placed |
+| Over the limit | `spending_limit_exceeded` (400), with the amount left in the message |
+| No limit in the cart's currency, a limit in another, and `spending.require_limit_currency_match` on | `spending_limit_currency_mismatch` (400) |
+
+`spending.over_limit_action` decides what happens to a cart over the limit: `block` refuses it with `spending_limit_exceeded`, and `require_approval` (the default) sends it to [approval](/docs/b2b/approvals) instead, so checkout fails with `approval_required` until an approver approves it.
+
+## Reading a buyer's spending
+
+[`GET /store/companies/me/spending`](/docs/store-api/companies/storeGetMySpending) returns the signed-in buyer's `limit`, `spent`, `remaining`, `period`, and the period's start and end. Pass `currency_code`, usually the cart's. It defaults to the company's currency. Any active employee can read their own.
+
+```bash
+curl "http://localhost:9000/store/companies/me/spending?currency_code=usd" \
+  -H "x-publishable-api-key: pk_..." \
+  -H "Authorization: Bearer <token>"
+```
+
+`limit` and `remaining` are `null` when the buyer has no limit in that currency. Use these to show a budget or disable the checkout button. The backend runs the check again at checkout.
+
+## Setting limits
+
+| Action | Store (needs `manage_employees`) | Admin |
+|---|---|---|
+| Set a limit | [`POST /store/companies/me/employees/{id}/spending-limits`](/docs/store-api/companies/storeSetMyCompanyEmployeeSpendingLimit) | [`POST /admin/companies/{id}/employees/{employee_id}/spending-limits`](/docs/admin-api/companies/adminSetCompanyEmployeeSpendingLimit) |
+| Remove a limit | [`DELETE .../spending-limits/{currency_code}`](/docs/store-api/companies/storeDeleteMyCompanyEmployeeSpendingLimit) | [`DELETE .../spending-limits/{currency_code}`](/docs/admin-api/companies/adminDeleteCompanyEmployeeSpendingLimit) |
+
+Setting a limit replaces the employee's limit in that currency and leaves other currencies alone. Both actions emit `employee.updated`.
+
+Buyers follow the same rules as role changes: they can't set their own limit (`self_modification`), and only an owner can set an owner's (`owner_required`). Merchants can set anyone's.
+
+```bash
+curl -X POST http://localhost:9000/admin/companies/comp_123/employees/emp_456/spending-limits \
+  -u "sk_...:" \
+  -H "Content-Type: application/json" \
+  -d '{ "amount": 5000, "currency_code": "usd", "period": "monthly" }'
+```
+
+In the admin, open a company, then use **Spending limits** in an employee's menu. A customer's page also shows their limits in the Company card, with a link to manage them. Buyers see their own limit, spend and next reset on their account profile.

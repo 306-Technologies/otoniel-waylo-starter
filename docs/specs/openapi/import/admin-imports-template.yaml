@@ -1,0 +1,28 @@
+get:
+  tags: [Imports]
+  operationId: getAdminImportTemplate
+  summary: Download the Waylo Commerce template
+  description: |
+    The CSV template for the `waylo` format ([contract](../../import/README.md)): one row per variant, rows of
+    one product sharing `Handle`, with two example products. Use it for OpenCart or any platform without a supported
+    export. Needs `import:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The template.
+      content:
+        text/csv:
+          schema:
+            type: string
+          example: |
+            Handle,Title,Description,Status,SKU,Barcode,Price,Stock,Weight (g),Option 1 Name,Option 1 Value,Option 2 Name,Option 2 Value,Option 3 Name,Option 3 Value,Images,Categories,Tags
+            classic-tee,Classic Tee,Soft cotton tee.,published,TEE-S,,19.99,25,180,Size,S,,,,,https://example.com/tee.jpg,Clothing > Shirts,cotton
+            classic-tee,,,,TEE-M,,19.99,40,190,Size,M,,,,,,,
+            canvas-tote,Canvas Tote,Sturdy everyday bag.,draft,TOTE-1,0123456789012,24.50,10,350,,,,,,,https://example.com/tote.jpg|https://example.com/tote-2.jpg,Bags|Accessories > Bags,canvas|eco
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

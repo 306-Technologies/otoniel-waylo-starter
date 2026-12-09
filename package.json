@@ -1,0 +1,61 @@
+{
+  "name": "@waylo-commerce/monorepo",
+  "private": true,
+  "description": "Waylo Commerce monorepo",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@waylo-commerce/api",
+    "dev:web": "turbo run dev --filter=@waylo-commerce/web",
+    "dev:cms": "turbo run dev --filter=@waylo-commerce/cms",
+    "dev:docs": "turbo run dev --filter=@waylo-commerce/docs",
+    "waylo:setup": "node scripts/setup.mjs",
+    "dev:plugins:build": "turbo run build --filter='./plugins/*'",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @waylo-commerce/api exec medusa db:migrate",
+    "cms:migrate": "pnpm --filter @waylo-commerce/cms payload migrate",
+    "seed": "pnpm --filter @waylo-commerce/api run seed",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test:unit",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "lefthook install",
+    "test:integration": "turbo run test:integration:modules test:integration:http --concurrency=1",
+    "changeset": "changeset",
+    "licences:check": "node scripts/check-licences.mjs",
+    "licences:write": "node scripts/check-licences.mjs --write",
+    "specs:lint": "redocly lint --config docs/specs/openapi/redocly.yaml && node scripts/check-event-schemas.mjs",
+    "specs:bundle": "redocly bundle docs/specs/openapi/store.yaml -o docs/specs/openapi/dist/store.json && redocly bundle docs/specs/openapi/admin.yaml -o docs/specs/openapi/dist/admin.json",
+    "specs:types": "openapi-typescript docs/specs/openapi/dist/store.json -o packages/types/src/generated/store-api.ts && openapi-typescript docs/specs/openapi/dist/admin.json -o packages/types/src/generated/admin-api.ts",
+    "specs:generate": "pnpm specs:bundle && pnpm specs:types && node plugins/mcp/scripts/build-operations.mjs waylo",
+    "specs:check": "pnpm specs:lint && pnpm specs:generate && git diff --exit-code -- packages/types/src/generated plugins/mcp/src/mcp/operations"
+  },
+  "devDependencies": {
+    "@changesets/cli": "2.29.7",
+    "@medusajs/eslint-plugin": "2.22.0",
+    "@redocly/cli": "2.58.1",
+    "@types/node": "^22.0.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "eslint": "^9.39.4",
+    "jiti": "^2.7.0",
+    "lefthook": "2.1.16",
+    "openapi-typescript": "7.13.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.6.1",
+    "typescript": "5.9.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "19.0.5",
+      "@types/react-dom": "19.0.5",
+      "tsconfig-paths": "^4.2.0"
+    }
+  },
+  "packageManager": "pnpm@8.15.9",
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

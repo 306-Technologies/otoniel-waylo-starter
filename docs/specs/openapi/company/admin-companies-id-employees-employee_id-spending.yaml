@@ -1,0 +1,59 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: employee_id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminGetCompanyEmployeeSpending
+  summary: Get an employee's spending in the current period
+  description: |
+    The employee's limit, spend, and remaining amount in one currency for the
+    current period, worked out the same way as at checkout.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: currency_code
+      in: query
+      required: false
+      description: ISO 4217 code. Defaults to the company's currency.
+      schema:
+        type: string
+        pattern: "^[a-zA-Z]{3}$"
+  responses:
+    "200":
+      description: Spending
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - spending
+            properties:
+              spending:
+                $ref: ../components/schemas/EmployeeSpending.yaml
+          example:
+            spending:
+              currency_code: eur
+              limit: 100
+              period: monthly
+              period_start: "2026-10-01T04:00:00.000Z"
+              period_end: "2026-11-01T04:00:00.000Z"
+              spent: 40
+              remaining: 60
+              over_limit_action: require_approval
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

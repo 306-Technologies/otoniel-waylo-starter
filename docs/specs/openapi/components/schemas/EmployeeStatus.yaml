@@ -1,0 +1,6 @@
+type: string
+description: "`invited` is reserved for invites, which are not in Phase 1."
+enum:
+  - invited
+  - active
+  - removed

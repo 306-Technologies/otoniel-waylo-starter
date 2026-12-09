@@ -1,0 +1,8 @@
+description: The caller is not signed in, or the credentials are invalid.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml
+    example:
+      type: unauthorized
+      message: Unauthorized

@@ -1,0 +1,46 @@
+---
+title: Customers
+description: Customers, customer groups, and addresses.
+---
+
+A **customer** is a buyer. In Waylo Commerce a customer who works for a business is also an [employee of a company](/docs/b2b/companies), but the customer record is still the core one.
+
+## Registered and guest customers
+
+| | `has_account` | How it is created |
+|---|---|---|
+| Guest | `false` | Placing an order with an email and no sign-in. |
+| Registered | `true` | Signing up, or created by a merchant. |
+
+A guest and a registered customer can share an email. They are separate records.
+
+## Signing up
+
+1. Get a registration token from `POST /auth/customer/emailpass/register`.
+2. [Create the customer](/docs/core-store-api/customers/PostCustomers) with that token.
+3. Sign in with `POST /auth/customer/emailpass` to get a token for later requests.
+
+To sign up a business, use [company signup](/docs/store-api/companies/storeCreateCompany) instead. It creates the customer and the company together. See [Authentication](/docs/authentication).
+
+## Customer groups
+
+A **customer group** is a set of customers that share prices or promotions.
+
+- Groups are managed on admin routes only. Buyers can't see or change their groups.
+- [Price lists](/docs/commerce/pricing) and [promotions](/docs/commerce/promotions) target groups with the `customer.groups.id` rule.
+- Group names are unique.
+
+<Callout>
+  Every company has its own customer group, created with the company and named after it. Adding or removing an employee updates the group. Don't change a company group's members by hand; manage employees instead.
+</Callout>
+
+## Addresses
+
+- A customer has a list of addresses. One can be `is_default_shipping` and one `is_default_billing`.
+- Customer addresses are personal. Company addresses (shared by all employees) are on the [company address routes](/docs/store-api/companies/storeListMyCompanyAddresses).
+- A cart copies an address when you set it, so later edits to the saved address don't change past orders.
+
+## Routes
+
+- [Get](/docs/core-store-api/customers/GetCustomersMe) and [update](/docs/core-store-api/customers/PostCustomersMe) the signed-in customer, and [manage addresses](/docs/core-store-api/customers/GetCustomersMeAddresses) (store)
+- [Customers](/docs/core-admin-api/customers/GetCustomers), [customer groups](/docs/core-admin-api/customer-groups/GetCustomerGroups), and [set a customer's groups](/docs/core-admin-api/customers/PostCustomersIdCustomerGroups) (admin)

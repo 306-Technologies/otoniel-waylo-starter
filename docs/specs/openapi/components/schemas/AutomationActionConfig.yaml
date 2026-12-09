@@ -1,0 +1,26 @@
+type: object
+additionalProperties: false
+description: |
+  Settings for the action's type. `webhook`: `url` (https). `email`: `to` (addresses) and `template` (the email
+  provider's template id). `slack`: `webhook_url` (a `https://hooks.slack.com/` URL, write-only) and `text`.
+  `text` may use `{{data.<field>}}` placeholders from the event's fields.
+properties:
+  url:
+    type: string
+    format: uri
+    writeOnly: true
+  to:
+    type: array
+    maxItems: 20
+    items:
+      type: string
+      format: email
+  template:
+    type: string
+  webhook_url:
+    type: string
+    format: uri
+    writeOnly: true
+  text:
+    type: string
+    maxLength: 2000

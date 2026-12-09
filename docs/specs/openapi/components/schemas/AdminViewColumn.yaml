@@ -1,0 +1,43 @@
+type: object
+description: |
+  One column of a configurable admin table, in the shape of Medusa's
+  `/admin/views/{entity}/columns` response. The admin uses it to list the
+  columns a user can show, hide and reorder, and saves those choices as
+  views through Medusa's view configuration routes.
+required:
+  - id
+  - field
+  - name
+  - data_type
+  - sortable
+  - hideable
+  - default_visible
+properties:
+  id:
+    type: string
+    description: Same as `field`.
+  field:
+    type: string
+    description: The response field the column shows.
+  name:
+    type: string
+    description: Column header.
+  data_type:
+    type: string
+    enum: [string, number, boolean, date, currency, enum, object]
+  category:
+    type: string
+    enum: [identifier, timestamp, status, metric, relationship, metadata, field, computed]
+  sortable:
+    type: boolean
+    description: Whether the list route accepts `?order=` on this field.
+  hideable:
+    type: boolean
+  default_visible:
+    type: boolean
+    description: Shown before the user saves a view.
+  default_order:
+    type: integer
+    description: Position before the user reorders columns. Lower comes first.
+  context:
+    type: string

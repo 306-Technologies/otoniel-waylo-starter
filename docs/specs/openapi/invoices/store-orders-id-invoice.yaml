@@ -1,0 +1,49 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Order ID
+    schema:
+      type: string
+get:
+  tags:
+    - Invoices
+  operationId: storeGetOrderInvoice
+  summary: Get an order's invoice
+  description: |
+    The invoice of an order the signed-in customer placed, or `null` when none was issued yet. Employees with
+    `view_company_orders` in an active membership also see the invoices of their company's orders.
+
+    Errors: 404 when the order doesn't exist or isn't visible to the caller.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  responses:
+    "200":
+      description: The invoice, or `null`
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoice]
+            properties:
+              invoice:
+                oneOf:
+                  - $ref: ../components/schemas/Invoice.yaml
+                  - type: "null"
+          example:
+            invoice:
+              id: inv_01JE2K8M4P
+              order_id: order_01JE2K7Q8R
+              number: INV-000042
+              display_number: 42
+              status: latest
+              issued_at: "2026-12-03T10:15:00.000Z"
+              generated_at: "2026-12-03T10:15:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

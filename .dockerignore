@@ -1,0 +1,32 @@
+# Images build their own dependencies and output.
+node_modules
+**/node_modules
+**/.medusa
+**/.next
+**/.output
+**/.turbo
+**/dist
+**/coverage
+*.tsbuildinfo
+
+# Local env files hold secrets. Deploy-time values come from the platform.
+**/.env
+**/.env.*
+!**/.env.template
+
+.git
+.github
+.claude
+.agents
+.changeset
+.vscode
+**/.DS_Store
+**/*.log
+docs
+!docs/specs/openapi
+
+# Local-only files that must never reach an image.
+**/*.pem
+**/*.key
+**/.envrc
+**/*.local.md

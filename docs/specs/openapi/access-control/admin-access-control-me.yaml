@@ -1,0 +1,32 @@
+get:
+  tags: [Access Control]
+  operationId: getAdminAccessControlMe
+  summary: Get my access
+  description: Returns the signed-in user's roles and permissions, so the admin can hide what they can't use. Every admin user can call it.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The caller's access.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [access]
+            properties:
+              access:
+                $ref: ../components/schemas/AdminAccess.yaml
+          example:
+            access:
+              user_id: user_01JC4K1Z2P
+              is_super_admin: false
+              granted: [orders:view, companies:view, companies:edit]
+              roles:
+                - id: acrole_01JC4K2M8N
+                  name: Sales
+                  is_super_admin: false
+              uses_fallback_role: false
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml

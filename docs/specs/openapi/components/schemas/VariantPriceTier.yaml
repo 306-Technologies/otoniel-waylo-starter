@@ -1,0 +1,21 @@
+type: object
+description: |
+  The unit price the caller pays for a line of `min_quantity` to `max_quantity` units of the variant, as the cart would
+  price it. `max_quantity` is `null` on the last tier.
+required: [variant_id, currency_code, min_quantity, max_quantity, amount]
+properties:
+  variant_id:
+    type: string
+  currency_code:
+    type: string
+  min_quantity:
+    type: integer
+    minimum: 1
+  max_quantity:
+    type:
+      - integer
+      - "null"
+    minimum: 1
+  amount:
+    type: number
+    description: Unit price in major units, the same figure as `calculated_price.calculated_amount`.

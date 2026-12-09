@@ -1,0 +1,82 @@
+---
+title: B2B settings
+description: Every tenant setting, its default, and what it controls.
+---
+
+B2B rules are tenant settings with defaults, never code. The backend stores only the settings a merchant has changed. Every other key falls back to its default.
+
+## Settings
+
+| Key | Type | Default | Controls |
+|---|---|---|---|
+| `company.signup_requires_approval` | boolean | `false` | Companies from [signup](/docs/b2b/signup) start `pending` until a merchant approves them. |
+| `company.default_role` | `admin`, `buyer`, or `viewer` | `buyer` | Role for [employees](/docs/b2b/employees) added without one. |
+| `company.role_permissions` | Permission lists for `admin`, `buyer`, `viewer` | See [roles](/docs/b2b/companies#roles-and-permissions) | What each role can do. `owner` always has every permission and can't be set. |
+| `company.invite_ttl_hours` | integer, 1 or more | `168` | Hours before a company invite expires. |
+| `catalog.visibility` | `public`, `login_to_see_prices`, or `login_to_view` | `public` | Who can browse the catalog and see prices. |
+| `catalog.mode` | `commerce` or `catalog_only` | `commerce` | `catalog_only` turns off cart and checkout. |
+| `quote.enabled` | boolean | `true` | Buyers can request and use [quotes](/docs/b2b/quotes). Off refuses every store quote route. |
+| `quote.validity_days` | integer, 1 or more | `30` | Days a sent quote stays valid before it expires. |
+| `spending.default_period` | `none`, `daily`, `weekly`, `monthly`, `quarterly`, or `yearly` | `monthly` | Reset period for [spending limits](/docs/b2b/spending-limits) that don't set their own. |
+| `spending.week_starts_on` | `monday` or `sunday` | `monday` | First day of a weekly period. |
+| `spending.timezone` | IANA time zone | `America/New_York` | Time zone in which periods start at midnight. |
+| `spending.over_limit_action` | `block` or `require_approval` | `require_approval` | What happens to a cart over the limit: refuse it, or send it to [approval](/docs/b2b/approvals). |
+| `spending.require_limit_currency_match` | boolean | `false` | Refuse checkout in a currency the buyer has no limit in, when they have one in another. |
+| `approval.enabled` | boolean | `false` | Carts need [approval](/docs/b2b/approvals) from the company before checkout. |
+| `approval.threshold_amount` | amount per currency, for example `{ "usd": 1000 }` | `{}` | Cart total from which approval is needed. A currency not listed needs approval for every cart. |
+| `approval.required_approvals` | integer, 1 or more | `1` | Approvals a request needs. |
+| `approval.request_ttl_hours` | integer, 1 or more | `72` | Hours before a pending request expires. |
+| `approval.allow_self_approval` | boolean | `false` | Approvers can decide their own requests. |
+| `mcp.allow_writes` | boolean | `false` | MCP clients connected with a secret API key may make changes (`POST` and `DELETE` calls). Off means read-only. Staff signed in as themselves are limited by their role instead. See [MCP server](/docs/admin/mcp). |
+| `mcp.store_publishable_key` | publishable key or `null` | `null` | The publishable key MCP store calls use, which picks the sales channel buyers see through MCP. `null` uses the oldest active key. |
+
+`company.role_permissions` must list all three roles, with no permission repeated. The permissions are `manage_company`, `manage_employees`, `manage_billing`, `approve`, `view_company_orders`, `view_company_quotes`, and `shop`.
+
+<Callout type="warn">
+  Only `company.signup_requires_approval`, `company.default_role`, `company.role_permissions`, and the `quote.*`, `spending.*`, `approval.*` and `mcp.*` settings take effect today. The others are in the contract for features still being built (invites, gated catalog), and changing them has no effect yet.
+</Callout>
+
+## Store and admin visibility
+
+| Who | Route | Sees |
+|---|---|---|
+| Merchants | [`GET /admin/b2b-settings`](/docs/admin-api/b2b-settings/getAdminB2BSettings) | Every setting, with defaults merged |
+| Storefronts | [`GET /store/b2b-settings`](/docs/store-api/b2b-settings/getStoreB2BSettings) | `catalog.visibility`, `catalog.mode`, and `quote.enabled` only |
+
+Storefronts use the public settings as UI hints, such as hiding prices or the quote button. The backend enforces every rule whatever the client shows.
+
+[`POST /admin/b2b-settings`](/docs/admin-api/b2b-settings/updateAdminB2BSettings) changes the settings you send and leaves the rest alone. It emits `b2b-setting.updated` with the changed keys. It doesn't take the `mcp.*` settings: only a Super Admin changes those, with [`POST /admin/mcp/settings`](/docs/admin-api/mcp/updateAdminMcpSettings) or under **Settings > MCP server**.
+
+<Callout>
+  `GET /store/b2b-settings` is in the API contract but the backend doesn't serve it yet.
+</Callout>
+
+## Company overrides
+
+A merchant can override some settings for one company, with `settings_override` on [`POST /admin/companies/{id}`](/docs/admin-api/companies/adminUpdateCompany). It replaces the company's whole override object, with no merge, so always send every override the company should keep. Send `null` to clear them all.
+
+| Key | Override |
+|---|---|
+| `company.default_role` | Replaces the tenant default for this company. |
+| `company.role_permissions` | Replaces the list for each role it names. Roles left out keep the tenant list. |
+| `quote.validity_days` | Replaces the tenant default for this company. |
+| `spending.default_period` | Replaces the tenant default for this company. |
+| `spending.over_limit_action` | Replaces the tenant default for this company. |
+| `spending.require_limit_currency_match` | Replaces the tenant default for this company. |
+| `approval.*` | Each key replaces the tenant default for this company. |
+
+Any other key is rejected, and so is `owner` in `company.role_permissions`. Buyers can't read or change overrides.
+
+```bash
+curl -X POST http://localhost:9000/admin/companies/comp_123 \
+  -u "sk_...:" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "settings_override": {
+      "company.default_role": "viewer",
+      "company.role_permissions": { "buyer": ["shop", "view_company_orders"] }
+    }
+  }'
+```
+
+This sets both overrides. Sending only `company.role_permissions` later would drop the `company.default_role` override.

@@ -1,0 +1,34 @@
+type: object
+description: A message from the buyer (`customer_id` set) or the merchant (`admin_id` set).
+required:
+  - id
+  - text
+  - item_id
+  - admin_id
+  - customer_id
+  - created_at
+properties:
+  id:
+    type: string
+  text:
+    type: string
+  item_id:
+    type:
+      - string
+      - "null"
+    description: The draft order line the message is about, if any.
+  admin_id:
+    type:
+      - string
+      - "null"
+  customer_id:
+    type:
+      - string
+      - "null"
+  admin:
+    $ref: ./QuoteMessageAuthor.yaml
+  customer:
+    $ref: ./QuoteMessageAuthor.yaml
+  created_at:
+    type: string
+    format: date-time

@@ -1,0 +1,52 @@
+post:
+  tags: [Data Sync]
+  operationId: syncAdminDataSyncPrices
+  summary: Sync variant prices
+  description: |
+    Sets base prices on synced variants, each found by the variant's `source_id`. Only the listed currencies change.
+    Customer group prices stay in price lists. Needs `data_sync:edit` (staff users; secret API keys aren't limited by roles).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminSyncPrices.yaml
+        example:
+          {
+            "source_system": "erp",
+            "items": [
+              { "source_id": "ITEM-1001-M", "prices": [{ "currency_code": "usd", "amount": 12.5 }] },
+              { "source_id": "ITEM-9999", "prices": [{ "currency_code": "usd", "amount": 3 }] }
+            ]
+          }
+  responses:
+    "200":
+      description: One result per item. `id` is the variant.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DataSyncBatchResult.yaml
+          example:
+            {
+              "source_system": "erp",
+              "results": [
+                { "source_id": "ITEM-1001-M", "status": "updated", "id": "variant_01JDT3ZQ8A", "error": null },
+                {
+                  "source_id": "ITEM-9999",
+                  "status": "failed",
+                  "id": null,
+                  "error": { "code": "not_found", "message": "No variant has source_id ITEM-9999. Sync its product first" }
+                }
+              ],
+              "summary": { "created": 0, "updated": 1, "unchanged": 0, "failed": 1 }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

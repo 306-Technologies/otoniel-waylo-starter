@@ -1,0 +1,282 @@
+openapi: 3.1.0
+info:
+  title: Waylo Commerce Store API
+  version: 0.1.0
+  description: Store routes added by Waylo Commerce plugins. Used by the storefront, Waylo AI, and connected services.
+servers:
+  - url: "{baseUrl}"
+    description: Your Waylo Commerce backend. Each tenant runs on its own host.
+    variables:
+      baseUrl:
+        default: http://localhost:9000
+        description: Backend URL. Local development runs on http://localhost:9000.
+tags:
+  - name: B2B Settings
+    description: Tenant B2B settings the storefront needs for UI hints.
+  - name: Companies
+    description: |
+      The signed-in customer's own company. The company is resolved from the
+      customer's employee record, so no store path takes a company ID. A
+      customer belongs to at most one company. Removed employees count as
+      having no company.
+
+      **Permissions.** Each operation lists the permission it needs in
+      `x-waylo-permission`. `owner` has every permission. Other roles get the
+      lists in the `company.role_permissions` setting, with company overrides
+      applied. `any` means any active employee.
+
+      **Company status.** Only `active` companies can change their data or
+      check out. `pending` and `suspended` companies can still read.
+
+      **Owners.** Only an owner can give or take the `owner` role, or remove an
+      owner. Once a company has an owner it always keeps at least one active
+      owner.
+
+      **Errors.** Company rule failures carry a stable `code` from
+      `CompanyErrorCode` on 400 and 403 responses. 404 covers resources the
+      caller may not see, including another company's.
+
+      **Pay by invoice.** Medusa's native checkout with the
+      `pp_invoice_waylo-pay` payment provider. The order is placed with its
+      payment authorized and not captured, so it stays unpaid until the
+      merchant captures it. `POST /store/carts/{id}/complete` refuses it
+      with `net_terms_required` unless the buyer is in a company with
+      `active` net terms, with `net_terms_overdue` while the company has an
+      overdue invoice, and with `credit_limit_exceeded` when the order
+      would take the company over its credit limit (or it has none).
+      Medusa's test provider `pp_system_default` is refused outside
+      development and test, with a 400 that carries no `code`. An optional PO number goes in the cart's
+      `metadata.po_number` (a string) and is copied to the order's
+      `metadata.po_number`.
+  - name: Waylo Pay
+    description: |
+      Card and ACH payments through Medusa's native checkout, with the
+      `pp_card_waylo-pay` and `pp_ach_waylo-pay` providers (Authorize.net).
+      No routes of its own: the storefront tokenizes the details in the
+      browser with Accept.js and sends only the resulting nonce in `data`
+      of `POST /store/payment-collections/{id}/payment-sessions`:
+
+      - `opaque_data` (required to pay): `{ "data_descriptor": string,
+        "data_value": string }`, Accept.js's `opaqueData`. Single use,
+        valid 15 minutes, so a new session is created for every attempt.
+      - `ach_consent` (ACH only, required to pay): `{ "text": string,
+        "accepted": true }`, the debit authorization the buyer accepted,
+        20 to 2000 characters. It must start with "I authorize" and
+        quote the session amount as en-US dollars (`$1,234.50`), or the
+        session is refused with a 400. The server stores it with its own
+        timestamp.
+
+      Other keys in `data` are ignored; the amount and currency come
+      from the payment collection. USD only: another currency is refused
+      with a 400. Card and bank numbers must never be sent.
+
+      `POST /store/carts/{id}/complete` authorizes the session. A
+      decline answers 200 with `{ "type": "cart", "cart", "error": {
+      "message", "name", "type" } }` and a buyer-facing message ("The
+      card was declined. Try another card."); the nonce is spent, so the
+      buyer enters the details again. A transaction held for fraud
+      review places the order with its payment pending.
+
+      Session `data` is returned with the cart. Until authorization it
+      holds `opaque_data` (spent once used) and `ach_consent`; after,
+      `trans_id`, `auth_code`, `account_last4`, `account_type`,
+      `capture_mode`, `captured_amount`, `voided`, `refunds`, `amount`,
+      `currency_code`, `method` and `session_id`. It never holds card or
+      bank numbers.
+  - name: Approvals
+    description: |
+      Company approval of carts before checkout. A cart needs approval when
+      approvals are on and its total reaches the threshold, or when it takes
+      the buyer over their spending limit and the limit sends it to
+      approval. While a request is pending the cart is locked. After
+      approval, any change to the cart invalidates the approval.
+
+      **Errors.** Approval rule failures carry a stable `code` from
+      `ApprovalErrorCode`.
+  - name: Quantity Rules
+    description: |
+      Minimum quantities and increments per product variant, such as "at least 24, in cases of 12". Quantities are
+      always units. A cart's quantity of a variant, summed across its lines, must reach `min_quantity` and be a
+      multiple of `increment`. A product can set one rule for all its variants; a variant's own rule takes its place.
+      Each variant is counted on its own, even under a product rule.
+
+      **Enforcement.** Medusa's native `POST /store/carts` (with `items`), `POST /store/carts/{id}/line-items`,
+      `POST /store/carts/{id}/line-items/{line_id}` and `POST /store/carts/{id}/complete` refuse a quantity that
+      breaks a rule with a 400 that carries a stable `code`:
+      - `quantity_below_minimum`: the cart would hold fewer units than the variant's `min_quantity`.
+      - `quantity_not_in_increment`: the cart would hold a number of units that isn't a multiple of `increment`.
+
+      Creating, adding to and updating a cart check only the variants they change. Checkout checks every line, so a rule
+      set after an item was added still holds. Removing a line is always allowed.
+  - name: Price Tiers
+    description: |
+      Volume prices per product variant: the unit price for each quantity range. The cart applies them natively when a
+      line's quantity reaches a range, so this is for showing them only.
+  - name: Product Attributes
+    description: |
+      Merchant-defined product attributes. A product page shows a product's visible values as its specifications; the
+      listing filters use the filterable attributes, whose facet on the native `POST /store/search` product index is
+      `attribute_values`, with entries `<handle>:<value>` (for example `material:Stainless steel`, `voltage:230`,
+      `waterproof:true`).
+  - name: Buyer Identity
+    description: |
+      A signed token that tells connected services who the buyer is and which
+      company they act for. The storefront requests one right after sign-in
+      and passes it to services that need the buyer's identity. Services
+      verify it with the public keys at `GET /.well-known/jwks.json`.
+
+      **Token.** A compact JWT signed with ES256. The header carries the
+      `kid` of the signing key. Claims: `iss`, `aud`, `sub` (the customer
+      ID), `iat`, `exp`, `jti`, `company_id`, `employee_id`, `role`,
+      `employee_status` and `company_status`. `company_id`, `employee_id`
+      and `role` are set only when both the employee and the company are
+      `active`, and are `null` otherwise. `employee_status` and
+      `company_status` are the buyer's current statuses, or `null` when the
+      customer has no company. Tokens live 15 minutes and can't be revoked,
+      so services should re-check anything that changes access before acting
+      on it. Reject a token whose `alg` isn't `ES256`, whose `iss` or `aud`
+      isn't the expected value, or whose `exp` has passed.
+
+      **Configuration.** Both operations return 404 until the merchant sets
+      a signing key.
+  - name: MCP
+    description: |
+      AI clients the signed-in customer connected to the MCP server at
+      `POST /mcp/store` by signing in. The customer sees and revokes only
+      their own.
+  - name: Quotes
+    description: |
+      Quotes the buyer requests from a cart and negotiates with the merchant.
+      A quote is a native draft order the merchant edits, plus a status and
+      a message thread. Accepting it places the order at the quoted prices.
+
+      **Visibility.** Callers see their own quotes. With
+      `view_company_quotes` they see every quote in their company, and with
+      `shop` as well they can accept, reject, ask for changes, and send
+      messages on them.
+      Other companies' quotes are 404.
+
+      **Status.** Each action is allowed only from certain statuses (see
+      `QuoteStatus`). Anything else fails with `invalid_quote_transition`.
+
+      **Errors.** Every quote route returns 403 `quotes_disabled` while the
+      `quote.enabled` setting is off. Rule failures carry a stable `code`
+      from `QuoteErrorCode` or `CompanyErrorCode`.
+  - name: Quick Order
+    description: |
+      Fast ordering for buyers who know what they want: typed SKUs, a CSV file, or a past order. Lookups never change
+      the cart; the buyer reviews matched lines and row errors, then adds the lines with one bulk add. Every add goes
+      through Medusa's native add to cart, so prices, stock, order rules and the approval lock apply.
+  - name: Saved Carts
+    description: |
+      Named carts a buyer keeps to check out later, adding items over time. A saved cart is a normal Medusa cart. The
+      owner can share it with their company: colleagues see it, add to it, and copy it into their own cart to check
+      out. Another company's saved carts are 404.
+  - name: Invoices
+    description: |
+      Invoices of the buyer's orders. Callers see the invoices of orders they placed. With `view_company_orders`
+      they also see those of their company's orders. Anything else is 404.
+paths:
+  /store/b2b-settings:
+    $ref: ./b2b-settings/store-b2b-settings.yaml
+  /store/companies:
+    $ref: ./company/store-companies.yaml
+  /store/companies/me:
+    $ref: ./company/store-companies-me.yaml
+  /store/companies/me/membership:
+    $ref: ./company/store-companies-me-membership.yaml
+  /store/companies/me/addresses:
+    $ref: ./company/store-companies-me-addresses.yaml
+  /store/companies/me/addresses/{id}:
+    $ref: ./company/store-companies-me-addresses-id.yaml
+  /store/companies/me/employees:
+    $ref: ./company/store-companies-me-employees.yaml
+  /store/companies/me/employees/{id}:
+    $ref: ./company/store-companies-me-employees-id.yaml
+  /store/companies/me/employees/{id}/spending-limits:
+    $ref: ./company/store-companies-me-employees-id-spending-limits.yaml
+  /store/companies/me/employees/{id}/spending-limits/{currency_code}:
+    $ref: ./company/store-companies-me-employees-id-spending-limits-currency_code.yaml
+  /store/companies/me/orders:
+    $ref: ./company/store-companies-me-orders.yaml
+  /store/companies/me/spending:
+    $ref: ./company/store-companies-me-spending.yaml
+  /store/companies/me/credit:
+    $ref: ./company/store-companies-me-credit.yaml
+  /store/buyer-identity/token:
+    $ref: ./company/store-buyer-identity-token.yaml
+  /.well-known/jwks.json:
+    $ref: ./company/well-known-jwks.yaml
+  /store/quotes:
+    $ref: ./quote/store-quotes.yaml
+  /store/quotes/{id}:
+    $ref: ./quote/store-quotes-id.yaml
+  /store/quotes/{id}/preview:
+    $ref: ./quote/store-quotes-id-preview.yaml
+  /store/quotes/{id}/accept:
+    $ref: ./quote/store-quotes-id-accept.yaml
+  /store/quotes/{id}/reject:
+    $ref: ./quote/store-quotes-id-reject.yaml
+  /store/quotes/{id}/request-changes:
+    $ref: ./quote/store-quotes-id-request-changes.yaml
+  /store/quotes/{id}/messages:
+    $ref: ./quote/store-quotes-id-messages.yaml
+  /store/carts/{id}/b2b-status:
+    $ref: ./approval/store-carts-id-b2b-status.yaml
+  /store/carts/{id}/approval-requests:
+    $ref: ./approval/store-carts-id-approval-requests.yaml
+  /store/approval-requests:
+    $ref: ./approval/store-approval-requests.yaml
+  /store/approval-requests/{id}:
+    $ref: ./approval/store-approval-requests-id.yaml
+  /store/approval-requests/{id}/decisions:
+    $ref: ./approval/store-approval-requests-id-decisions.yaml
+  /store/quantity-rules:
+    $ref: ./quantity-rules/store-quantity-rules.yaml
+  /store/products/{id}/price-tiers:
+    $ref: ./price-tiers/store-products-id-price-tiers.yaml
+  /store/product-attributes:
+    $ref: ./product-attributes/store-product-attributes.yaml
+  /store/products/{id}/attribute-values:
+    $ref: ./product-attributes/store-products-id-attribute-values.yaml
+  /store/orders/{id}/invoice:
+    $ref: ./invoices/store-orders-id-invoice.yaml
+  /store/orders/{id}/invoice/pdf:
+    $ref: ./invoices/store-orders-id-invoice-pdf.yaml
+  /store/carts/{id}/line-items/bulk:
+    $ref: ./quick-order/store-carts-id-line-items-bulk.yaml
+  /store/quick-order/lookup:
+    $ref: ./quick-order/store-quick-order-lookup.yaml
+  /store/quick-order/csv:
+    $ref: ./quick-order/store-quick-order-csv.yaml
+  /store/orders/{id}/reorder:
+    $ref: ./quick-order/store-orders-id-reorder.yaml
+  /store/saved-carts:
+    $ref: ./saved-carts/store-saved-carts.yaml
+  /store/saved-carts/{id}:
+    $ref: ./saved-carts/store-saved-carts-id.yaml
+  /store/saved-carts/{id}/line-items:
+    $ref: ./saved-carts/store-saved-carts-id-line-items.yaml
+  /store/saved-carts/{id}/copy:
+    $ref: ./saved-carts/store-saved-carts-id-copy.yaml
+  /store/mcp/connections:
+    $ref: ./mcp/store-mcp-connections.yaml
+  /store/mcp/connections/{id}:
+    $ref: ./mcp/store-mcp-connections-id.yaml
+components:
+  securitySchemes:
+    publishable_api_key:
+      type: apiKey
+      in: header
+      name: x-publishable-api-key
+      description: Publishable API key for the sales channel. Required on every store route.
+    jwt_token:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Customer token from the auth routes. A registration token is accepted only on signup.
+    cookie_auth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Customer session cookie.

@@ -1,0 +1,32 @@
+---
+title: Draft orders
+description: Orders a merchant builds for a customer, then places.
+---
+
+A **draft order** is an order that isn't placed yet. A merchant builds it on admin routes, then converts it into a real [order](/docs/commerce/orders). Buyers can't see draft orders on store routes.
+
+## B2B use
+
+- **Manual and phone orders:** a sales rep enters an order for a buyer who emailed or called.
+- **Negotiated prices:** the merchant can set a line's `unit_price` by hand, unlike a cart, which always reprices.
+
+## Lifecycle
+
+| Step | Call |
+|---|---|
+| 1. Create | [`POST /admin/draft-orders`](/docs/core-admin-api/draft-orders/PostDraftOrders) with `region_id`, `email` or `customer_id`, and optional `items`, addresses, and `sales_channel_id`. |
+| 2. Start an edit | [`POST /admin/draft-orders/{id}/edit`](/docs/core-admin-api/draft-orders/PostDraftOrdersIdEdit) |
+| 3. Change it | [Add items](/docs/core-admin-api/draft-orders/PostDraftOrdersIdEditItems), [shipping methods](/docs/core-admin-api/draft-orders/PostDraftOrdersIdEditShippingMethods), or [promotions](/docs/core-admin-api/draft-orders/PostDraftOrdersIdEditPromotions) to the edit. |
+| 4. Confirm the edit | [`POST /admin/draft-orders/{id}/edit/confirm`](/docs/core-admin-api/draft-orders/PostDraftOrdersIdEditConfirm), or [cancel it](/docs/core-admin-api/draft-orders/DeleteDraftOrdersIdEdit). |
+| 5. Convert | [`POST /admin/draft-orders/{id}/convert-to-order`](/docs/core-admin-api/draft-orders/PostDraftOrdersIdConvertToOrder) |
+
+Steps 2 to 4 repeat as often as needed. Changes made in an edit apply to the draft only when you confirm.
+
+## Rules
+
+- A draft order holds no stock. Stock is checked and reserved when it is converted, so conversion can fail if stock ran out.
+- Converting recalculates tax, sets the order's status to `pending`, and sends the same `order.placed` event as a checkout. Integrations need no draft-specific path.
+- Converting doesn't take payment. Collect it afterwards on the order: create a [payment collection](/docs/core-admin-api/payment-collections/PostPaymentCollections) for the outstanding amount, or [mark it as paid](/docs/core-admin-api/payment-collections/PostPaymentCollectionsIdMarkAsPaid) when paid offline. See [Payments](/docs/commerce/payments).
+- Items added to a draft order are priced with the customer's groups, so company prices apply unless you set `unit_price`.
+- Converting skips the company checkout checks (the `shop` permission and an active company), which run only when a cart is completed. The order is still linked to the buyer's company when it is placed.
+- [Delete](/docs/core-admin-api/draft-orders/DeleteDraftOrdersId) a draft you no longer need. A converted draft is an order and can't be deleted.

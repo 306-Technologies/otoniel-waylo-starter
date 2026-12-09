@@ -1,0 +1,49 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quotes
+  operationId: storeAcceptQuote
+  summary: Accept a quote
+  description: |
+    Accepts a `pending_customer` quote. The merchant's changes are
+    confirmed and the draft order becomes an order at the quoted prices,
+    with stock reserved and tax recalculated. Payment is taken on that
+    order. Fails without changing anything if stock has run out.
+
+    Errors: `invalid_quote_transition`, `quote_expired`,
+    `permission_denied`, `company_not_active`.
+    404 when the quote isn't visible to the caller.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: shop
+  responses:
+    "200":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/QuoteAccepted.yaml
+    "400":
+      $ref: ../components/responses/QuoteBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/QuoteForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

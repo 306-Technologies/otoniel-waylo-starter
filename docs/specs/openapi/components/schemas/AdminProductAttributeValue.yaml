@@ -1,0 +1,18 @@
+type: object
+description: A product's value for one attribute.
+required: [id, product_id, attribute_id, value, created_at, updated_at]
+properties:
+  id:
+    type: string
+  product_id:
+    type: string
+  attribute_id:
+    type: string
+  value:
+    $ref: ./ProductAttributeValueData.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

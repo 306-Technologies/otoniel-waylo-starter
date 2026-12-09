@@ -1,0 +1,59 @@
+type: object
+additionalProperties: false
+required:
+  - company_name
+  - address
+  - tax_id
+  - email
+  - phone
+  - logo_file_id
+  - logo_url
+  - number_prefix
+  - next_number
+  - notes
+properties:
+  company_name:
+    type:
+      - string
+      - "null"
+    description: The seller's legal name, printed at the top of every invoice.
+  address:
+    type:
+      - string
+      - "null"
+    description: The seller's address, one line per line break.
+  tax_id:
+    type:
+      - string
+      - "null"
+    description: The seller's tax or VAT ID.
+  email:
+    type:
+      - string
+      - "null"
+  phone:
+    type:
+      - string
+      - "null"
+  logo_file_id:
+    type:
+      - string
+      - "null"
+    description: A file uploaded with `POST /admin/uploads`. PNG or JPEG.
+  logo_url:
+    type:
+      - string
+      - "null"
+    description: The logo's URL, for previewing it. Read-only.
+  number_prefix:
+    type: string
+    description: Printed before each invoice number. Changing it affects invoices issued afterwards only.
+  next_number:
+    type: integer
+    minimum: 1
+    description: The number the next invoice gets. Always above the highest number issued.
+  notes:
+    type:
+      - string
+      - "null"
+    description: Printed at the bottom of every invoice, such as payment instructions.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:product.attribute-values-updated:v1",
+  "title": "product.attribute-values-updated",
+  "description": "A product's attribute values were set or removed. The search index re-reads the product. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Product ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "prod_01JDT3ZQ7P"
+    }
+  ]
+}

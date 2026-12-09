@@ -1,0 +1,47 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":pinAllExceptPeerDependencies",
+    "helpers:pinGitHubActionDigests",
+    "security:minimumReleaseAgeNpm",
+    ":semanticCommits"
+  ],
+  "labels": ["dependencies"],
+  "timezone": "UTC",
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 5,
+  "prBodyNotes": [
+    "If the `licences` check fails, check out this branch, run `pnpm licences:write`, review any new licences, and push."
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "vulnerabilityAlerts": {
+    "labels": ["dependencies", "type: security"],
+    "schedule": ["at any time"]
+  },
+  "packageRules": [
+    {
+      "description": "Exact peer ranges stay exact, so plugins never advertise a version nobody tested.",
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "All @medusajs/* packages move together on one exact version. Upgrades can need migrations and a changeset, so a maintainer approves them from the dashboard.",
+      "matchPackageNames": ["@medusajs/**"],
+      "groupName": "medusa",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Major upgrades need a maintainer to approve them from the dashboard.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    }
+  ]
+}

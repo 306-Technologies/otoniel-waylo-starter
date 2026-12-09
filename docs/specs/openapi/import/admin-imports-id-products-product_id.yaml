@@ -1,0 +1,96 @@
+get:
+  tags: [Imports]
+  operationId: getAdminImportProduct
+  summary: Get one of an import's products
+  description: |
+    One product from the file with its variants, options, images, description and tags as read from the file, so it can be
+    checked before the import runs. Needs `import:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: product_id
+      in: path
+      required: true
+      description: The import product's ID (`impp_...`), not a store product's.
+      schema:
+        type: string
+  responses:
+    "200":
+      description: The product.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [import_product]
+            properties:
+              import_product:
+                $ref: ../components/schemas/ImportProductDetail.yaml
+          example:
+            {
+              "import_product": {
+                "id": "impp_01JD2K9A1B",
+                "rows": [2, 3],
+                "handle": "classic-tee",
+                "title": "Classic Tee",
+                "skus": ["TEE-S", "TEE-M"],
+                "variant_count": 2,
+                "min_price": 19.99,
+                "max_price": 19.99,
+                "image_count": 1,
+                "categories": [["Clothing", "Shirts"]],
+                "action": "create",
+                "outcome": "pending",
+                "reason": null,
+                "product_id": null,
+                "warnings": [],
+                "data": {
+                  "handle": "classic-tee",
+                  "title": "Classic Tee",
+                  "description": "Soft cotton tee.",
+                  "status": "published",
+                  "options": [{ "title": "Size", "values": ["S", "M"] }],
+                  "variants": [
+                    {
+                      "title": "S",
+                      "sku": "TEE-S",
+                      "barcode": null,
+                      "options": { "Size": "S" },
+                      "price": 19.99,
+                      "sale_price": null,
+                      "stock": 25,
+                      "manage_inventory": true,
+                      "allow_backorder": false,
+                      "weight": 180
+                    },
+                    {
+                      "title": "M",
+                      "sku": "TEE-M",
+                      "barcode": null,
+                      "options": { "Size": "M" },
+                      "price": 19.99,
+                      "sale_price": null,
+                      "stock": 40,
+                      "manage_inventory": true,
+                      "allow_backorder": false,
+                      "weight": 190
+                    }
+                  ],
+                  "images": ["https://example.com/tee.jpg"],
+                  "categories": [["Clothing", "Shirts"]],
+                  "tags": ["cotton"]
+                }
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

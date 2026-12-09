@@ -1,0 +1,4 @@
+type: array
+uniqueItems: true
+items:
+  $ref: ./CompanyPermission.yaml

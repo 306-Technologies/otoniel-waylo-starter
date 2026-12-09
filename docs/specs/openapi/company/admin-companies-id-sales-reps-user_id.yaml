@@ -1,0 +1,36 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: user_id
+    in: path
+    required: true
+    schema:
+      type: string
+delete:
+  tags:
+    - Companies
+  operationId: adminDeleteCompanySalesRep
+  description: Removes an admin user from a company's sales reps. The user and the company's orders are unchanged. Deleting an admin user removes them from every company.
+  summary: Remove a sales rep from a company
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Sales rep removed
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: srep_01JC4N2K8M
+            object: sales_rep_assignment
+            deleted: true
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,112 @@
+get:
+  operationId: getAdminB2BSettings
+  summary: Get B2B settings
+  description: Returns every tenant B2B setting with defaults merged.
+  tags: [B2B Settings]
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Every setting.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [settings]
+            properties:
+              settings:
+                $ref: ../components/schemas/B2BSettings.yaml
+          example:
+            settings:
+              catalog.visibility: public
+              catalog.mode: commerce
+              company.signup_requires_approval: false
+              company.default_role: buyer
+              company.role_permissions:
+                admin: [manage_company, manage_employees, approve, view_company_orders, view_company_quotes, shop]
+                buyer: [shop]
+                viewer: [view_company_orders, view_company_quotes]
+              company.invite_ttl_hours: 168
+              quote.enabled: true
+              quote.validity_days: 30
+              spending.default_period: monthly
+              spending.week_starts_on: monday
+              spending.timezone: America/New_York
+              spending.over_limit_action: require_approval
+              spending.require_limit_currency_match: false
+              approval.enabled: false
+              approval.threshold_amount: {}
+              approval.required_approvals: 1
+              approval.request_ttl_hours: 72
+              approval.allow_self_approval: false
+              mcp.allow_writes: false
+              mcp.store_publishable_key: null
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+post:
+  operationId: updateAdminB2BSettings
+  summary: Update B2B settings
+  description: Changes the settings sent and leaves the rest alone. Emits `b2b-setting.updated` with the changed keys.
+  tags: [B2B Settings]
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [settings]
+          additionalProperties: false
+          properties:
+            settings:
+              $ref: ../components/schemas/B2BSettingsUpdate.yaml
+        example:
+          settings:
+            catalog.visibility: login_to_see_prices
+            quote.validity_days: 14
+            spending.over_limit_action: block
+  responses:
+    "200":
+      description: Every setting after the update.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [settings]
+            properties:
+              settings:
+                $ref: ../components/schemas/B2BSettings.yaml
+          example:
+            settings:
+              catalog.visibility: login_to_see_prices
+              catalog.mode: commerce
+              company.signup_requires_approval: false
+              company.default_role: buyer
+              company.role_permissions:
+                admin: [manage_company, manage_employees, approve, view_company_orders, view_company_quotes, shop]
+                buyer: [shop]
+                viewer: [view_company_orders, view_company_quotes]
+              company.invite_ttl_hours: 168
+              quote.enabled: true
+              quote.validity_days: 14
+              spending.default_period: monthly
+              spending.week_starts_on: monday
+              spending.timezone: America/New_York
+              spending.over_limit_action: block
+              spending.require_limit_currency_match: false
+              approval.enabled: false
+              approval.threshold_amount: {}
+              approval.required_approvals: 1
+              approval.request_ttl_hours: 72
+              approval.allow_self_approval: false
+              mcp.allow_writes: false
+              mcp.store_publishable_key: null
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml

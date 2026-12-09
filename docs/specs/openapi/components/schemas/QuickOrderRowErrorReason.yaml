@@ -1,0 +1,8 @@
+type: string
+description: |
+  Why a quick order row can't be added:
+  - `missing_sku`: the row has no SKU.
+  - `invalid_quantity`: the quantity isn't a whole number of at least 1.
+  - `not_found`: no published variant with that SKU is sold in the cart's sales channel.
+  - `invalid_row`: a CSV line that can't be read as a SKU and a quantity.
+enum: [missing_sku, invalid_quantity, not_found, invalid_row]

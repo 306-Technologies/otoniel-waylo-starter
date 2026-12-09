@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:approval-request.invalidated:v1",
+  "title": "approval-request.invalidated",
+  "description": "The cart changed after approval, so the approval no longer applies and checkout needs a new request. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id",
+    "cart_id",
+    "company_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Approval request ID"
+    },
+    "cart_id": {
+      "type": "string",
+      "description": "The cart the request is for"
+    },
+    "company_id": {
+      "type": "string",
+      "description": "The cart's company"
+    }
+  },
+  "examples": [
+    {
+      "id": "apr_01JBC2M4N7",
+      "cart_id": "cart_01JBC2M1A0",
+      "company_id": "comp_01JB2X7Q8R"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+---
+title: Core Store API
+description: Medusa's built-in store routes for products, carts, checkout, orders, and customers.
+---
+
+These are Medusa's own store routes. Waylo Commerce runs them as Medusa ships them, plus the [company checkout rules](/docs/b2b/checkout) it adds to carts through workflow hooks. Those rules' errors, such as `permission_denied` and `company_not_active`, aren't listed on these pages. This reference is built from Medusa's published spec for the release the backend runs, without the routes that need Medusa plugins or feature flags Waylo Commerce doesn't enable. The same [authentication](/docs/authentication) applies: a publishable API key on every route, and a customer token or session on routes that act for a customer.
+
+<Cards>
+  <Card title="Products" href="/docs/core-store-api/products/GetProducts" description="List and read products, with prices for a region." />
+  <Card title="Carts" href="/docs/core-store-api/carts/PostCarts" description="Create and update carts, then complete them into orders." />
+  <Card title="Customers" href="/docs/core-store-api/customers/GetCustomersMe" description="The signed-in customer and their addresses." />
+  <Card title="Orders" href="/docs/core-store-api/orders/GetOrders" description="The signed-in customer's orders." />
+</Cards>
+
+<Callout type="warn">
+  Use the **Send** button only against a development backend, with test customers. Never enter a real customer's password or a production customer token on this site.
+</Callout>
+
+Code samples use Medusa's JS SDK (`@medusajs/js-sdk`), which works against any Waylo Commerce backend. Routes Waylo Commerce adds, such as companies, are in the [Store API](/docs/store-api).

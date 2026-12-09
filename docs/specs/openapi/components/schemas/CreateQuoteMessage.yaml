@@ -1,0 +1,14 @@
+type: object
+additionalProperties: false
+required:
+  - text
+properties:
+  text:
+    type: string
+    minLength: 1
+    maxLength: 2000
+  item_id:
+    type:
+      - string
+      - "null"
+    description: A line on the quote's draft order.

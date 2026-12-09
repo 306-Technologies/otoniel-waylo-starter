@@ -1,0 +1,39 @@
+type: object
+description: |
+  A merchant-defined product attribute, such as Material, Voltage or Case pack. Products get a value for it through
+  `POST /admin/products/{id}/attribute-values`. `handle` and `type` can't change once the attribute exists.
+required: [id, handle, label, type, unit, is_filterable, is_visible, rank, options, created_at, updated_at]
+properties:
+  id:
+    type: string
+  handle:
+    type: string
+    description: Stable key of lowercase letters, digits, `-` and `_`. Search facets are keyed by it.
+  label:
+    type: string
+    description: The name shown to buyers and merchants.
+  type:
+    $ref: ./ProductAttributeType.yaml
+  unit:
+    type: [string, "null"]
+    description: Shown after a `number` value, such as `mm` or `kg`. Always `null` for other types.
+  is_filterable:
+    type: boolean
+    description: Indexed for search, so the storefront can filter the product listing by it.
+  is_visible:
+    type: boolean
+    description: Shown to buyers on the product page.
+  rank:
+    type: integer
+    description: Sort order, lowest first.
+  options:
+    type: array
+    description: The choices of a `select` or `multi_select` attribute, by rank. Empty for other types.
+    items:
+      $ref: ./ProductAttributeOption.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

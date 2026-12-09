@@ -1,0 +1,12 @@
+type: object
+description: An import format and the fields it reads.
+required: [platform, label, fields]
+properties:
+  platform:
+    $ref: ./ImportPlatform.yaml
+  label:
+    type: string
+  fields:
+    type: array
+    items:
+      $ref: ./ImportField.yaml

@@ -1,0 +1,106 @@
+get:
+  tags:
+    - Saved Carts
+  operationId: storeListSavedCarts
+  summary: List saved carts
+  description: |
+    The signed-in customer's saved carts, then the carts colleagues in their company shared, most recently changed
+    first. Shared carts show only to active employees. Carts that were checked out are left out.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  responses:
+    "200":
+      description: Saved carts
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [saved_carts]
+            properties:
+              saved_carts:
+                type: array
+                items:
+                  $ref: ../components/schemas/SavedCart.yaml
+          example:
+            saved_carts:
+              - id: scart_01JBC2N0A1
+                cart_id: cart_01JBC2M1A0
+                name: Monthly cleaning restock
+                shared: true
+                is_owner: true
+                owner:
+                  customer_id: cus_01JB2X7QB0
+                  first_name: Sam
+                  last_name: Park
+                company_id: comp_01JB2X7Q8R
+                currency_code: eur
+                line_count: 2
+                item_count: 30
+                created_at: "2026-11-02T09:00:00.000Z"
+                updated_at: "2026-11-20T14:12:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Saved Carts
+  operationId: storeCreateSavedCart
+  summary: Save a cart
+  description: |
+    Saves one of the signed-in customer's carts under a name. The storefront then starts a new cart, and the buyer
+    can return to the saved one later, add to it over time, and check it out. A cart can be saved once; a cart that
+    was checked out can't be saved (both 400). Another customer's cart is 404.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateSavedCart.yaml
+        example:
+          cart_id: cart_01JBC2M1A0
+          name: Monthly cleaning restock
+  responses:
+    "201":
+      description: Saved cart
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [saved_cart]
+            properties:
+              saved_cart:
+                $ref: ../components/schemas/SavedCart.yaml
+          example:
+            saved_cart:
+              id: scart_01JBC2N0A1
+              cart_id: cart_01JBC2M1A0
+              name: Monthly cleaning restock
+              shared: false
+              is_owner: true
+              owner:
+                customer_id: cus_01JB2X7QB0
+                first_name: Sam
+                last_name: Park
+              company_id: comp_01JB2X7Q8R
+              currency_code: eur
+              line_count: 2
+              item_count: 30
+              created_at: "2026-11-02T09:00:00.000Z"
+              updated_at: "2026-11-20T14:12:00.000Z"
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

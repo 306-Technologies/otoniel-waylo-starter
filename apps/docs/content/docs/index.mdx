@@ -1,0 +1,30 @@
+---
+title: Introduction
+description: What the Waylo Commerce API covers and how to call it.
+---
+
+Waylo Commerce is an open-source B2B commerce platform built on [Medusa](https://medusajs.com). It ships its B2B features (companies, employees, roles, spending limits, quotes, approvals, B2B settings) and its admin features (staff access, automations) as Medusa plugins, and each plugin adds its own API routes.
+
+The [Store API](/docs/store-api) and [Admin API](/docs/admin-api) references cover the routes Waylo Commerce adds. Core commerce routes (products, carts, orders, customers) are Medusa's own. Waylo Commerce runs them as Medusa ships them, plus [company checkout rules](/docs/b2b/checkout) added to carts through workflow hooks. They are in the [Core Store API](/docs/core-store-api) and [Core Admin API](/docs/core-admin-api), built from Medusa's published spec for the release the backend runs. Both include the auth routes; [Authentication](/docs/authentication) explains which credentials each API needs.
+
+## Two APIs
+
+| API | Base path | Used by |
+|---|---|---|
+| [Store API](/docs/store-api) | `/store` | Storefronts and buyer-facing apps, acting as a signed-in customer |
+| [Admin API](/docs/admin-api) | `/admin` | The admin dashboard and connected services, acting as a merchant |
+
+## Base URL
+
+Every Waylo Commerce tenant runs on its own host, so there is no shared base URL. Use the URL of your backend. Local development runs on `http://localhost:9000`.
+
+The **Send** button on each endpoint page calls your backend straight from the browser. Enter your backend URL in the server field. Your backend must allow this site's origin in `STORE_CORS` or `ADMIN_CORS`, or the browser blocks the request. Do this on a development backend only, never in production. Use curl or your own client against production.
+
+## Before you start
+
+- [Authentication](/docs/authentication): which credentials each route needs.
+- [Errors](/docs/errors): the error body and the company error codes.
+- [B2B features](/docs/b2b): companies, roles, signup, checkout rules, quotes, approvals, and settings.
+- [Admin features](/docs/admin/staff-access): staff roles and event automations.
+
+The API contract lives in the repo under [`docs/specs/openapi`](https://github.com/306-Technologies/waylo-commerce/tree/main/docs/specs/openapi). This site is built from it, so it never drifts from the spec.

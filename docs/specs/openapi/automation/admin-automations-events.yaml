@@ -1,0 +1,48 @@
+get:
+  tags: [Automations]
+  operationId: listAdminAutomationEvents
+  summary: List automation events
+  description: The events automations can run on, and the fields their payloads carry. Needs `settings_automations:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Events.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [events]
+            properties:
+              events:
+                type: array
+                items:
+                  $ref: ../components/schemas/AutomationEvent.yaml
+          example:
+            {
+              "events": [
+                {
+                  "name": "order.placed",
+                  "label": "Order placed",
+                  "group": "Orders",
+                  "fields": [
+                    {
+                      "key": "total",
+                      "label": "Total",
+                      "type": "number"
+                    },
+                    {
+                      "key": "currency_code",
+                      "label": "Currency",
+                      "type": "string"
+                    }
+                  ]
+                }
+              ]
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

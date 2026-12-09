@@ -1,0 +1,33 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+delete:
+  tags: [MCP]
+  operationId: revokeStoreMcpConnection
+  summary: Revoke one of my MCP connections
+  description: Revokes the signed-in customer's own connection. Its access and refresh tokens stop working at once. Another person's connection answers `404`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  responses:
+    "200":
+      description: Revoked.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            {
+              "id": "mcpgrt_01JDQ8Z1K2",
+              "object": "mcp_connection",
+              "deleted": true
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

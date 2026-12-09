@@ -1,0 +1,34 @@
+---
+title: Quantity rules
+description: Sell a variant by the case or in fixed multiples, with a minimum order quantity.
+---
+
+An quantity rule sets the quantities buyers can order a variant in: at least a minimum, in steps of an increment. Sell by the case and the increment is the case size, so "at least 2 cases of 12" means 24, 36, 48 and so on. Quantities are always counted in units.
+
+## Set a rule
+
+1. Go to **Products**, open the product and then the variant.
+2. Under **Quantity rules**, choose **Edit**.
+3. Choose **Sold by**: *Unit* or *Case*.
+4. Enter the step: **Order in multiples of** for units, **Units per case** for cases.
+5. Enter the **Minimum quantity**, or the **Minimum cases** when sold by the case, and save.
+
+To let buyers order any quantity again, choose **Remove** under **Quantity rules**.
+
+## What buyers see
+
+On the product page, the cart, product cards and search, the quantity starts at the minimum and the plus and minus buttons step by the increment. A typed quantity is rounded up to the next valid one when the buyer leaves the field. The variant shows a hint such as *Case of 12 · min 24*.
+
+## Where it's enforced
+
+Creating a cart, adding to it, changing a line's quantity and checkout all refuse a quantity that breaks the rule, whichever client sends it: the storefront, Waylo AI or an integration. A cart's quantity of a variant is counted across all its lines. Changing a rule doesn't touch carts that already hold the variant, but checkout refuses them until the quantity fits.
+
+Quotes and draft orders you edit in the admin aren't checked, so you can make an exception for one deal.
+
+## Who can change rules
+
+Quantity rules are part of the product, so they follow the **Products** area under **Settings > Access control**: *View* to see them, *Edit* to set them, *Full* to remove them.
+
+## API
+
+[`GET`, `POST` and `DELETE /admin/product-variants/:id/quantity-rule`](/docs/admin-api/quantity-rules/getAdminProductVariantQuantityRule), and [`GET /store/quantity-rules`](/docs/store-api/quantity-rules/listStoreQuantityRules) for storefronts. Refused cart changes return 400 with `quantity_below_minimum` or `quantity_not_in_increment`.

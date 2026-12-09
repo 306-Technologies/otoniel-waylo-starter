@@ -1,0 +1,50 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quotes
+  operationId: adminCreateQuoteMessage
+  summary: Send a message about a quote
+  description: |
+    Adds a message from the signed-in admin user and returns the quote with
+    it. Set `item_id` to tie it to one line. Messages can be sent while the
+    quote is `pending_merchant`, `pending_customer`, or
+    `customer_rejected`.
+
+    Errors: `invalid_quote_transition`, `quote_expired`, `item_not_in_quote`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateQuoteMessage.yaml
+        example:
+          text: Yes. I've updated the quote.
+  responses:
+    "201":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/AdminQuoteWithMessage.yaml
+    "400":
+      $ref: ../components/responses/QuoteBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

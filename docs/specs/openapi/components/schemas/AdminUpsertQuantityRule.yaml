@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+required: [sold_by, min_quantity, increment]
+description: |
+  A variant's or a product's quantity rule. `min_quantity` must be a multiple of `increment`. With `sold_by: case`, `increment` is the case
+  size, so `min_quantity: 24, increment: 12` means at least two cases of 12.
+properties:
+  sold_by:
+    $ref: ./QuantityRuleSoldBy.yaml
+  min_quantity:
+    type: integer
+    minimum: 1
+    maximum: 100000
+  increment:
+    type: integer
+    minimum: 1
+    maximum: 10000

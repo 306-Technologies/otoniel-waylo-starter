@@ -1,0 +1,47 @@
+---
+title: Tax rules
+description: Add percentage, flat, per-unit and volume taxes to a tax region, several on one line item.
+---
+
+Waylo Commerce ships a tax provider for each tax region. On top of the region's own tax rates, it applies your tax rules: every rule that matches a line item becomes its own tax line, so one item can carry a sales tax, an excise and a fee at once. Carts, checkout, quotes and draft orders all use it.
+
+## Turn it on for a region
+
+1. Go to **Settings > Tax Regions** and open the region.
+2. Edit the region and choose the **rules** tax provider (`tp_rules_waylo`).
+
+A region that uses another provider ignores its rules. Switch back at any time; new carts pick up the change.
+
+## Add a rule
+
+Open the region and choose **Manage** under **Tax rules**, then **Create**.
+
+| Method | Tax on a line item |
+|---|---|
+| Percentage | The rate, as a percent of the line's subtotal. |
+| Flat | The amount once per line item, whatever the quantity. |
+| Per unit | The amount for every unit on the line. |
+| Volume | Every unit priced at the tier the line's quantity reaches, for example 0.50 from 1 unit and 0.40 from 10. |
+
+- **Name** and **code** show on the tax line.
+- Flat, per-unit and volume amounts are in one currency and only apply to carts in that currency.
+- **Applies to:** pick product types, categories or tags, and the rule applies to products with any of them. Pick none for every product.
+- **Priority** orders the tax lines, lowest first. Taxes don't compound.
+
+A province's rules add to its country's. Rules don't tax shipping; use the region's tax rates for that.
+
+## How amounts are calculated
+
+Tax lines in Medusa carry a rate, not an amount, so a flat, per-unit or volume tax is turned into the rate that gives its amount on the line. Totals come out to the cent for up to about 50,000 of such a tax on one line (about 5,000 in currencies with three decimals); beyond that a line can be off by one cent. A line that costs nothing gets no flat, per-unit or volume tax.
+
+<Callout type="warn">
+  The rate is worked out on the line's subtotal before discounts. When a promotion discounts the line, the flat, per-unit or volume tax shrinks by the same share.
+</Callout>
+
+## Who can change rules
+
+Tax rules have their own area under **Settings > Access control**: *View*, *Edit* and *Full* (delete). Super Admins can always change them.
+
+## API
+
+[`GET` and `POST /admin/tax-rules`](/docs/admin-api/tax-rules/listAdminTaxRules), and `GET`, `POST` and `DELETE /admin/tax-rules/:id`. An update replaces the rule's fields; fields its method doesn't use are refused.

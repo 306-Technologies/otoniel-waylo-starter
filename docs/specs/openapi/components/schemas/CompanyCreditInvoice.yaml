@@ -1,0 +1,35 @@
+type: object
+description: A net-terms order the company still owes money on.
+required:
+  - order_id
+  - display_id
+  - currency_code
+  - total
+  - outstanding
+  - placed_at
+  - due_at
+  - overdue
+properties:
+  order_id:
+    type: string
+  display_id:
+    type: integer
+    description: The order number merchants see in the admin.
+  currency_code:
+    type: string
+  total:
+    type: number
+    description: The order's current total.
+  outstanding:
+    type: number
+    description: What is still owed on the order. Above 0 for every listed invoice.
+  placed_at:
+    type: string
+    format: date-time
+  due_at:
+    type: string
+    format: date-time
+    description: Order date plus the company's terms when it was placed.
+  overdue:
+    type: boolean
+    description: Past `due_at` and not fully paid.

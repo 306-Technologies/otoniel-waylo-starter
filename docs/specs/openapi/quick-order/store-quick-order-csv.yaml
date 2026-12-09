@@ -1,0 +1,65 @@
+post:
+  tags:
+    - Quick Order
+  operationId: storeQuickOrderCsv
+  summary: Look up a CSV file for quick order
+  description: |
+    The same lookup as `POST /store/quick-order/lookup`, from the text of a CSV file of at most 1 MB and 500 rows. Each
+    line holds a SKU and a quantity, separated by a comma, semicolon or tab; values may be quoted. A first line whose
+    quantity isn't a number is read as a header and skipped. Blank lines are ignored. Lines that can't be read come
+    back in `errors` as `invalid_row` with their line number. Nothing is added to the cart.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [cart_id, csv]
+          additionalProperties: false
+          properties:
+            cart_id:
+              type: string
+            csv:
+              type: string
+              minLength: 1
+              maxLength: 1000000
+        example:
+          cart_id: cart_01JBC2M1A0
+          csv: "sku,quantity\nTOWEL-12,12\nNOPE-1,5\nTOWEL-12,12\n"
+  responses:
+    "200":
+      description: Matched lines and row errors
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/QuickOrderLookup.yaml
+          example:
+            lines:
+              - sku: TOWEL-12
+                quantity: 24
+                rows: [2, 4]
+                variant_id: variant_01JBC2M1A0
+                product_id: prod_01JBC2M0Z9
+                product_title: Shop towel
+                variant_title: Pack of 12
+                thumbnail: null
+                unit_price: 10
+                currency_code: eur
+                available_quantity: 340
+            errors:
+              - row: 3
+                sku: NOPE-1
+                quantity: 5
+                reason: not_found
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

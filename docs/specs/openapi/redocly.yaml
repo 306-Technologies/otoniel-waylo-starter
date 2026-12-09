@@ -1,0 +1,32 @@
+# Lint rules for the Waylo Commerce OpenAPI specs. Run with `pnpm specs:lint`.
+apis:
+  store:
+    root: ./store.yaml
+  admin:
+    root: ./admin.yaml
+
+extends:
+  - recommended
+
+rules:
+  operation-operationId: error
+  operation-description: error
+  operation-summary: error
+  operation-tag-defined: error
+  operation-4xx-response: error
+  security-defined: error
+  no-invalid-media-type-examples: error
+  # The licence is Waylo's decision and not set yet. Turn this on when it is.
+  info-license: off
+  info-license-strict: off
+  # Each tenant runs on its own host, so local development is the only fixed server.
+  no-server-example.com: off
+  rule/media-type-has-example:
+    subject:
+      type: MediaType
+    assertions:
+      requireAny:
+        - example
+        - examples
+    message: Every request and response body needs an example.
+    severity: error

@@ -1,0 +1,20 @@
+type: object
+description: Sets the employee's limit in `currency_code`, replacing any limit already set in that currency.
+additionalProperties: false
+required:
+  - amount
+  - currency_code
+properties:
+  amount:
+    type: number
+    minimum: 0
+    description: Major units (49.99 is `49.99`).
+  currency_code:
+    type: string
+    pattern: "^[a-zA-Z]{3}$"
+    description: ISO 4217 code. Stored in lower case.
+  period:
+    description: Overrides the `spending.default_period` setting. Omit or send `null` to use the setting.
+    oneOf:
+      - $ref: ./SpendingPeriod.yaml
+      - type: "null"

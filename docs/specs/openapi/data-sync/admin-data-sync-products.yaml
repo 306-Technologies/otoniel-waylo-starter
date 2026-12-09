@@ -1,0 +1,64 @@
+post:
+  tags: [Data Sync]
+  operationId: syncAdminDataSyncProducts
+  summary: Sync products
+  description: |
+    Creates or updates products and their variants, each found by its `source_id`. Updates keep the product and variant
+    IDs. New products are drafts unless `status` says otherwise. Variants are created without prices; set them with
+    `POST /admin/data-sync/prices`. A product or variant a merchant deleted is created again on the next sync. Needs
+    `data_sync:edit` (staff users; secret API keys aren't limited by roles).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminSyncProducts.yaml
+        example:
+          {
+            "source_system": "erp",
+            "items": [
+              {
+                "source_id": "ITEM-1001",
+                "title": "Nitrile gloves",
+                "options": [{ "title": "Size", "values": ["M", "L"] }],
+                "variants": [
+                  { "source_id": "ITEM-1001-M", "title": "M", "sku": "GLOVE-M", "options": { "Size": "M" } },
+                  { "source_id": "ITEM-1001-L", "title": "L", "sku": "GLOVE-L", "options": { "Size": "L" } }
+                ]
+              }
+            ]
+          }
+  responses:
+    "200":
+      description: One result per item. A failed item doesn't fail the others.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DataSyncBatchResult.yaml
+          example:
+            {
+              "source_system": "erp",
+              "results": [
+                {
+                  "source_id": "ITEM-1001",
+                  "status": "created",
+                  "id": "prod_01JDT3ZQ7P",
+                  "error": null,
+                  "variants": [
+                    { "source_id": "ITEM-1001-M", "id": "variant_01JDT3ZQ8A" },
+                    { "source_id": "ITEM-1001-L", "id": "variant_01JDT3ZQ8B" }
+                  ]
+                }
+              ],
+              "summary": { "created": 1, "updated": 0, "unchanged": 0, "failed": 0 }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

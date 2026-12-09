@@ -1,0 +1,16 @@
+type: object
+description: One attempt at a delivery, kept for the delivery log.
+required: [attempt, ok, response_status, error, attempted_at]
+properties:
+  attempt:
+    type: integer
+    description: 1 for the first attempt, counting retries and manual retries.
+  ok:
+    type: boolean
+  response_status:
+    type: ["integer", "null"]
+  error:
+    type: ["string", "null"]
+  attempted_at:
+    type: string
+    format: date-time

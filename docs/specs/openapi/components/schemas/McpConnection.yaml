@@ -1,0 +1,25 @@
+type: object
+description: An AI client a person connected to the MCP server by signing in. Revoking it stops its tokens at once.
+additionalProperties: false
+required: [id, client_id, client_name, endpoint, actor_type, actor_id, created_at]
+properties:
+  id:
+    type: string
+    description: The grant ID.
+  client_id:
+    type: string
+  client_name:
+    type: string
+    description: The name the client registered with. Chosen by the client, so shown as given.
+  endpoint:
+    type: string
+    enum: [admin, store]
+    description: "`admin` for staff on `/mcp/admin`, `store` for buyers on `/mcp/store`."
+  actor_type:
+    type: string
+    enum: [user, customer]
+  actor_id:
+    type: string
+  created_at:
+    type: string
+    format: date-time

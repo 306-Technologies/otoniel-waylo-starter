@@ -1,0 +1,19 @@
+type: object
+required:
+  - id
+  - email
+  - first_name
+  - last_name
+properties:
+  id:
+    type: string
+  email:
+    type: string
+  first_name:
+    oneOf:
+      - type: string
+      - type: "null"
+  last_name:
+    oneOf:
+      - type: string
+      - type: "null"

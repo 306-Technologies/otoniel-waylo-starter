@@ -1,0 +1,6 @@
+type: string
+description: |
+  `pending` waits to be sent, `retrying` failed and has a next attempt scheduled, `synced` is in the CMS as of
+  its last change, `failed` used up its attempts or can't be sent. A new change to the record, a full sync or a
+  retry sets it back to `pending`.
+enum: [pending, retrying, synced, failed]

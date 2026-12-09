@@ -1,0 +1,13 @@
+type: object
+additionalProperties: false
+description: When set, actions run only for events whose data matches. `all` needs every rule, `any` one of them.
+required: [match, rules]
+properties:
+  match:
+    type: string
+    enum: [all, any]
+  rules:
+    type: array
+    maxItems: 20
+    items:
+      $ref: ./AutomationCondition.yaml

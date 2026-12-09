@@ -1,0 +1,22 @@
+type:
+  - object
+  - "null"
+description: The buyer who requested the quote. `null` once the customer account is deleted.
+required:
+  - id
+  - email
+  - first_name
+  - last_name
+properties:
+  id:
+    type: string
+  email:
+    type: string
+  first_name:
+    type:
+      - string
+      - "null"
+  last_name:
+    type:
+      - string
+      - "null"

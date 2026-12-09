@@ -1,0 +1,83 @@
+{
+  "source_system": "test-catalog",
+  "customer_groups": [
+    { "source_id": "GRP-WHOLESALE", "name": "Test catalog wholesale" },
+    { "source_id": "GRP-DISTRIBUTOR", "name": "Test catalog distributors" }
+  ],
+  "products": [
+    {
+      "source_id": "ITEM-GLOVE",
+      "title": "Nitrile gloves",
+      "description": "Powder-free disposable gloves, box of 100.",
+      "options": [{ "title": "Size", "values": ["S", "M", "L"] }],
+      "variants": [
+        { "source_id": "ITEM-GLOVE-S", "title": "S", "sku": "TC-GLOVE-S", "options": { "Size": "S" } },
+        { "source_id": "ITEM-GLOVE-M", "title": "M", "sku": "TC-GLOVE-M", "options": { "Size": "M" } },
+        { "source_id": "ITEM-GLOVE-L", "title": "L", "sku": "TC-GLOVE-L", "options": { "Size": "L" } }
+      ]
+    },
+    {
+      "source_id": "ITEM-TAPE",
+      "title": "Packing tape",
+      "options": [
+        { "title": "Width", "values": ["48 mm", "72 mm"] },
+        { "title": "Color", "values": ["Clear", "Brown"] }
+      ],
+      "variants": [
+        { "source_id": "ITEM-TAPE-48-C", "title": "48 mm / Clear", "sku": "TC-TAPE-48-C", "options": { "Width": "48 mm", "Color": "Clear" } },
+        { "source_id": "ITEM-TAPE-48-B", "title": "48 mm / Brown", "sku": "TC-TAPE-48-B", "options": { "Width": "48 mm", "Color": "Brown" } },
+        { "source_id": "ITEM-TAPE-72-C", "title": "72 mm / Clear", "sku": "TC-TAPE-72-C", "options": { "Width": "72 mm", "Color": "Clear" } }
+      ]
+    },
+    {
+      "source_id": "ITEM-BOX",
+      "title": "Shipping box",
+      "options": [{ "title": "Size", "values": ["Small", "Large"] }],
+      "variants": [
+        { "source_id": "ITEM-BOX-S", "title": "Small", "sku": "TC-BOX-S", "weight": 250, "options": { "Size": "Small" } },
+        { "source_id": "ITEM-BOX-L", "title": "Large", "sku": "TC-BOX-L", "weight": 600, "options": { "Size": "Large" } }
+      ]
+    },
+    {
+      "source_id": "ITEM-LABEL",
+      "title": "Thermal labels",
+      "variants": [{ "source_id": "ITEM-LABEL-1", "title": "Roll of 500", "sku": "TC-LABEL", "barcode": "0000000000017" }]
+    },
+    {
+      "source_id": "ITEM-PALLET",
+      "title": "Pallet wrap",
+      "status": "draft",
+      "variants": [{ "source_id": "ITEM-PALLET-1", "title": "Roll", "sku": "TC-PALLET", "allow_backorder": true }]
+    },
+    {
+      "source_id": "ITEM-SERVICE",
+      "title": "Setup service",
+      "variants": [{ "source_id": "ITEM-SERVICE-1", "title": "Setup", "sku": "TC-SERVICE", "manage_inventory": false }]
+    }
+  ],
+  "prices": [
+    { "source_id": "ITEM-GLOVE-S", "prices": [{ "currency_code": "usd", "amount": 8.5 }, { "currency_code": "eur", "amount": 7.9 }] },
+    { "source_id": "ITEM-GLOVE-M", "prices": [{ "currency_code": "usd", "amount": 8.5 }, { "currency_code": "eur", "amount": 7.9 }] },
+    { "source_id": "ITEM-GLOVE-L", "prices": [{ "currency_code": "usd", "amount": 9 }, { "currency_code": "eur", "amount": 8.4 }] },
+    { "source_id": "ITEM-TAPE-48-C", "prices": [{ "currency_code": "usd", "amount": 3.25 }] },
+    { "source_id": "ITEM-TAPE-48-B", "prices": [{ "currency_code": "usd", "amount": 3.25 }] },
+    { "source_id": "ITEM-TAPE-72-C", "prices": [{ "currency_code": "usd", "amount": 4.1 }] },
+    { "source_id": "ITEM-BOX-S", "prices": [{ "currency_code": "usd", "amount": 1.2 }] },
+    { "source_id": "ITEM-BOX-L", "prices": [{ "currency_code": "usd", "amount": 2.4 }] },
+    { "source_id": "ITEM-LABEL-1", "prices": [{ "currency_code": "usd", "amount": 14.99 }] },
+    { "source_id": "ITEM-PALLET-1", "prices": [{ "currency_code": "usd", "amount": 22 }] },
+    { "source_id": "ITEM-SERVICE-1", "prices": [{ "currency_code": "usd", "amount": 150 }] }
+  ],
+  "stock": [
+    { "source_id": "ITEM-GLOVE-S", "stocked_quantity": 120 },
+    { "source_id": "ITEM-GLOVE-M", "stocked_quantity": 340 },
+    { "source_id": "ITEM-GLOVE-L", "stocked_quantity": 0 },
+    { "source_id": "ITEM-TAPE-48-C", "stocked_quantity": 1000 },
+    { "source_id": "ITEM-TAPE-48-B", "stocked_quantity": 800 },
+    { "source_id": "ITEM-TAPE-72-C", "stocked_quantity": 250 },
+    { "source_id": "ITEM-BOX-S", "stocked_quantity": 5000 },
+    { "source_id": "ITEM-BOX-L", "stocked_quantity": 2200 },
+    { "source_id": "ITEM-LABEL-1", "stocked_quantity": 60 },
+    { "source_id": "ITEM-PALLET-1", "stocked_quantity": 12 }
+  ]
+}

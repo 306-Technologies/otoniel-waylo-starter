@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:mcp:tools:v2",
+  "title": "mcp-tools",
+  "description": "Inputs and results of the tools served at POST /mcp/admin and POST /mcp/store (README.md). Inputs are what tools/list advertises; results are the structuredContent of a tools/call result. /mcp/store registers search_api (store operations only, no api input) and call_store_api; /mcp/admin registers all three. With a secret API key, call_admin_api and call_store_api keep the v1 inputs (no confirm_token; call_store_api GET only).",
+  "$defs": {
+    "search_api_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Words to match against the path, summary, description, tags and operation id, for example \"list companies\"."
+        },
+        "api": {
+          "enum": [
+            "admin",
+            "store"
+          ],
+          "description": "Only this API. Both when omitted."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10
+        }
+      }
+    },
+    "search_api_result": {
+      "type": "object",
+      "required": [
+        "operations"
+      ],
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "api",
+        "source",
+        "method",
+        "path",
+        "operation_id",
+        "summary",
+        "tags",
+        "path_params",
+        "query_params",
+        "body_fields"
+      ],
+      "properties": {
+        "api": {
+          "enum": [
+            "admin",
+            "store"
+          ]
+        },
+        "source": {
+          "enum": [
+            "core",
+            "waylo"
+          ],
+          "description": "A core commerce route (the Core API reference) or a Waylo Commerce B2B route."
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "DELETE"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "With {placeholders}, for example /admin/companies/{id}."
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "path_params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "query_params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "body_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Top-level request body fields. Required ones end with *."
+        }
+      }
+    },
+    "call_admin_api_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "path"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "DELETE"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "A concrete /admin/... path with the placeholders filled in: letters, digits, _ - . and / only, no query string, no '.' or '..' segments. Anything else is refused with invalid_path. With a staff token, the person's role decides each call as in the dashboard."
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "body": {
+          "type": "object",
+          "description": "JSON body for POST."
+        },
+        "confirm_token": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "The confirm_token from a confirmation_required result, sent once the person confirmed, with the same method, path, query and body. Single-use, valid for 5 minutes, bound to the person, method, path, query and body."
+        }
+      }
+    },
+    "call_store_api_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "path"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "DELETE"
+          ],
+          "description": "Buyers on /mcp/store and staff on /mcp/admin may use any method. A secret API key is GET only."
+        },
+        "path": {
+          "type": "string",
+          "description": "A concrete /store/... path, with the same rules as call_admin_api."
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "publishable_api_key": {
+          "type": "string",
+          "pattern": "^pk_[A-Za-z0-9]+$",
+          "description": "Staff and API keys only. Defaults to the mcp.store_publishable_key setting, else the store's oldest active publishable key. Buyers always use the store's key."
+        },
+        "body": {
+          "type": "object",
+          "description": "JSON body for POST."
+        },
+        "confirm_token": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "The confirm_token from a confirmation_required result, sent once the person confirmed, with the same method, path, query and body. Single-use, valid for 5 minutes, bound to the person, method, path, query and body."
+        }
+      }
+    },
+    "query": {
+      "type": "object",
+      "description": "Query string values. Arrays repeat the key.",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "call_result": {
+      "type": "object",
+      "required": [
+        "status",
+        "body",
+        "truncated"
+      ],
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "The route's HTTP status."
+        },
+        "body": {
+          "description": "The route's JSON body, or a string when the body was cut or isn't JSON."
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "writes_disabled",
+            "write_not_allowed",
+            "read_not_allowed",
+            "invalid_path",
+            "no_publishable_key",
+            "mcp_not_allowed",
+            "mcp_read_only",
+            "confirmation_invalid"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "confirmation_required": {
+      "type": "object",
+      "description": "Not an error: the call needs a person to confirm it. Ask them, then repeat the same call with confirm_token.",
+      "required": [
+        "code",
+        "summary",
+        "message",
+        "confirm_token",
+        "expires_at"
+      ],
+      "properties": {
+        "code": {
+          "const": "confirmation_required"
+        },
+        "summary": {
+          "type": "string",
+          "description": "What the call would do, for example \"Refund a payment (POST /admin/payments/pay_1/refund)\"."
+        },
+        "message": {
+          "type": "string"
+        },
+        "confirm_token": {
+          "type": "string",
+          "pattern": "^wmcp_ct_"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "search_api_input": {
+        "query": "list companies",
+        "api": "admin",
+        "limit": 5
+      },
+      "call_admin_api_input": {
+        "method": "POST",
+        "path": "/admin/payments/pay_01JD/refund",
+        "body": {
+          "amount": 1000
+        }
+      },
+      "confirmation_required": {
+        "code": "confirmation_required",
+        "summary": "Refund a payment (POST /admin/payments/pay_01JD/refund)",
+        "message": "Ask the person to confirm: Refund a payment (POST /admin/payments/pay_01JD/refund). Only once they agree, call again with the same arguments and this confirm_token. It works once, for 5 minutes.",
+        "confirm_token": "wmcp_ct_Q2x...",
+        "expires_at": "2026-11-26T09:10:00.000Z"
+      },
+      "refusal": {
+        "code": "mcp_read_only",
+        "message": "Your role lets you read through MCP but not make changes. Make this change in the dashboard."
+      }
+    }
+  ]
+}

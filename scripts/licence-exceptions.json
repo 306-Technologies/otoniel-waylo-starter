@@ -1,0 +1,162 @@
+[
+  {
+    "package": "@medusajs/core-flows",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/dashboard",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/framework",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/instantsearch-adapter",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/js-sdk",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/link-modules",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/medusa",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/types",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/utils",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa core: MIT except Enterprise Edition materials, which this package doesn't contain."
+  },
+  {
+    "package": "@medusajs/rbac",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa Enterprise Edition. Installed only because @medusajs/medusa depends on it. Never registered or flagged on; the licence check fails on direct use (ADR 0011)."
+  },
+  {
+    "package": "@medusajs/auth-oidc",
+    "licence": "SEE LICENSE IN LICENSE",
+    "reason": "Medusa Enterprise Edition. Installed only because @medusajs/medusa depends on it. Never registered or flagged on; the licence check fails on direct use (ADR 0011)."
+  },
+  {
+    "package": "@medusajs/admin-bundler",
+    "licence": "Unknown",
+    "reason": "Medusa admin build package with no licence field or file. Covered by the Medusa repo licence, same terms as core."
+  },
+  {
+    "package": "@medusajs/admin-sdk",
+    "licence": "Unknown",
+    "reason": "Medusa admin build package with no licence field or file. Covered by the Medusa repo licence, same terms as core."
+  },
+  {
+    "package": "@medusajs/admin-shared",
+    "licence": "Unknown",
+    "reason": "Medusa admin build package with no licence field or file. Covered by the Medusa repo licence, same terms as core."
+  },
+  {
+    "package": "@medusajs/admin-vite-plugin",
+    "licence": "Unknown",
+    "reason": "Medusa admin build package with no licence field or file. Covered by the Medusa repo licence, same terms as core."
+  },
+  {
+    "package": "@img/sharp-libvips-*",
+    "licence": "LGPL-3.0-or-later",
+    "reason": "Prebuilt libvips binary for sharp (storefront and admin image processing), dynamically linked and unmodified. Not shipped in @waylo-commerce/* packages. Needs maintainer approval as an LGPL exception."
+  },
+  {
+    "package": "connect-dynamodb",
+    "licence": "Unknown",
+    "reason": "Pulled in by @medusajs/framework. No licence field, but LICENSE.txt is MIT."
+  },
+  {
+    "package": "mkdirp",
+    "licence": "MIT/X11",
+    "reason": "Old spelling of MIT."
+  },
+  {
+    "package": "caniuse-lite",
+    "licence": "CC-BY-4.0",
+    "reason": "Browser support data used at build time. Attribution licence, no copyleft."
+  },
+  {
+    "package": "glob",
+    "licence": "BlueOak-1.0.0",
+    "reason": "Permissive licence, comparable to MIT."
+  },
+  {
+    "package": "lru-cache",
+    "licence": "BlueOak-1.0.0",
+    "reason": "Permissive licence, comparable to MIT."
+  },
+  {
+    "package": "minimatch",
+    "licence": "BlueOak-1.0.0",
+    "reason": "Permissive licence, comparable to MIT."
+  },
+  {
+    "package": "minipass",
+    "licence": "BlueOak-1.0.0",
+    "reason": "Permissive licence, comparable to MIT."
+  },
+  {
+    "package": "path-scurry",
+    "licence": "BlueOak-1.0.0",
+    "reason": "Permissive licence, comparable to MIT."
+  },
+  {
+    "package": "argparse",
+    "licence": "Python-2.0",
+    "reason": "Pulled in by @medusajs/framework (via js-yaml). PSF licence, permissive, no copyleft."
+  },
+  {
+    "package": "sax",
+    "licence": "BlueOak-1.0.0",
+    "reason": "Pulled in by payload. Permissive licence, comparable to MIT."
+  },
+  {
+    "package": "truncate-utf8-bytes",
+    "licence": "WTFPL",
+    "reason": "Pulled in by payload. Public-domain style permissive licence, no conditions."
+  },
+  {
+    "package": "@fontsource/*",
+    "licence": "OFL-1.1",
+    "reason": "Storefront fonts (IBM Plex Sans, IBM Plex Mono, Barlow Condensed). OFL allows bundling with software; the fonts themselves stay under OFL."
+  },
+  {
+    "package": "isbot",
+    "licence": "Unlicense",
+    "reason": "Pulled in by @tanstack/react-start (storefront bot detection for streaming SSR). Public-domain dedication, no conditions."
+  },
+  {
+    "package": "lightningcss",
+    "licence": "MPL-2.0",
+    "reason": "CSS transformer used by Vite 8 at build time for the storefront. MPL-2.0 is file-level copyleft; it is used unmodified and not shipped in @waylo-commerce/* packages."
+  },
+  {
+    "package": "lightningcss-*",
+    "licence": "MPL-2.0",
+    "reason": "Prebuilt per-platform binaries of lightningcss (see above). Same terms."
+  },
+  {
+    "package": "png-js",
+    "licence": "Unknown",
+    "reason": "PNG decoder pulled in by pdfkit for the invoices plugin. Version 2.0.0 has no licence field, but ships an MIT LICENSE file; 3.0.0 declares MIT."
+  }
+]

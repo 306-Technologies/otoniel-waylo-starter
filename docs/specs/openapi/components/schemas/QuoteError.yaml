@@ -1,0 +1,8 @@
+description: Error body for quote rules. `code` is one of `QuoteErrorCode`.
+allOf:
+  - $ref: ./Error.yaml
+  - type: object
+    required: [code]
+    properties:
+      code:
+        $ref: ./QuoteErrorCode.yaml

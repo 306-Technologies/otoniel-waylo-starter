@@ -1,0 +1,94 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: employee_id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Companies
+  operationId: adminUpdateCompanyEmployee
+  summary: Change an employee's role
+  description: "Errors: `last_owner`. Emits `employee.updated`."
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/UpdateEmployee.yaml
+        example:
+          role: admin
+  responses:
+    "200":
+      description: Employee
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - employee
+            properties:
+              employee:
+                $ref: ../components/schemas/Employee.yaml
+          example:
+            employee:
+              id: emp_01JB2X7QA1
+              company_id: comp_01JB2X7Q8R
+              customer_id: cus_01JB2X7QF4
+              role: owner
+              status: active
+              customer:
+                id: cus_01JB2X7QF4
+                email: jordan@northwind.example
+                first_name: Jordan
+                last_name: Lee
+                phone: null
+              spending_limits: []
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags:
+    - Companies
+  operationId: adminRemoveCompanyEmployee
+  summary: Remove an employee
+  description: |
+    Same effect as the store route. Merchants may remove an owner, but not
+    the last one.
+
+    Errors: `last_owner`. Emits `employee.removed`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Employee removed
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: emp_01JB2X7QA1
+            object: employee
+            deleted: true
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,101 @@
+type: object
+additionalProperties: false
+required: [source_system, items]
+properties:
+  source_system:
+    $ref: ./DataSyncSourceSystem.yaml
+  items:
+    type: array
+    minItems: 1
+    maxItems: 200
+    description: Up to 200 products and 2,000 variants in all per request.
+    items:
+      type: object
+      additionalProperties: false
+      required: [source_id, title, variants]
+      properties:
+        source_id:
+          $ref: ./DataSyncSourceId.yaml
+        title:
+          type: string
+          maxLength: 255
+        handle:
+          type: string
+          maxLength: 255
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          description: Made from the title when left out on create; kept when left out on update.
+        description:
+          type: [string, "null"]
+          maxLength: 10000
+        status:
+          type: string
+          enum: [draft, published]
+          description: "`draft` when left out on create, so a merchant reviews a new product before it is sold; kept when left out on update."
+        options:
+          type: array
+          maxItems: 3
+          description: |
+            Required when the product has several variants. On an existing product, every option and value must
+            already be on it; add new ones in the admin first.
+          items:
+            type: object
+            additionalProperties: false
+            required: [title, values]
+            properties:
+              title:
+                type: string
+                maxLength: 100
+              values:
+                type: array
+                minItems: 1
+                maxItems: 100
+                items:
+                  type: string
+                  maxLength: 100
+        variants:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: Variants already synced keep their IDs. Variants left out of the item are not deleted.
+          items:
+            type: object
+            additionalProperties: false
+            required: [source_id, title]
+            properties:
+              source_id:
+                $ref: ./DataSyncSourceId.yaml
+              title:
+                type: string
+                maxLength: 255
+              sku:
+                type: [string, "null"]
+                maxLength: 255
+                description: Left out or `null` clears it.
+              barcode:
+                type: [string, "null"]
+                maxLength: 255
+                description: Left out or `null` clears it.
+              options:
+                type: object
+                description: One value from the product's values for each product option, keyed by option title.
+                additionalProperties:
+                  type: string
+              manage_inventory:
+                type: boolean
+                default: true
+              allow_backorder:
+                type: boolean
+                default: false
+              weight:
+                type: [number, "null"]
+                minimum: 0
+                description: Left out or `null` clears the weight.
+        sales_channel_ids:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+          description: Used on create only, and not part of the change check. The store's default sales channel when left out.
+        shipping_profile_id:
+          type: string
+          description: Used on create only, and not part of the change check. The default shipping profile when left out.

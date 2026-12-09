@@ -1,0 +1,41 @@
+type: object
+description: |
+  A cart the buyer saved under a name to check out later. It is the same Medusa cart, so items added to it are priced
+  and checked like any cart. `is_owner` is true for the buyer who saved it; colleagues see it only while `shared` is
+  true. `item_count` is the total quantity across its lines.
+required: [id, cart_id, name, shared, is_owner, owner, company_id, currency_code, line_count, item_count, created_at, updated_at]
+properties:
+  id:
+    type: string
+  cart_id:
+    type: string
+  name:
+    type: string
+  shared:
+    type: boolean
+  is_owner:
+    type: boolean
+  owner:
+    type: object
+    required: [customer_id, first_name, last_name]
+    properties:
+      customer_id:
+        type: string
+      first_name:
+        type: [string, "null"]
+      last_name:
+        type: [string, "null"]
+  company_id:
+    type: [string, "null"]
+  currency_code:
+    type: string
+  line_count:
+    type: integer
+  item_count:
+    type: integer
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

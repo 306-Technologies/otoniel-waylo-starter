@@ -1,0 +1,38 @@
+type: object
+required: [source_id, status, id, error]
+description: |
+  One item's outcome. `unchanged` means nothing was written: for products and customer groups the item is the same as
+  the last one synced, for prices and stock the stored values already match.
+properties:
+  source_id:
+    $ref: ./DataSyncSourceId.yaml
+  status:
+    type: string
+    enum: [created, updated, unchanged, failed]
+  id:
+    type: [string, "null"]
+    description: |
+      The Waylo Commerce record: the product, the customer group, the variant (prices) or the inventory item (stock).
+      `null` when the item failed.
+  error:
+    oneOf:
+      - type: "null"
+      - type: object
+        required: [code, message]
+        properties:
+          code:
+            type: string
+            description: "A Medusa error type, for example `invalid_data`, `not_found`, `duplicate_error` or `unexpected_state`."
+          message:
+            type: string
+  variants:
+    type: array
+    description: Products only, when not failed. Every variant in the item and its Waylo Commerce ID.
+    items:
+      type: object
+      required: [source_id, id]
+      properties:
+        source_id:
+          $ref: ./DataSyncSourceId.yaml
+        id:
+          type: string

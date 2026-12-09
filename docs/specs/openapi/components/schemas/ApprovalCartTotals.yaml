@@ -1,0 +1,16 @@
+type:
+  - object
+  - "null"
+description: The cart's totals now. `null` when the cart was deleted.
+required: [item_subtotal, shipping_subtotal, discount_total, tax_total, total]
+properties:
+  item_subtotal:
+    type: number
+  shipping_subtotal:
+    type: number
+  discount_total:
+    type: number
+  tax_total:
+    type: number
+  total:
+    type: number

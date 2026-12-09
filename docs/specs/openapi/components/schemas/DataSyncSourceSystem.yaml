@@ -1,0 +1,7 @@
+type: string
+minLength: 1
+maxLength: 64
+pattern: "^[a-z0-9][a-z0-9_.-]*$"
+description: |
+  The connected system the records come from, chosen by the caller and kept the same on every call, for example `erp`.
+  Source IDs are unique per source system and record type.

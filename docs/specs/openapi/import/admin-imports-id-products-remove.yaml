@@ -1,0 +1,87 @@
+post:
+  tags: [Imports]
+  operationId: removeAdminImportProducts
+  summary: Remove products from an import
+  description: |
+    Takes products out of a `previewed` import, so running it leaves them alone. Nothing in the store changes; the
+    products are only removed from the import's preview and its counts. Changing the mapping previews the file again
+    and brings them back. Ids that aren't in the import are ignored. Needs `import:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [ids]
+          properties:
+            ids:
+              type: array
+              description: Ids of the import's products (`impp_…`) to remove.
+              minItems: 1
+              maxItems: 1000
+              items:
+                type: string
+        example:
+          ids: ["impp_01JD2K9A1B", "impp_01JD2K9A2C"]
+  responses:
+    "200":
+      description: The import with its new counts, and the ids that were removed.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [import, removed]
+            properties:
+              import:
+                $ref: ../components/schemas/Import.yaml
+              removed:
+                type: array
+                items:
+                  type: string
+          example:
+            {
+              "import": {
+                "id": "imp_01JD2K8Q4N",
+                "platform": "shopify",
+                "filename": "products_export_1.csv",
+                "status": "previewed",
+                "columns": ["Handle", "Title", "Body (HTML)", "Variant SKU", "Variant Price"],
+                "mapping": { "handle": "Handle", "title": "Title", "description": "Body (HTML)", "sku": "Variant SKU", "price": "Variant Price", "barcode": null },
+                "missing_fields": [],
+                "currency_code": "usd",
+                "stock_location_id": "sloc_01JD2K7Z3M",
+                "sales_channel_id": "sc_01JD2K7Y9P",
+                "image_base_url": null,
+                "counts": { "total": 1, "create": 1, "update": 0, "skip": 0, "error": 0, "created": 0, "updated": 0, "skipped": 0, "failed": 0 },
+                "created_at": "2026-11-18T10:00:00.000Z",
+                "confirmed_at": null,
+                "finished_at": null,
+                "last_error": null
+              },
+              "removed": ["impp_01JD2K9A1B", "impp_01JD2K9A2C"]
+            }
+    "400":
+      description: The import isn't `previewed`, or the body is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: not_allowed
+            message: Products can only be removed before the import runs
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,17 @@
+unevaluatedProperties: false
+allOf:
+  - $ref: ./CompanyInput.yaml
+  - type: object
+    properties:
+      currency_code:
+        type: string
+      status:
+        type: string
+        enum:
+          - pending
+          - active
+        default: active
+      settings_override:
+        $ref: ./CompanySettingsOverride.yaml
+      metadata:
+        $ref: ./Metadata.yaml

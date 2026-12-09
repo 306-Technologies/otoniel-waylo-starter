@@ -1,0 +1,57 @@
+get:
+  tags:
+    - CMS Sync
+  operationId: adminListCmsSyncItemColumns
+  summary: List the columns of the CMS sync records table
+  description: |
+    The columns the admin's CMS sync records table can show, in their default
+    order. The admin hides, shows and reorders them, and saves those
+    choices as views with Medusa's `/admin/views/cms-sync-items/configurations`
+    routes. Needs the `view_configurations` feature flag, which Waylo
+    Commerce turns on.
+
+    In the CMS sync access area (`settings_cms_sync`).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The table's columns
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - columns
+            properties:
+              columns:
+                type: array
+                items:
+                  $ref: ../components/schemas/AdminViewColumn.yaml
+          example:
+            columns:
+              - id: status
+                field: status
+                name: Status
+                data_type: enum
+                category: status
+                sortable: false
+                hideable: false
+                default_visible: true
+                default_order: 100
+                context: display
+              - id: record
+                field: record
+                name: Record
+                data_type: string
+                category: relationship
+                sortable: false
+                hideable: true
+                default_visible: true
+                default_order: 200
+                context: display
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

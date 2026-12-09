@@ -1,0 +1,96 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Companies
+  operationId: storeUpdateMyCompanyAddress
+  summary: Update one of my company's addresses
+  description: "Errors: `permission_denied`, `company_not_active`."
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: manage_company
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/UpdateCompanyAddress.yaml
+        example:
+          is_default: true
+  responses:
+    "200":
+      description: Address
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - address
+            properties:
+              address:
+                $ref: ../components/schemas/CompanyAddress.yaml
+          example:
+            address:
+              id: caddr_01JB2X7QC2
+              company_id: comp_01JB2X7Q8R
+              type: shipping
+              is_default: true
+              first_name: null
+              last_name: null
+              company: Northwind Supply
+              address_1: 100 Dock Road
+              address_2: null
+              city: Columbus
+              province: oh
+              postal_code: "43004"
+              country_code: us
+              phone: null
+              metadata: null
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags:
+    - Companies
+  operationId: storeDeleteMyCompanyAddress
+  summary: Delete one of my company's addresses
+  description: "Errors: `permission_denied`, `company_not_active`."
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: manage_company
+  responses:
+    "200":
+      description: Address deleted
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: caddr_01JB2X7QC2
+            object: company_address
+            deleted: true
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

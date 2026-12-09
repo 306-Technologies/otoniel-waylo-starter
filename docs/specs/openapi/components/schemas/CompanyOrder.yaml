@@ -1,0 +1,54 @@
+type: object
+description: An order placed for the caller's company, with who placed it. Draft orders (quotes) are left out.
+required:
+  - id
+  - display_id
+  - status
+  - fulfillment_status
+  - payment_status
+  - currency_code
+  - total
+  - item_count
+  - po_number
+  - placed_by
+  - items
+  - created_at
+properties:
+  id:
+    type: string
+  display_id:
+    type: integer
+  status:
+    type: string
+    description: Medusa's order status, for example `pending`, `completed` or `canceled`.
+  fulfillment_status:
+    type: string
+    description: Medusa's aggregated fulfillment status, for example `not_fulfilled`, `shipped` or `delivered`.
+  payment_status:
+    type: string
+    description: Medusa's aggregated payment status, for example `authorized` or `captured`.
+  currency_code:
+    type: string
+  total:
+    type: number
+  item_count:
+    type: integer
+    minimum: 0
+    description: Units across all lines.
+  po_number:
+    description: The buyer's purchase order number from checkout (`metadata.po_number`), or `null`.
+    oneOf:
+      - type: string
+      - type: "null"
+  placed_by:
+    description: The customer who placed the order, or `null` once that customer account is deleted.
+    oneOf:
+      - $ref: ./CompanyOrderCustomer.yaml
+      - type: "null"
+  items:
+    type: array
+    items:
+      $ref: ./CompanyOrderItem.yaml
+  created_at:
+    type: string
+    format: date-time

@@ -1,0 +1,41 @@
+{
+  "name": "@waylo-commerce/docs",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Waylo Commerce documentation site and API reference",
+  "type": "module",
+  "scripts": {
+    "specs": "pnpm --workspace-root run specs:bundle && node scripts/fetch-medusa-specs.mjs",
+    "dev": "pnpm specs && next dev --turbopack -p 3001",
+    "build": "pnpm specs && next build",
+    "start": "next start -p 3001",
+    "lint": "eslint .",
+    "check-types": "fumadocs-mdx && next typegen && tsc --noEmit",
+    "postinstall": "fumadocs-mdx"
+  },
+  "dependencies": {
+    "fumadocs-core": "16.17.7",
+    "fumadocs-mdx": "15.4.9",
+    "fumadocs-openapi": "12.5.4",
+    "fumadocs-ui": "16.17.7",
+    "next": "16.3.8",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "shiki": "4.5.0",
+    "zod": "4.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@waylo-commerce/eslint-config": "workspace:^",
+    "@waylo-commerce/typescript-config": "workspace:^",
+    "eslint": "^9.39.1",
+    "postcss": "^8.4.8",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5.9.2",
+    "yaml": "2.9.1"
+  }
+}

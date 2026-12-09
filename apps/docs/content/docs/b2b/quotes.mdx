@@ -1,0 +1,55 @@
+---
+title: Quotes
+description: How buyers request quotes from a cart, how merchants price and send them, and how a quote becomes an order.
+---
+
+A quote lets a company buyer ask for a price before ordering. The buyer sends a cart, the merchant adjusts lines and prices and sends the quote back, and the buyer accepts it as an order or asks for changes. Quotes are on when [`quote.enabled`](/docs/b2b/settings) is on, which is the default.
+
+A quote is a native draft order with an open order edit. Merchants change lines and prices with the core order edit routes, so there is no separate quote price model.
+
+## The flow
+
+1. The buyer requests a quote for a cart with [`POST /store/quotes`](/docs/store-api/quotes/storeCreateQuote), with an optional message. The cart's lines become a draft order and the quote is `pending_merchant`. The cart can't be quoted again or checked out.
+2. The merchant edits lines and prices through the draft order's order edit, and adds shipping there. Shipping isn't copied from the cart.
+3. The merchant sends it with [`POST /admin/quotes/{id}/send`](/docs/admin-api/quotes/adminSendQuote). The quote is `pending_customer` and gets `expires_at`, `quote.validity_days` from now (the company's override first).
+4. The buyer reviews it with [`GET /store/quotes/{id}/preview`](/docs/store-api/quotes/storeGetQuotePreview), then:
+   - accepts it with [`POST /store/quotes/{id}/accept`](/docs/store-api/quotes/storeAcceptQuote), which turns the draft order into an order,
+   - asks for changes with [`POST /store/quotes/{id}/request-changes`](/docs/store-api/quotes/storeRequestQuoteChanges), which sends it back to the merchant and clears `expires_at`, or
+   - rejects it with [`POST /store/quotes/{id}/reject`](/docs/store-api/quotes/storeRejectQuote).
+
+Both sides can add messages while a quote is open, with [`POST /store/quotes/{id}/messages`](/docs/store-api/quotes/storeCreateQuoteMessage) and [`POST /admin/quotes/{id}/messages`](/docs/admin-api/quotes/adminCreateQuoteMessage).
+
+If accepting fails, for example because an item is out of stock, the quote stays open and nothing is ordered.
+
+## Statuses
+
+| Status | Meaning | Can move to |
+|---|---|---|
+| `pending_merchant` | Waiting for the merchant to price and send it. | `pending_customer`, `merchant_rejected` |
+| `pending_customer` | Sent. Waiting for the buyer. | `accepted`, `customer_rejected`, `merchant_rejected`, `pending_merchant`, `expired` |
+| `customer_rejected` | The buyer rejected it. They can still ask for changes. | `pending_merchant`, `expired` |
+| `accepted` | The buyer accepted it and it is an order. | |
+| `merchant_rejected` | The merchant rejected it. | |
+| `expired` | Not accepted before `expires_at`. | |
+
+A quote past `expires_at` is refused for every action, even before the `expire-quotes` [job](/docs/b2b/events#scheduled-jobs) marks it `expired`. Messages are accepted only while a quote is `pending_merchant`, `pending_customer` or `customer_rejected`.
+
+## Who can do what
+
+- Requesting, accepting, rejecting, asking for changes and messaging need the `shop` [permission](/docs/b2b/companies#roles-and-permissions) and an active company (`company_not_active` otherwise).
+- Buyers see their own quotes. Employees with `view_company_quotes` see the whole company's.
+- Customers without a company can't request quotes.
+- With `quote.enabled` off, every `/store/quotes` route returns 403 `quotes_disabled` to a signed-in customer. Admin routes keep working, so merchants can still send or reject quotes waiting on them. Sent quotes can then only expire.
+
+## Errors
+
+| Code | Status | When |
+|---|---|---|
+| `quotes_disabled` | 403 | Any store quote route while `quote.enabled` is off. |
+| `cart_empty` | 400 | Requesting a quote for a cart with no lines. |
+| `cart_completed` | 400 | Requesting a quote for a cart that was already checked out. |
+| `cart_quoted` | 400 | Quoting a cart again, or checking out a cart that has a quote. |
+| `quote_expired` | 400 | Any action on a quote past `expires_at`. |
+| `invalid_quote_transition` | 400 | An action the quote's status doesn't allow, or a message on a closed quote. |
+| `quote_not_editable` | 400 | Changing a quote's draft order through a core route while the quote doesn't allow it. |
+| `item_not_in_quote` | 400 | A message's `item_id` isn't a line on the quote. |

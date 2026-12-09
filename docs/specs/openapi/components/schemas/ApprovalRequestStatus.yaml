@@ -1,0 +1,13 @@
+type: string
+description: |
+  - `pending`: waiting for approvers. The cart is locked.
+  - `approved`: enough approvers approved. The cart can be checked out while it matches the snapshot.
+  - `rejected`: an approver rejected it.
+  - `invalidated`: the cart changed after approval, so the approval no longer applies.
+  - `expired`: nobody decided within `approval.request_ttl_hours`.
+enum:
+  - pending
+  - approved
+  - rejected
+  - invalidated
+  - expired

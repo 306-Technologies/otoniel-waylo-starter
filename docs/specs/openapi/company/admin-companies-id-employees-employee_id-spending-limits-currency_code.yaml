@@ -1,0 +1,48 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: employee_id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: currency_code
+    in: path
+    required: true
+    schema:
+      type: string
+      pattern: "^[a-zA-Z]{3}$"
+delete:
+  tags:
+    - Companies
+  operationId: adminDeleteCompanyEmployeeSpendingLimit
+  summary: Remove an employee's spending limit in a currency
+  description: |
+    The employee then has no limit in that currency. 404 when there is no
+    limit in that currency.
+
+    Merchants can set any employee's limit, owners included. Emits `employee.updated`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Limit removed
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: spl_01JB2X7QH6
+            object: spending_limit
+            deleted: true
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

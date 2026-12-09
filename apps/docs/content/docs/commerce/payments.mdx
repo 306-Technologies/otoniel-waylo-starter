@@ -1,0 +1,44 @@
+---
+title: Payments
+description: Payment collections, sessions, authorization, capture, and refunds.
+---
+
+Payments go through a **payment provider**. Which providers a buyer can use is set per [region](/docs/commerce/regions). Provider IDs look like `pp_<identifier>_<id>`.
+
+## Concepts
+
+| Concept | Meaning |
+|---|---|
+| Payment collection | The amount to collect for a cart or an order. |
+| Payment session | One attempt to pay with one provider, inside a collection. Holds the provider's data, such as a client secret. |
+| Payment | Created when a session is authorized. Captured and refunded from here. |
+
+## At checkout
+
+1. [Create a payment collection](/docs/core-store-api/payment-collections/PostPaymentCollections) with `cart_id`.
+2. [Create a payment session](/docs/core-store-api/payment-collections/PostPaymentCollectionsIdPaymentSessions) with a `provider_id` enabled in the cart's region. Use the session's `data` to run the provider's own UI.
+3. [Complete the cart](/docs/core-store-api/carts/PostCartsIdComplete). This authorizes the session. See [Carts and checkout](/docs/commerce/carts-and-checkout).
+
+- [List payment providers](/docs/core-store-api/payment-providers/GetPaymentProviders) with `region_id` to show the choices.
+- Create the session again if the cart total changes after step 2.
+- A provider can report `pending_authorization` for flows confirmed later by webhook. The order is placed, and the payment follows.
+
+## After the order is placed
+
+| Action | Admin call |
+|---|---|
+| Capture an authorized payment, fully or partly | [`POST /admin/payments/{id}/capture`](/docs/core-admin-api/payments/PostPaymentsIdCapture) |
+| Refund a captured payment, with an optional reason | [`POST /admin/payments/{id}/refund`](/docs/core-admin-api/payments/PostPaymentsIdRefund) |
+| Ask for an outstanding amount on an order | [Create payment collection](/docs/core-admin-api/payment-collections/PostPaymentCollections) with `order_id` and `amount` |
+| Record a payment made outside the system | [Mark as paid](/docs/core-admin-api/payment-collections/PostPaymentCollectionsIdMarkAsPaid) |
+
+- Authorization and capture are separate. A common B2B setup authorizes at checkout and captures when the order ships. Waylo Commerce doesn't add payment timing rules yet, so capture is a separate merchant action.
+- Authorizations can expire before capture, depending on the provider. There is no reauthorize route: capture before it expires, or create a new payment collection for the amount.
+- Returns, exchanges, and claims can leave money owed either way. Refund or collect it with the calls above. See [Orders](/docs/commerce/orders).
+- Canceling an order cancels uncaptured payments and refunds captured ones.
+
+<Callout type="warn">
+  Never send card data to the API. The provider's own UI collects it; the backend only stores the provider's references.
+</Callout>
+
+- [Payments](/docs/core-admin-api/payments/GetPayments) and [refund reasons](/docs/core-admin-api/refund-reasons/GetRefundReasons) (admin)

@@ -1,0 +1,91 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: address_id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Companies
+  operationId: adminUpdateCompanyAddress
+  description: Updates an address. Setting `is_default` clears the default flag on the company's other addresses of the same type.
+  summary: Update a company address
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/UpdateCompanyAddress.yaml
+        example:
+          is_default: true
+  responses:
+    "200":
+      description: Address
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - address
+            properties:
+              address:
+                $ref: ../components/schemas/CompanyAddress.yaml
+          example:
+            address:
+              id: caddr_01JB2X7QC2
+              company_id: comp_01JB2X7Q8R
+              type: shipping
+              is_default: true
+              first_name: null
+              last_name: null
+              company: Northwind Supply
+              address_1: 100 Dock Road
+              address_2: null
+              city: Columbus
+              province: oh
+              postal_code: "43004"
+              country_code: us
+              phone: null
+              metadata: null
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags:
+    - Companies
+  operationId: adminDeleteCompanyAddress
+  description: Deletes an address. If it was the default, the company has no default of that type until one is set.
+  summary: Delete a company address
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Address deleted
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: caddr_01JB2X7QC2
+            object: company_address
+            deleted: true
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

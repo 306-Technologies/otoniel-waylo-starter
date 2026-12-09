@@ -1,0 +1,30 @@
+type: object
+description: |
+  A full sync. It queues every product, category and collection, deleted ones included, then sweeps the CMS for
+  documents Waylo Commerce no longer has and queues those to be archived. Items are then sent like any other change,
+  so a run is `completed` before every item is `synced`. It keeps its place across restarts.
+required: [id, status, entity, phase, queued, started_at, finished_at, last_error]
+properties:
+  id:
+    type: string
+  status:
+    $ref: ./CmsSyncRunStatus.yaml
+  entity:
+    $ref: ./CmsSyncEntity.yaml
+    description: The entity being queued now, in the order category, collection, product.
+  phase:
+    type: string
+    enum: [records, sweep]
+    description: "`records` queues the entity's records, `sweep` looks for CMS documents with no record."
+  queued:
+    type: integer
+    description: Items queued by this run so far.
+  started_at:
+    type: string
+    format: date-time
+    description: The sweep only archives documents last written before this time.
+  finished_at:
+    type: ["string", "null"]
+    format: date-time
+  last_error:
+    type: ["string", "null"]

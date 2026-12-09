@@ -1,0 +1,42 @@
+get:
+  tags: [Imports]
+  operationId: listAdminImportFormats
+  summary: List import formats
+  description: |
+    Every format, with the fields it reads and the column each has in that platform's export. The admin uses it to
+    build the mapping step. Needs `import:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Formats.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [formats]
+            properties:
+              formats:
+                type: array
+                items:
+                  $ref: ../components/schemas/ImportFormat.yaml
+          example:
+            {
+              "formats": [
+                {
+                  "platform": "shopify",
+                  "label": "Shopify",
+                  "fields": [
+                    { "key": "handle", "label": "Handle", "level": "product", "required": true, "multiple": false, "column": "Handle", "description": "Groups the rows of one product." },
+                    { "key": "sku", "label": "SKU", "level": "variant", "required": false, "multiple": false, "column": "Variant SKU", "description": "Matches existing products on re-import." },
+                    { "key": "price", "label": "Price", "level": "variant", "required": true, "multiple": false, "column": "Variant Price", "description": "Major units, dot as decimal separator." }
+                  ]
+                }
+              ]
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

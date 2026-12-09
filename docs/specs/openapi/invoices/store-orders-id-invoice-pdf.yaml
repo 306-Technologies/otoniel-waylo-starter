@@ -1,0 +1,41 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Order ID
+    schema:
+      type: string
+get:
+  tags:
+    - Invoices
+  operationId: storeDownloadOrderInvoice
+  summary: Download an order's invoice
+  description: |
+    The invoice PDF as an attachment named after the invoice number. Visible to the same callers as
+    `GET /store/orders/{id}/invoice`.
+
+    Errors: 404 when the order has no invoice, doesn't exist or isn't visible to the caller.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  responses:
+    "200":
+      description: The invoice PDF
+      headers:
+        Content-Disposition:
+          description: "`attachment; filename=\"<number>.pdf\"`"
+          schema:
+            type: string
+      content:
+        application/pdf:
+          schema:
+            type: string
+            format: binary
+          example: "%PDF-1.3 ..."
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

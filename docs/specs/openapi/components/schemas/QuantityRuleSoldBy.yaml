@@ -1,0 +1,6 @@
+type: string
+enum: [unit, case]
+description: |
+  How the variant is sold. Quantities are always counted in units.
+  - `unit`: single units, in multiples of `increment`.
+  - `case`: whole cases of `increment` units each.

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["MEDUSA_BACKEND_URL", "NEXT_PUBLIC_*"],
+      "outputs": [".next/**", "!.next/cache/**", ".output/**", ".medusa/**", "dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["^build"]
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
+    "clean": {
+      "cache": false
+    },
+    "test:unit": {
+      "dependsOn": ["^build"]
+    },
+    "test:integration:modules": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DB_*"]
+    },
+    "test:integration:http": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DB_*"]
+    }
+  },
+  "globalPassThroughEnv": ["DB_HOST", "DB_PORT", "DB_USERNAME", "DB_PASSWORD"]
+}

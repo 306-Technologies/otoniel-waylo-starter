@@ -1,0 +1,32 @@
+type: object
+description: One catalog record's sync state. There is one item per record, so a record changed many times is sent once with its latest data.
+required: [id, entity, medusa_id, status, attempts, requested_at, next_attempt_at, last_attempt_at, last_error, updated_at]
+properties:
+  id:
+    type: string
+  entity:
+    $ref: ./CmsSyncEntity.yaml
+  medusa_id:
+    type: string
+    description: The record's id in Waylo Commerce, also its `medusaId` in the CMS.
+  status:
+    $ref: ./CmsSyncItemStatus.yaml
+  attempts:
+    type: integer
+    description: Attempts since the record last changed.
+  requested_at:
+    type: string
+    format: date-time
+    description: When the record last changed, or a full sync or retry queued it.
+  next_attempt_at:
+    type: ["string", "null"]
+    format: date-time
+  last_attempt_at:
+    type: ["string", "null"]
+    format: date-time
+  last_error:
+    type: ["string", "null"]
+    description: Why the last attempt failed. Can quote the CMS's own error text; show it as plain text.
+  updated_at:
+    type: string
+    format: date-time

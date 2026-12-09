@@ -1,0 +1,15 @@
+type: object
+description: Error body returned by every route.
+required:
+  - type
+  - message
+properties:
+  type:
+    type: string
+    description: Error type, for example `invalid_data` or `unauthorized`.
+  message:
+    type: string
+    description: What went wrong, readable by a person.
+  code:
+    type: string
+    description: Machine-readable reason code, when the route defines one.

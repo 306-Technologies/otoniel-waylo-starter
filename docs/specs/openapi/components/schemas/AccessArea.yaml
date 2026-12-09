@@ -1,0 +1,20 @@
+type: object
+description: A part of the admin that roles grant access to. Its permissions are `<key>:view`, `<key>:edit` and `<key>:delete`.
+required: [key, label, group, description, levels, restrict_reads]
+properties:
+  key:
+    type: string
+  label:
+    type: string
+  group:
+    type: string
+  description:
+    type: string
+  levels:
+    type: array
+    description: The levels a role can hold for this area. Areas without API routes only offer `none` and `view`.
+    items:
+      $ref: ./AccessLevel.yaml
+  restrict_reads:
+    type: boolean
+    description: When true, reading the area's API also needs `<key>:view`. Otherwise any admin can read it and `view` only controls its pages.

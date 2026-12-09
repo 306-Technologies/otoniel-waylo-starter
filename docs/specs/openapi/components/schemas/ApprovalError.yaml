@@ -1,0 +1,8 @@
+description: Error body for approval rules. `code` is one of `ApprovalErrorCode`.
+allOf:
+  - $ref: ./Error.yaml
+  - type: object
+    required: [code]
+    properties:
+      code:
+        $ref: ./ApprovalErrorCode.yaml

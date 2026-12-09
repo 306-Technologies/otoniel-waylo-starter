@@ -1,0 +1,74 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Companies
+  operationId: adminCreateCompanyDraftOrder
+  description: |
+    Starts a draft order for one of the company's employees, for a sales rep
+    placing an order on the buyer's behalf. Only the company's sales reps can
+    call it, and their role needs `draft_orders:edit` (this path is in the
+    Draft orders access area, not Companies). The company must be active, and
+    the buyer an active employee with an email address
+    (`customer_email_required` otherwise). The draft order is linked to the
+    company and records the rep. Its email comes from the buyer, and its
+    addresses from the company's default billing and shipping addresses.
+    Items added afterwards are priced for the buyer, so the company's price
+    lists apply. Finish it with the native draft order routes.
+  summary: Start an order for a company's buyer
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminCreateCompanyDraftOrder.yaml
+        example:
+          customer_id: cus_01JB2X7QD4
+          region_id: reg_01JB2X7QA1
+  responses:
+    "201":
+      description: Draft order started
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - draft_order
+            properties:
+              draft_order:
+                $ref: ../components/schemas/CompanyDraftOrder.yaml
+          example:
+            draft_order:
+              id: order_01JC5A0B1C
+              company_id: comp_01JB2X7Q8R
+              customer_id: cus_01JB2X7QD4
+              sales_rep_id: user_01JC4N1Z3P
+              email: jo@northwind.example
+              region_id: reg_01JB2X7QA1
+              currency_code: usd
+              created_at: "2026-11-15T10:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      description: The signed-in user isn't a sales rep for this company (`not_sales_rep`), or their role lacks `draft_orders:edit`.
+      content:
+        application/json:
+          schema:
+            anyOf:
+              - $ref: ../components/schemas/CompanyError.yaml
+              - $ref: ../components/schemas/Error.yaml
+          example:
+            code: not_sales_rep
+            type: forbidden
+            message: You aren't a sales rep for this company.
+    "404":
+      $ref: ../components/responses/NotFound.yaml

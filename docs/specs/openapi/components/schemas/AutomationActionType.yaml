@@ -1,0 +1,3 @@
+type: string
+description: What an action does. `webhook` POSTs a signed JSON payload, `email` sends through the email notification provider, `slack` posts to a Slack incoming webhook.
+enum: [webhook, email, slack]

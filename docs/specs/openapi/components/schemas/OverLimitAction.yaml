@@ -1,0 +1,8 @@
+type: string
+description: |
+  What happens when a cart would take a buyer over their limit. `block`
+  refuses checkout. `require_approval` sends the cart to approval; until the
+  approval plugin ships, it refuses checkout too.
+enum:
+  - block
+  - require_approval

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:b2b-setting.updated:v1",
+  "title": "b2b-setting.updated",
+  "description": "Emitted after one or more tenant B2B settings change. Carries the changed keys only. Consumers read current values from GET /admin/b2b-settings.",
+  "type": "object",
+  "required": ["keys"],
+  "properties": {
+    "keys": {
+      "type": "array",
+      "description": "Setting keys that changed, for example catalog.visibility.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+      }
+    }
+  },
+  "examples": [{ "keys": ["catalog.visibility", "quote.validity_days"] }]
+}

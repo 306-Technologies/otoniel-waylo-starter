@@ -1,0 +1,131 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product variant's ID.
+    schema:
+      type: string
+get:
+  tags: [Price Tiers]
+  operationId: listAdminProductVariantPriceTiers
+  summary: List a variant's price tiers
+  description: |
+    The variant's quantity breaks in every price list, ordered by price list, currency and `min_quantity`. Price list
+    prices without a quantity range, and prices with rules such as a region, are left out. Needs `price_lists:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The variant's price tiers.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [price_tiers]
+            properties:
+              price_tiers:
+                type: array
+                items:
+                  $ref: ../components/schemas/PriceTier.yaml
+          example:
+            {
+              "price_tiers": [
+                {
+                  "id": "price_01JE2Q8M3K",
+                  "variant_id": "variant_01JDT3ZQ7P",
+                  "price_list": { "id": "plist_01JE2Q7C1A", "title": "Volume pricing", "type": "override", "status": "active" },
+                  "currency_code": "eur",
+                  "min_quantity": 10,
+                  "max_quantity": 49,
+                  "amount": 8.5
+                },
+                {
+                  "id": "price_01JE2Q8M3M",
+                  "variant_id": "variant_01JDT3ZQ7P",
+                  "price_list": { "id": "plist_01JE2Q7C1A", "title": "Volume pricing", "type": "override", "status": "active" },
+                  "currency_code": "eur",
+                  "min_quantity": 50,
+                  "max_quantity": null,
+                  "amount": 7.25
+                }
+              ]
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Price Tiers]
+  operationId: setAdminProductVariantPriceTiers
+  summary: Set a variant's price tiers in a price list
+  description: |
+    Replaces the variant's tiers in one price list and currency with the ones sent, through Medusa's native price list
+    prices. An empty `tiers` removes them. Ranges that overlap are refused with a 400. Returns all of the variant's
+    tiers. Needs `price_lists:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminSetPriceTiers.yaml
+        example:
+          {
+            "price_list_id": "plist_01JE2Q7C1A",
+            "currency_code": "eur",
+            "tiers": [
+              { "min_quantity": 10, "max_quantity": 49, "amount": 8.5 },
+              { "min_quantity": 50, "amount": 7.25 }
+            ]
+          }
+  responses:
+    "200":
+      description: The variant's price tiers.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [price_tiers]
+            properties:
+              price_tiers:
+                type: array
+                items:
+                  $ref: ../components/schemas/PriceTier.yaml
+          example:
+            {
+              "price_tiers": [
+                {
+                  "id": "price_01JE2Q8M3K",
+                  "variant_id": "variant_01JDT3ZQ7P",
+                  "price_list": { "id": "plist_01JE2Q7C1A", "title": "Volume pricing", "type": "override", "status": "active" },
+                  "currency_code": "eur",
+                  "min_quantity": 10,
+                  "max_quantity": 49,
+                  "amount": 8.5
+                },
+                {
+                  "id": "price_01JE2Q8M3M",
+                  "variant_id": "variant_01JDT3ZQ7P",
+                  "price_list": { "id": "plist_01JE2Q7C1A", "title": "Volume pricing", "type": "override", "status": "active" },
+                  "currency_code": "eur",
+                  "min_quantity": 50,
+                  "max_quantity": null,
+                  "amount": 7.25
+                }
+              ]
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

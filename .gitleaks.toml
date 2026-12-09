@@ -1,0 +1,31 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder secret API key in docs curl examples"
+condition = "AND"
+targetRules = ["curl-auth-user"]
+regexTarget = "match"
+regexes = ['''^(?:[^-]|-+[^-u])*-u "sk_\.\.\.:"\s?$''']
+paths = ['''^apps/docs/content/''']
+
+[[allowlists]]
+description = "Public Standard Webhooks test vector, pinned by the signature unit test"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw''']
+paths = ['''^plugins/automation/src/automation/__tests__/signature\.unit\.spec\.ts$''']
+
+[[allowlists]]
+description = "Public live-preview token test vector and its test secret, pinned by both apps' unit tests"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''0123456789abcdef0123456789abcdef''', '''MTJ8YWJvdXQtdXN8MTkwMDAwMDAwMA\.xBTUSBqbnIL2NxJsWuCSIaTTLtu5SpLHjxNxPPExybw''']
+paths = ['''^docs/specs/content/README\.md$''', '''^apps/cms/src/payload/__tests__/preview\.unit\.spec\.ts$''', '''^apps/web/src/lib/data/server/__tests__/cms-preview\.unit\.spec\.ts$''']
+
+[[allowlists]]
+description = "Placeholder buyer identity token in the spec example and its generated types; the signature is the literal text \"signature\""
+condition = "AND"
+regexTarget = "match"
+regexes = ['''eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ik5aSGxQVjBoaUFSWFFhQ1hJMHRxIn0\.eyJzdWIiOiJjdXNfMDFKQjJYN1E4UiJ9\.c2lnbmF0dXJl''']
+paths = ['''^docs/specs/openapi/company/store-buyer-identity-token\.yaml$''', '''^packages/types/src/generated/store-api\.ts$''']

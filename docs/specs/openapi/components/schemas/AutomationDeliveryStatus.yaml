@@ -1,0 +1,5 @@
+type: string
+description: |
+  `pending` waits for its first attempt, `retrying` failed and has a next attempt scheduled,
+  `delivered` succeeded, `failed` used up its attempts or can't be sent. Retry a `failed` delivery from the admin.
+enum: [pending, retrying, delivered, failed]

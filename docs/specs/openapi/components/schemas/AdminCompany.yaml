@@ -1,0 +1,14 @@
+allOf:
+  - $ref: ./StoreCompany.yaml
+  - type: object
+    required:
+      - customer_group_id
+      - settings_override
+      - metadata
+    properties:
+      customer_group_id:
+        type: string
+      settings_override:
+        $ref: ./CompanySettingsOverride.yaml
+      metadata:
+        $ref: ./Metadata.yaml

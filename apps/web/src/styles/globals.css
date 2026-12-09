@@ -1,0 +1,331 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/barlow-condensed/400.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+@import "@waylo-commerce/ui/tokens.css";
+
+@layer base {
+  /* A bare `border` uses the theme's border colour, not Tailwind's grey. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--typeface-body);
+  }
+}
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    /* Keep the field's own fill: delay Chrome's autofill background instead of painting over it,
+       so filled (bg-muted) and white fields both look the same autofilled or not. */
+    -webkit-text-fill-color: var(--foreground);
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-[1440px] w-full mx-auto px-6;
+  }
+
+  /* Beside the sidebar, pages fill the main column: it already has the page's outer padding. */
+  .main-column .content-container {
+    @apply max-w-none px-0;
+  }
+
+  /* Type scale. Use these instead of sizing headings and labels in each component, so every
+     page section matches. They set type only (face, size, leading, tracking): spacing stays in
+     the component. `font-display` already carries the heading weight and case. */
+
+  /* Hero headlines: a page's h1, or a hero slide's h2. */
+  .heading-display {
+    @apply font-display text-5xl/display small:text-7xl/display;
+  }
+
+  /* The h2 at the top of a page section ("Shop by category"). */
+  .heading-section {
+    @apply font-display text-3xl/display small:text-5xl/display;
+  }
+
+  /* Large list and index entries, and h3s inside a section. */
+  .heading-subsection {
+    @apply font-display text-2xl/none font-semibold small:text-3xl/none;
+  }
+
+  /* Titles inside cards and grid items. */
+  .heading-card {
+    @apply font-display text-xl leading-tight;
+  }
+
+  /* The intro paragraph under a heading. */
+  .lead {
+    @apply text-base font-medium leading-normal small:text-lg;
+  }
+
+  /* Small caps above a heading. */
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-widest;
+  }
+
+  /* Counts, counters and meta labels ("42 items", "01 / 02"). */
+  .label-mono {
+    @apply font-mono text-xs font-medium uppercase tracking-widest;
+  }
+
+  /* A fluid hero panel's ratio follows its container (the slide), not the viewport, so the
+     sidebar can't squeeze it into a ratio its copy doesn't fit. */
+  .hero-ratio {
+    aspect-ratio: 4 / 3;
+  }
+  /* Wide slides are 2:1, but never shorter than 32.5rem: on laptop-width screens 2:1 left
+     the hero too short, while large screens (slides over 65rem wide) keep 2:1 as is. */
+  @container (min-width: 680px) {
+    .hero-ratio {
+      aspect-ratio: 2 / 1;
+      /* A set width, or the ratio would widen the panel to meet the minimum height. */
+      width: 100%;
+      min-height: 32.5rem;
+    }
+  }
+  /* Phones get the portrait frame whatever the slide width, the same cut-off as the slide's
+     mobile image (MOBILE_MEDIA in cms-image.tsx). */
+  @media (max-width: 511px) {
+    .hero-ratio {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  /* "Shop by category" cards (blocks/category-grid.tsx) follow the list's own width, not the
+     screen's, since the sidebar takes part of the screen: one column, then two at 880px and
+     three at 1360px, where a long name ("Sweatshirts & Hoodies") still fits on one line.
+     Narrow lists put the item count under the name and set names smaller. */
+  .category-index {
+    container-type: inline-size;
+  }
+  .category-index-list {
+    columns: 1;
+  }
+  .category-index-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .category-index .category-index-name {
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+  @container (min-width: 560px) {
+    .category-index-text {
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
+    }
+    .category-index .category-index-name {
+      font-size: 1.5rem;
+    }
+  }
+  @container (min-width: 880px) {
+    .category-index-list {
+      columns: 2;
+    }
+  }
+  @container (min-width: 1360px) {
+    .category-index-list {
+      columns: 3;
+    }
+  }
+
+  /* Quick order rows (blocks/quick-order.tsx) follow the table's own width: a full row of
+     columns when there is room, otherwise variant, SKU and stock stacked beside the stepper. */
+  .quick-order-table {
+    container-type: inline-size;
+  }
+  .quick-order-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+  .quick-order-row > .qo-label { grid-area: 1 / 1; }
+  .quick-order-row > .qo-sku { grid-area: 2 / 1; }
+  .quick-order-row > .qo-stock { grid-area: 3 / 1; }
+  .quick-order-row > .qo-price { display: none; }
+  .quick-order-row > .qo-qty { grid-area: 1 / 2 / 3 / 3; justify-self: end; }
+  .quick-order-row > .qo-total { grid-area: 3 / 2; }
+  .quick-order-head { display: none; }
+  @container (min-width: 680px) {
+    .quick-order-row,
+    .quick-order-head {
+      display: grid;
+      grid-template-columns:
+        minmax(3.5rem, 0.8fr) minmax(6rem, 1.4fr) minmax(6.5rem, 1.6fr)
+        5.5rem 8.5rem minmax(4.5rem, 1fr);
+      column-gap: 0.75rem;
+    }
+    /* Same specificity as the stacked placements above, so these win. */
+    .quick-order-row > .qo-label,
+    .quick-order-row > .qo-sku,
+    .quick-order-row > .qo-stock,
+    .quick-order-row > .qo-qty,
+    .quick-order-row > .qo-total {
+      grid-area: auto;
+    }
+    .quick-order-row > .qo-price { display: block; }
+    .quick-order-row > .qo-qty { justify-self: start; }
+  }
+
+  /* Cart lines (cart-line-row) follow their product card's width: variant, SKU, unit, stepper,
+     total and remove in a row when there is room, otherwise variant and SKU stacked beside the
+     stepper with the total under them. */
+  .cart-group {
+    container-type: inline-size;
+  }
+  .cart-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    align-items: center;
+  }
+  .cart-line > .cl-label { grid-area: 1 / 1; }
+  .cart-line > .cl-sku { grid-area: 2 / 1; }
+  .cart-line > .cl-total { grid-area: 3 / 1; text-align: left; }
+  .cart-line > .cl-unit { display: none; }
+  .cart-line > .cl-qty { grid-area: 1 / 2 / 3 / 3; }
+  .cart-line > .cl-remove { grid-area: 1 / 3 / 3 / 4; }
+  .cart-line-head { display: none; }
+  @container (min-width: 640px) {
+    .cart-line,
+    .cart-line-head {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1.6fr) minmax(0, 1.4fr) 5.5rem 8rem minmax(5.5rem, 1fr) 2rem;
+      column-gap: 1rem;
+    }
+    .cart-line > .cl-label,
+    .cart-line > .cl-sku,
+    .cart-line > .cl-qty,
+    .cart-line > .cl-remove {
+      grid-area: auto;
+    }
+    .cart-line > .cl-total { grid-area: auto; text-align: right; }
+    .cart-line > .cl-unit { display: block; }
+  }
+
+  /* CMS images crop around the editor's focal point (cms-image.tsx). */
+  .cms-image {
+    object-position: var(--focal, 50% 50%);
+  }
+  @media (max-width: 511px) {
+    .cms-image {
+      object-position: var(--focal-mobile, var(--focal, 50% 50%));
+    }
+  }
+
+  .contrast-btn {
+    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+  }
+
+  .text-xsmall-regular {
+    @apply text-[10px] leading-4 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-xs leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-xs leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-sm leading-6 font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-sm leading-6 font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-2xl leading-[36px] font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-2xl leading-[36px] font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[30px] leading-[48px] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[30px] leading-[48px] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[32px] leading-[44px] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[32px] leading-[44px] font-semibold;
+  }
+}

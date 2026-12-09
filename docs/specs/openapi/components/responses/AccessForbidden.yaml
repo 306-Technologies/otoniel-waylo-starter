@@ -1,0 +1,8 @@
+description: The signed-in user's role doesn't allow this, or only a Super Admin can do it.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml
+    example:
+      type: forbidden
+      message: Only a Super Admin can do this.

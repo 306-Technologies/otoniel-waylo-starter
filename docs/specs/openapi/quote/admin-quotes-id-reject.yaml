@@ -1,0 +1,41 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quotes
+  operationId: adminRejectQuote
+  summary: Reject a quote
+  description: |
+    Rejects a `pending_merchant` or `pending_customer` quote as
+    `merchant_rejected`. Final: the buyer can't reopen it.
+
+    Errors: `invalid_quote_transition`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/QuoteMerchantRejected.yaml
+    "400":
+      $ref: ../components/responses/QuoteBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

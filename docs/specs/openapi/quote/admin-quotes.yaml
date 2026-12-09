@@ -1,0 +1,75 @@
+get:
+  tags:
+    - Quotes
+  operationId: adminListQuotes
+  summary: List quotes
+  description: Lists quotes, newest first unless `order` says otherwise. Filter by `status`, `company_id`, and `customer_id`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 15
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    - name: order
+      in: query
+      description: Field to sort by. Prefix with `-` for descending, for example `-created_at`.
+      schema:
+        type: string
+    - name: status
+      in: query
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas/QuoteStatus.yaml
+    - name: company_id
+      in: query
+      schema:
+        type: string
+    - name: customer_id
+      in: query
+      schema:
+        type: string
+  responses:
+    "200":
+      description: Quotes
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quotes
+              - count
+              - limit
+              - offset
+            properties:
+              quotes:
+                type: array
+                items:
+                  $ref: ../components/schemas/Quote.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          examples:
+            quotes:
+              $ref: ../components/examples/QuoteList.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml

@@ -1,0 +1,3 @@
+type: string
+description: Buyer roles whose permissions are configurable. `owner` always has every permission and is not listed.
+enum: [admin, buyer, viewer]

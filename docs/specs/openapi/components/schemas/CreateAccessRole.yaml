@@ -1,0 +1,18 @@
+type: object
+required: [name]
+additionalProperties: false
+properties:
+  name:
+    type: string
+    minLength: 1
+    maxLength: 100
+  description:
+    type:
+      - string
+      - "null"
+    maxLength: 500
+  permissions:
+    type: array
+    description: Permission keys from `GET /admin/access-control/areas`. Unknown keys are refused.
+    items:
+      type: string

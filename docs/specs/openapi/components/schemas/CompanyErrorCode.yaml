@@ -1,0 +1,39 @@
+type: string
+description: |
+  - `company_not_active` (400): the company is `pending` or `suspended`.
+  - `permission_denied` (403): the caller's role lacks the permission.
+  - `owner_required` (403): only an owner can give or take the owner role, or remove an owner.
+  - `last_owner` (400): the change would leave the company with no active owner.
+  - `self_modification` (400): callers can't change their own role or remove themselves.
+  - `already_in_company` (400): the customer is already an active employee of a company.
+  - `customer_required` (400): signup with a registration token needs `customer`.
+  - `customer_not_allowed` (400): a signed-in customer can't send `customer` on signup.
+  - `invalid_status_transition` (400): the requested company status change is not allowed.
+  - `spending_limit_exceeded` (400): the cart would take the buyer over their spending limit.
+  - `spending_limit_currency_mismatch` (400): the buyer has no limit in the cart's currency and `spending.require_limit_currency_match` is on.
+  - `not_sales_rep` (403): the signed-in admin user isn't a sales rep for the company.
+  - `not_an_employee` (400): the customer isn't an active employee of the company.
+  - `customer_email_required` (400): the buyer has no email address, so an order can't be started for them.
+  - `net_terms_required` (400): pay by invoice needs a company with `active` net terms.
+  - `net_terms_overdue` (400): the company has an overdue net-terms order, so it can't pay by invoice until it's paid.
+  - `net_terms_open_invoices` (400): the company still owes money on invoices, so its net terms can't be removed or moved to another currency.
+  - `credit_limit_exceeded` (400): the order would take the company's open balance over its credit limit, the company has no limit, or the cart is in another currency.
+enum:
+  - company_not_active
+  - permission_denied
+  - owner_required
+  - last_owner
+  - self_modification
+  - already_in_company
+  - customer_required
+  - customer_not_allowed
+  - invalid_status_transition
+  - spending_limit_exceeded
+  - spending_limit_currency_mismatch
+  - not_sales_rep
+  - not_an_employee
+  - customer_email_required
+  - net_terms_required
+  - net_terms_overdue
+  - credit_limit_exceeded
+  - net_terms_open_invoices

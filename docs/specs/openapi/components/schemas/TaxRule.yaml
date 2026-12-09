@@ -1,0 +1,62 @@
+type: object
+description: A tax of a tax region, applied by the Waylo Commerce tax provider (`tp_rules_waylo`) when the region uses it. Every rule that applies to a line item becomes its own tax line.
+additionalProperties: false
+required: [id, tax_region_id, name, code, method, rate, amount, currency_code, volume_tiers, measure, measure_quantity, applies_to, priority, created_at, updated_at]
+properties:
+  id:
+    type: string
+  tax_region_id:
+    type: string
+  name:
+    type: string
+    description: Shown on the tax line.
+  code:
+    type: string
+    description: Copied to the tax line.
+  method:
+    $ref: ./TaxRuleMethod.yaml
+  rate:
+    type:
+      - number
+      - "null"
+    description: Percent, for `percentage`. `null` otherwise.
+  amount:
+    type:
+      - number
+      - "null"
+    description: For `flat`, `per_unit` and `per_measure`, in `currency_code`. `null` otherwise.
+  currency_code:
+    type:
+      - string
+      - "null"
+    description: For `flat`, `per_unit`, `volume` and `per_measure`. `null` for `percentage`.
+  volume_tiers:
+    type:
+      - array
+      - "null"
+    items:
+      $ref: ./TaxRuleVolumeTier.yaml
+    description: For `volume`, sorted by `min_quantity`. `null` otherwise.
+  measure:
+    oneOf:
+      - $ref: ./TaxRuleMeasure.yaml
+      - type: "null"
+    description: For `per_measure`. `null` otherwise.
+  measure_quantity:
+    type:
+      - integer
+      - "null"
+    description: For `per_measure`, the grams or millilitres `amount` is charged for, so `100` with `amount` 5 is 5 per 100 g. `null` otherwise.
+  applies_to:
+    oneOf:
+      - $ref: ./TaxRuleAppliesTo.yaml
+      - type: "null"
+  priority:
+    type: integer
+    description: Tax lines are listed by priority, lowest first. Priority doesn't compound taxes.
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

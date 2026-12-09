@@ -1,0 +1,67 @@
+get:
+  tags: [Quantity Rules]
+  operationId: listStoreQuantityRules
+  summary: List quantity rules for variants
+  description: |
+    The quantity rule each given variant follows, so a quantity input can start at the minimum and step by the increment:
+    its own rule, or its product's rule when it has none (`source`). Variants with neither, and variants of products that
+    are not published, are left out; they can be ordered in any quantity from 1. The cart routes enforce the rules
+    whatever the client shows.
+  security:
+    - publishable_api_key: []
+  parameters:
+    - name: variant_id
+      in: query
+      required: true
+      description: Variant IDs, up to 100. Repeat the parameter for each one.
+      style: form
+      explode: true
+      schema:
+        type: array
+        minItems: 1
+        maxItems: 100
+        items:
+          type: string
+  responses:
+    "200":
+      description: The variants' quantity rules.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [quantity_rules]
+            properties:
+              quantity_rules:
+                type: array
+                items:
+                  $ref: ../components/schemas/QuantityRule.yaml
+          example:
+            {
+              "quantity_rules": [
+                {
+                  "id": "qtyrule_01JDT4K2M8",
+                  "variant_id": "variant_01JDT3ZQ7P",
+                  "source": "variant",
+                  "sold_by": "case",
+                  "min_quantity": 24,
+                  "increment": 12,
+                  "created_at": "2026-11-30T09:00:00.000Z",
+                  "updated_at": "2026-11-30T09:00:00.000Z"
+                },
+                {
+                  "id": "pqtyrule_01JDV2B6X1",
+                  "variant_id": "variant_01JDT3ZR2M",
+                  "source": "product",
+                  "sold_by": "unit",
+                  "min_quantity": 10,
+                  "increment": 5,
+                  "created_at": "2026-12-01T09:00:00.000Z",
+                  "updated_at": "2026-12-01T09:00:00.000Z"
+                }
+              ]
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      description: "`catalog.visibility` is `login_to_view` and the caller isn't a signed-in customer."
+      $ref: ../components/responses/Unauthorized.yaml

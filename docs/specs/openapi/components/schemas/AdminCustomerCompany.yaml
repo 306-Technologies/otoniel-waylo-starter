@@ -1,0 +1,28 @@
+type: object
+description: The company a customer belongs to, and their employee record. Removed employees count as having no company.
+required:
+  - company_id
+  - company_name
+  - company_status
+  - employee_id
+  - role
+  - status
+  - spending_limits
+properties:
+  company_id:
+    type: string
+  company_name:
+    type: string
+  company_status:
+    $ref: ./CompanyStatus.yaml
+  employee_id:
+    type: string
+  role:
+    $ref: ./CompanyRole.yaml
+  status:
+    $ref: ./EmployeeStatus.yaml
+  spending_limits:
+    type: array
+    description: The employee's spending limits, one per currency. Empty when they have no limit.
+    items:
+      $ref: ./SpendingLimit.yaml

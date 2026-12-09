@@ -1,0 +1,17 @@
+---
+title: Admin API
+description: Routes for merchants, the admin dashboard, and connected services.
+---
+
+Admin routes accept an admin token, an admin session, or a secret API key. See [Authentication](/docs/authentication).
+
+<Cards>
+  <Card title="B2B Settings" href="/docs/admin-api/b2b-settings/getAdminB2BSettings" description="Read and update tenant B2B settings and their defaults." />
+  <Card title="Companies" href="/docs/admin-api/companies/adminListCompanies" description="Manage any company, its addresses, and its employees." />
+  <Card title="Quotes" href="/docs/admin-api/quotes/adminListQuotes" description="Read, send, and reject buyer quotes, and message the buyer." />
+  <Card title="Approvals" href="/docs/admin-api/approvals/adminListApprovalRequests" description="Read every company's approval requests." />
+  <Card title="Access Control" href="/docs/admin-api/access-control/listAdminAccessRoles" description="Staff roles, their permissions, and who holds them." />
+  <Card title="Automations" href="/docs/admin-api/automations/listAdminAutomations" description="Event automations, their actions, and their deliveries." />
+</Cards>
+
+Merchants act on any company and need no buyer permission. The other [company rules](/docs/b2b/companies) still apply.

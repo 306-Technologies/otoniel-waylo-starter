@@ -1,0 +1,30 @@
+type: object
+description: |
+  The quantities a variant can be ordered in. A cart's quantity of the variant (summed across its lines, in units) must be at
+  least `min_quantity` and a multiple of `increment`. `min_quantity` is always a multiple of `increment`. A variant without a
+  rule of its own follows its product's rule (`source: product`). A variant with neither can be ordered in any quantity
+  from 1.
+required: [id, variant_id, source, sold_by, min_quantity, increment, created_at, updated_at]
+properties:
+  id:
+    type: string
+  variant_id:
+    type: string
+  source:
+    $ref: ./QuantityRuleSource.yaml
+  sold_by:
+    $ref: ./QuantityRuleSoldBy.yaml
+  min_quantity:
+    type: integer
+    minimum: 1
+    description: The fewest units a cart can hold.
+  increment:
+    type: integer
+    minimum: 1
+    description: Units per step. The case size when `sold_by` is `case`.
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

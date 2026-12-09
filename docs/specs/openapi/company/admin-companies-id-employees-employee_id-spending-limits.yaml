@@ -1,0 +1,76 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: employee_id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Companies
+  operationId: adminSetCompanyEmployeeSpendingLimit
+  summary: Set an employee's spending limit
+  description: |
+    Sets the limit in `currency_code`, replacing the employee's limit in
+    that currency if there is one. Limits in other currencies stay.
+
+    Merchants can set any employee's limit, owners included. Emits `employee.updated`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SetSpendingLimit.yaml
+        example:
+          amount: 5000
+          currency_code: usd
+          period: null
+  responses:
+    "200":
+      description: Employee with their limits
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - employee
+            properties:
+              employee:
+                $ref: ../components/schemas/Employee.yaml
+          example:
+            employee:
+              id: emp_01JB2X7QB2
+              company_id: comp_01JB2X7Q8R
+              customer_id: cus_01JB2X7QG5
+              role: buyer
+              status: active
+              customer:
+                id: cus_01JB2X7QG5
+                email: sam@northwind.example
+                first_name: Sam
+                last_name: Park
+                phone: null
+              spending_limits:
+                - id: spl_01JB2X7QH6
+                  employee_id: emp_01JB2X7QB2
+                  amount: 5000
+                  currency_code: usd
+                  period: null
+                  created_at: "2026-10-27T09:12:00.000Z"
+                  updated_at: "2026-10-27T09:12:00.000Z"
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-27T09:12:00.000Z"
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

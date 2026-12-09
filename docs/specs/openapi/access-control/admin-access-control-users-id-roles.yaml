@@ -1,0 +1,49 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags: [Access Control]
+  operationId: setAdminUserAccessRoles
+  summary: Set a user's roles
+  description: Replaces the roles a user holds. Refused if it would leave no Super Admin. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SetUserAccessRoles.yaml
+        example:
+          role_ids: [acrole_01JC4K2M8N]
+  responses:
+    "200":
+      description: The user with their new roles.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [user]
+            properties:
+              user:
+                $ref: ../components/schemas/AccessUser.yaml
+          example:
+            user:
+              id: user_01JC4K1Z2P
+              email: alex@merchant.example
+              first_name: Alex
+              last_name: Kim
+              role_ids: [acrole_01JC4K2M8N]
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

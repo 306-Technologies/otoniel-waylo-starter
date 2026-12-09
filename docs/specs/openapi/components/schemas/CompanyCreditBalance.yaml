@@ -1,0 +1,37 @@
+type: object
+description: A company's open balance on net terms and the orders it still owes. Amounts are major units (49.99 is `49.99`).
+required:
+  - currency_code
+  - credit_limit
+  - open_balance
+  - credit_left
+  - overdue
+  - invoices
+properties:
+  currency_code:
+    description: Lower-case ISO 4217 code of `credit_limit`, `open_balance` and `credit_left`. `null` only on net terms set before limits existed.
+    oneOf:
+      - type: string
+      - type: "null"
+  credit_limit:
+    description: The company's credit limit, or `null` when none is set.
+    oneOf:
+      - type: number
+      - type: "null"
+  open_balance:
+    type: number
+    minimum: 0
+    description: What the company owes on net-terms orders in `currency_code`.
+  credit_left:
+    description: "`credit_limit` minus `open_balance`, never below 0. `null` without a limit."
+    oneOf:
+      - type: number
+        minimum: 0
+      - type: "null"
+  overdue:
+    type: boolean
+    description: True when any order in `invoices` is overdue. Checkout refuses new invoice orders while it is.
+  invoices:
+    type: array
+    items:
+      $ref: ./CompanyCreditInvoice.yaml

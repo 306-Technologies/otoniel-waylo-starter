@@ -1,0 +1,45 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quotes
+  operationId: adminSendQuote
+  summary: Send a quote to the buyer
+  description: |
+    Sends a `pending_merchant` quote to the buyer as `pending_customer`,
+    with the order edit as it stands. Requests the edit if the admin hasn't
+    already (`POST /admin/order-edits/{id}/request`). Sets `expires_at` to now plus
+    the `quote.validity_days` setting, using the company override if one
+    is set. A quote can be sent without changes, at the buyer's cart
+    prices.
+
+    Errors: `invalid_quote_transition`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/Quote.yaml
+    "400":
+      $ref: ../components/responses/QuoteBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

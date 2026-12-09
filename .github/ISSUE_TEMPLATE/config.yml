@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/306-Technologies/waylo-commerce/security/advisories/new
+    about: Report vulnerabilities privately. Never in a public issue.
+  - name: Medusa questions
+    url: https://docs.medusajs.com
+    about: Questions about Medusa itself, not Waylo Commerce.

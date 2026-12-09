@@ -1,0 +1,15 @@
+type: string
+description: |
+  - `pending_merchant`: requested by the buyer, or sent back with changes asked for. The merchant edits it.
+  - `pending_customer`: sent by the merchant. The buyer accepts, rejects, or asks for changes.
+  - `accepted`: the buyer accepted and the draft order became an order.
+  - `customer_rejected`: the buyer rejected it. The buyer can still ask for changes until `expires_at`.
+  - `merchant_rejected`: the merchant rejected it. Final.
+  - `expired`: a `pending_customer` or `customer_rejected` quote passed `expires_at`. Final.
+enum:
+  - pending_merchant
+  - pending_customer
+  - accepted
+  - customer_rejected
+  - merchant_rejected
+  - expired

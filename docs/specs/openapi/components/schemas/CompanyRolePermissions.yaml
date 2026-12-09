@@ -1,0 +1,11 @@
+type: object
+description: Permissions for each configurable role. `owner` always has every permission, so no setting can lock a company out.
+required: [admin, buyer, viewer]
+additionalProperties: false
+properties:
+  admin:
+    $ref: ./CompanyPermissionList.yaml
+  buyer:
+    $ref: ./CompanyPermissionList.yaml
+  viewer:
+    $ref: ./CompanyPermissionList.yaml

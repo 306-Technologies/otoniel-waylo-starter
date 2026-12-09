@@ -1,0 +1,36 @@
+type: object
+description: Runs its actions when its event happens and its conditions match.
+required: [id, name, description, event, is_active, paused_at, paused_reason, conditions, actions, created_at, updated_at]
+properties:
+  id:
+    type: string
+  name:
+    type: string
+  description:
+    type: ["string", "null"]
+  event:
+    type: string
+    description: An event name from `GET /admin/automations/events`.
+  is_active:
+    type: boolean
+    description: Setting it to `true` resumes an automation and clears `paused_at` and `paused_reason`. Resuming one paused automatically also re-queues, due now, the deliveries that failed because it was paused.
+  paused_at:
+    type: ["string", "null"]
+    format: date-time
+    description: Set when the automation was paused automatically because its deliveries kept failing. Staff are alerted in the admin.
+  paused_reason:
+    type: ["string", "null"]
+  conditions:
+    oneOf:
+      - $ref: ./AutomationConditions.yaml
+      - type: "null"
+  actions:
+    type: array
+    items:
+      $ref: ./AutomationAction.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

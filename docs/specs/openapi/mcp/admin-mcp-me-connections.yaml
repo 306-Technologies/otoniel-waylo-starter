@@ -1,0 +1,59 @@
+get:
+  tags: [MCP]
+  operationId: listAdminMcpMyConnections
+  summary: List my MCP connections
+  description: The signed-in staff member's own MCP connections that are still active, newest first. Open to every staff user; a secret API key gets `401`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+  responses:
+    "200":
+      description: The signed-in user's connections.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [connections, count, limit, offset]
+            properties:
+              connections:
+                type: array
+                items:
+                  $ref: ../components/schemas/McpConnection.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "connections": [
+                {
+              "id": "mcpgrt_01JDQ8Z1K2",
+              "client_id": "mcpcli_01JDQ8Z0A1",
+              "client_name": "Claude Code",
+              "endpoint": "admin",
+              "actor_type": "user",
+              "actor_id": "user_01JCA1Q2R3",
+              "created_at": "2026-11-26T09:00:00.000Z"
+                }
+              ],
+              "count": 1,
+              "limit": 20,
+              "offset": 0
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

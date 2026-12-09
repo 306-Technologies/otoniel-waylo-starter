@@ -1,0 +1,135 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminGetCompany
+  description: Returns one company, including its customer group ID and settings overrides.
+  summary: Get a company
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Company
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company
+            properties:
+              company:
+                $ref: ../components/schemas/AdminCompany.yaml
+          example:
+            company:
+              id: comp_01JB2X7Q8R
+              name: Northwind Supply
+              email: purchasing@northwind.example
+              phone: +1 555 0100
+              tax_id: 12-3456789
+              currency_code: usd
+              status: active
+              customer_group_id: cusgroup_01JB2X7Q9S
+              settings_override:
+                company.default_role: viewer
+              metadata: null
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Companies
+  operationId: adminUpdateCompany
+  summary: Update a company
+  description: |
+    Allowed status changes: `pending` to `active` (approval), `active` to
+    `suspended`, `suspended` to `active`. `settings_override` replaces the
+    stored overrides; send `null` to clear them.
+
+    Errors: `invalid_status_transition`. Emits `company.updated`, plus
+    `company.approved` on `pending` to `active`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpdateCompany.yaml
+        example:
+          status: active
+  responses:
+    "200":
+      description: Company
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company
+            properties:
+              company:
+                $ref: ../components/schemas/AdminCompany.yaml
+          example:
+            company:
+              id: comp_01JB2X7Q8R
+              name: Northwind Supply
+              email: purchasing@northwind.example
+              phone: +1 555 0100
+              tax_id: 12-3456789
+              currency_code: usd
+              status: active
+              customer_group_id: cusgroup_01JB2X7Q9S
+              settings_override:
+                company.default_role: viewer
+              metadata: null
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags:
+    - Companies
+  operationId: adminDeleteCompany
+  summary: Delete a company
+  description: |
+    Soft-deletes the company and its addresses, sets every employee to
+    `removed`, and deletes its customer group (price lists and promotions
+    that targeted the group stop applying). Customers stay as plain
+    customers. Orders keep their company link for history.
+
+    Emits `employee.removed` per employee, then `company.deleted`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Company deleted
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: comp_01JB2X7Q8R
+            object: company
+            deleted: true
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

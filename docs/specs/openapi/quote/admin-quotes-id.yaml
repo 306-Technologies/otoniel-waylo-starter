@@ -1,0 +1,38 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Quotes
+  operationId: adminGetQuote
+  summary: Get a quote
+  description: |
+    `draft_order` is the order without the open edit. Edit lines and prices
+    with the native order edit routes (`/admin/order-edits/{draft_order_id}/...`),
+    which return the edited order.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/Quote.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

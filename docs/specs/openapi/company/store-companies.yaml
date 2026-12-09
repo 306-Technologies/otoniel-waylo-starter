@@ -1,0 +1,70 @@
+post:
+  tags:
+    - Companies
+  operationId: storeCreateCompany
+  summary: Sign up a company
+  description: |
+    Creates a company, its customer group, and the caller as its `owner`, in
+    one step that rolls back on failure. The company is `pending` when the
+    `company.signup_requires_approval` setting is on, otherwise `active`.
+
+    Two callers are accepted:
+    - A registration token from `POST /auth/customer/{provider}/register`
+      (no customer yet). `customer` is required and a customer is created.
+      Refresh the token afterwards (`POST /auth/token/refresh`) to get one
+      that carries the new customer.
+    - A signed-in customer with no company. `customer` must be omitted.
+
+    Errors: `customer_required`, `customer_not_allowed`, `already_in_company`.
+    Emits `company.created` and `employee.created`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/StoreCreateCompany.yaml
+        example:
+          company:
+            name: Northwind Supply
+            email: purchasing@northwind.example
+            phone: +1 555 0100
+            tax_id: 12-3456789
+          customer:
+            email: jordan@northwind.example
+            first_name: Jordan
+            last_name: Lee
+  responses:
+    "201":
+      description: Company created
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company
+            properties:
+              company:
+                $ref: ../components/schemas/StoreCompany.yaml
+          examples:
+            default:
+              value:
+                company:
+                  id: comp_01JB2X7Q8R
+                  name: Northwind Supply
+                  email: purchasing@northwind.example
+                  phone: +1 555 0100
+                  tax_id: 12-3456789
+                  currency_code: usd
+                  status: active
+                  created_at: "2026-10-21T15:04:05.000Z"
+                  updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml

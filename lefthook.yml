@@ -1,0 +1,15 @@
+# Git hooks that apply to every contributor and every coding agent.
+# Installed automatically by `pnpm install` (see "prepare" in package.json).
+pre-commit:
+  parallel: true
+  commands:
+    guard-files:
+      run: node scripts/guard-files.mjs --staged
+    secrets:
+      # gitleaks is optional locally (brew install gitleaks). CI always runs it.
+      run: |
+        if command -v gitleaks >/dev/null 2>&1; then
+          gitleaks git --staged --no-banner --redact
+        else
+          echo "gitleaks not installed, skipping local secret scan (CI still runs it)"
+        fi

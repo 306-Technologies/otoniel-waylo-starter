@@ -1,0 +1,65 @@
+---
+title: Events and jobs
+description: The events the B2B plugins emit and the scheduled jobs they run.
+---
+
+The B2B plugins emit events on the backend's event bus, next to the core commerce events. Subscribe to them in your own plugin, or use an [automation](/docs/admin/automations) to send some of them to a webhook, an email or Slack without code.
+
+## Payloads
+
+Payloads carry IDs, plus a status where the event says so. Read the current state from the API when you handle an event. New fields may be added within a version, so ignore fields you don't know. Each event has a JSON Schema in the repo under [`docs/specs/events`](https://github.com/306-Technologies/waylo-commerce/tree/main/docs/specs/events).
+
+## Company events
+
+| Event | Payload | When |
+|---|---|---|
+| `company.created` | `id` | A merchant created a company, or a buyer [signed one up](/docs/b2b/signup). |
+| `company.updated` | `id` | A company's details, status, or settings overrides changed, by a merchant or a buyer. |
+| `company.approved` | `id` | A `pending` company became `active`. `company.updated` is emitted too. |
+| `company-credit.updated` | `id`, `company_id` | A merchant set, changed or removed a company's net terms or credit limit. `company.updated` is emitted too. |
+| `company.deleted` | `id` | A company was deleted. `employee.removed` is emitted for each employee too. |
+| `employee.created` | `id`, `company_id` | A customer became an active employee, including the owner at signup. |
+| `employee.updated` | `id`, `company_id` | An employee's role or spending limits changed. |
+| `employee.removed` | `id`, `company_id` | An employee was removed, their company was deleted, or their customer account was deleted. The customer account stays in the first two cases. |
+
+Address changes emit no events.
+
+```json
+{ "id": "emp_01JB2X7QA1", "company_id": "comp_01JB2X7Q8R" }
+```
+
+## Approval events
+
+| Event | Payload | When |
+|---|---|---|
+| `approval-request.created` | `id`, `cart_id`, `company_id` | A buyer sent a cart for [approval](/docs/b2b/approvals). |
+| `approval-request.approved` | `id`, `cart_id`, `company_id` | The request got enough approvals. |
+| `approval-request.rejected` | `id`, `cart_id`, `company_id` | An approver rejected it. |
+| `approval-request.invalidated` | `id`, `cart_id`, `company_id` | The cart changed after approval. |
+| `approval-request.expired` | `id`, `cart_id`, `company_id` | Nobody decided within `approval.request_ttl_hours`. |
+
+## Quote events
+
+| Event | Payload | When |
+|---|---|---|
+| `quote.requested` | `id` | A buyer requested a [quote](/docs/b2b/quotes) from a cart. |
+| `quote.sent` | `id` | The merchant sent the quote. It is `pending_customer` and has `expires_at`. |
+| `quote.changes-requested` | `id` | The buyer asked for changes. The quote is `pending_merchant` again. |
+| `quote.accepted` | `id`, `order_id` | The buyer accepted it and it became an order. Core emits `order.placed` too. |
+| `quote.rejected` | `id`, `status` | The buyer (`customer_rejected`) or the merchant (`merchant_rejected`) rejected it. |
+| `quote.expired` | `id` | An open quote passed `expires_at`. |
+| `quote-message.created` | `id`, `quote_id` | A buyer or merchant added a message to a quote. |
+
+## Settings events
+
+`b2b-setting.updated` carries `keys`, the setting keys that changed. It is in the contract for [`POST /admin/b2b-settings`](/docs/admin-api/b2b-settings/updateAdminB2BSettings), which isn't served yet, so nothing emits it today.
+
+## Scheduled jobs
+
+| Job | Schedule | What it does |
+|---|---|---|
+| `reconcile-order-companies` | Daily at 03:00 (cron `0 3 * * *`) | Links any order from a cart completed in the last 48 hours that still has no company. A safety net for the `order.placed` subscriber. |
+| `expire-quotes` | Every 15 minutes (cron `*/15 * * * *`) | Marks `pending_customer` and `customer_rejected` quotes past `expires_at` `expired` and emits `quote.expired`. |
+| `expire-approval-requests` | Every 15 minutes (cron `*/15 * * * *`) | Marks pending approval requests past their expiry `expired` and emits `approval-request.expired`. Their carts stop being locked as soon as the time passes. |
+
+`reconcile-order-companies` only adds missing links. It never changes an order that already has a company. Set `COMPANY_ORDER_RECONCILE=false` in the backend's environment to turn it off. See [Carts and checkout](/docs/b2b/checkout#orders) for how orders get their company.

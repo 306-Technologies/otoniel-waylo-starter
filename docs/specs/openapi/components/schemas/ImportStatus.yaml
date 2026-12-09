@@ -1,0 +1,9 @@
+type: string
+description: |
+  `mapping`: a required field has no column; set the mapping. `previewed`: parsed and checked, nothing written yet;
+  confirm to run it, change the mapping, or delete it. `running`: importing in the background, product by product; one
+  import runs at a time, and it resumes after a restart. `completed`: every product has an outcome, failed ones
+  included. `canceled`: stopped by a user; products already imported stay, the rest are `skipped`. `failed`: stopped
+  on an error that isn't a single product's, or no progress on one product for 30 minutes while the server runs (see
+  `last_error`); products not reached are `failed` with that error as their reason.
+enum: [mapping, previewed, running, completed, canceled, failed]

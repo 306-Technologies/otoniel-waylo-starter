@@ -1,0 +1,70 @@
+get:
+  tags: [Tax Rules]
+  operationId: listAdminTaxRuleProducts
+  summary: List products with a net content
+  description: |
+    The products a `per_measure` rule can target: those with at least one variant that has the chosen net content, by
+    title. Needs `tax_rules:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: measure
+      in: query
+      required: true
+      schema:
+        $ref: ../components/schemas/TaxRuleMeasure.yaml
+    - name: q
+      in: query
+      description: Only products whose title contains this text, ignoring case.
+      schema:
+        type: string
+        maxLength: 100
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+  responses:
+    "200":
+      description: Products.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [products, count, limit, offset]
+            properties:
+              products:
+                type: array
+                items:
+                  $ref: ../components/schemas/TaxRuleProduct.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "products": [
+                { "id": "prod_01JDT3ZQ1A", "title": "Dark roast coffee" }
+              ],
+              "count": 1,
+              "limit": 50,
+              "offset": 0
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

@@ -1,0 +1,15 @@
+---
+title: Store API
+description: Routes for storefronts and buyer-facing apps, acting as a signed-in customer.
+---
+
+Every store route needs a publishable API key. Routes that act for a customer also need a customer token or session. See [Authentication](/docs/authentication).
+
+<Cards>
+  <Card title="B2B Settings" href="/docs/store-api/b2b-settings/getStoreB2BSettings" description="The tenant settings a storefront needs for UI hints." />
+  <Card title="Companies" href="/docs/store-api/companies/storeGetMyCompany" description="The signed-in customer's company, its addresses, and its employees." />
+  <Card title="Quotes" href="/docs/store-api/quotes/storeListQuotes" description="Request quotes from carts, and accept, reject, or discuss them." />
+  <Card title="Approvals" href="/docs/store-api/approvals/storeListApprovalRequests" description="Request approval for a cart and record approvers' decisions." />
+</Cards>
+
+Company routes follow the rules in [Companies and roles](/docs/b2b/companies). Each one lists the permission it needs in `x-waylo-permission`.

@@ -1,0 +1,28 @@
+type: object
+description: |
+  A value the format reads from each row, and the column it comes from in that platform's export. Every column a
+  format reads is a field, structural ones included (WooCommerce `Type` and `Parent`, BigCommerce `Item Type`,
+  Magento `configurable_variations`), so the mapping on an import can point any of them at any column of the file.
+required: [key, label, level, required, multiple, column, description]
+properties:
+  key:
+    type: string
+    description: Stable id used in `mapping`, for example `sku` or `option_1_value`.
+  label:
+    type: string
+  level:
+    type: string
+    enum: [product, variant]
+    description: "`product` is read from the product's first row, `variant` from every variant row."
+  required:
+    type: boolean
+    description: An import can't be previewed until every required field has a column.
+  multiple:
+    type: boolean
+    description: The field takes several columns, joined in order (images, categories, tags).
+  column:
+    type: ["string", "null"]
+    description: The column this field has in the platform's own export. `null` when the export has none.
+  description:
+    type: string
+    description: What the value must look like, for example `Major units, dot as decimal separator`.

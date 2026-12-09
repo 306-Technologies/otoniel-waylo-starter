@@ -1,0 +1,132 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminListCompanySalesReps
+  description: Lists the admin users assigned to a company as its sales reps, oldest assignment first.
+  summary: List a company's sales reps
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    - name: order
+      in: query
+      description: Field to sort the assignments by (`id`, `company_id`, `user_id` or `created_at`). Prefix with `-` for descending.
+      schema:
+        type: string
+  responses:
+    "200":
+      description: Sales reps
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - sales_reps
+              - count
+              - limit
+              - offset
+            properties:
+              sales_reps:
+                type: array
+                items:
+                  $ref: ../components/schemas/SalesRepAssignment.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            sales_reps:
+              - id: srep_01JC4N2K8M
+                company_id: comp_01JB2X7Q8R
+                user_id: user_01JC4N1Z3P
+                user:
+                  id: user_01JC4N1Z3P
+                  email: alex@merchant.example
+                  first_name: Alex
+                  last_name: Rivera
+                created_at: "2026-11-14T15:04:05.000Z"
+            count: 1
+            limit: 20
+            offset: 0
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Companies
+  operationId: adminCreateCompanySalesRep
+  description: Assigns an admin user to a company as one of its sales reps. A company can have several sales reps, and a sales rep can have several companies.
+  summary: Assign a sales rep to a company
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminCreateSalesRepAssignment.yaml
+        example:
+          user_id: user_01JC4N1Z3P
+  responses:
+    "201":
+      description: Sales rep assigned
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - sales_rep
+            properties:
+              sales_rep:
+                $ref: ../components/schemas/SalesRepAssignment.yaml
+          example:
+            sales_rep:
+              id: srep_01JC4N2K8M
+              company_id: comp_01JB2X7Q8R
+              user_id: user_01JC4N1Z3P
+              user:
+                id: user_01JC4N1Z3P
+                email: alex@merchant.example
+                first_name: Alex
+                last_name: Rivera
+              created_at: "2026-11-14T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "422":
+      description: The user is already a sales rep for this company.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: duplicate_error
+            message: This user is already a sales rep for this company.

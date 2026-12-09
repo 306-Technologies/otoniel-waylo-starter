@@ -1,0 +1,9 @@
+description: A quote with `order_preview`, its draft order with the merchant's edit applied. While the quote is `pending_merchant` the edit may be unfinished, so `order_preview` is the draft order without it.
+allOf:
+  - $ref: ./Quote.yaml
+  - type: object
+    required:
+      - order_preview
+    properties:
+      order_preview:
+        $ref: ./QuoteOrder.yaml

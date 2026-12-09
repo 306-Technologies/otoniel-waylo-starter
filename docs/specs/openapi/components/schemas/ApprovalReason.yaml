@@ -1,0 +1,8 @@
+type: string
+description: |
+  Why a cart needs approval.
+  - `threshold`: approvals are on and the cart total reaches `approval.threshold_amount` for its currency, or no threshold is set for that currency.
+  - `spending_limit`: the cart takes the buyer over their spending limit and `spending.over_limit_action` is `require_approval`.
+enum:
+  - threshold
+  - spending_limit

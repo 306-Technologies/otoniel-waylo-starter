@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:product-attribute.updated:v1",
+  "title": "product-attribute.updated",
+  "description": "A product attribute changed: its own fields, or one of its options was added, changed or deleted. The search index re-reads every product with a value for it. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Product attribute ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "pattr_01JE2K7Q8R"
+    }
+  ]
+}

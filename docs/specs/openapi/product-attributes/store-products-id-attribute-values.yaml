@@ -1,0 +1,61 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product's ID.
+    schema:
+      type: string
+get:
+  tags: [Product Attributes]
+  operationId: listStoreProductAttributeValues
+  summary: List a product's specifications
+  description: |
+    The product's values for visible attributes, by attribute rank then label, for its product page. A product that isn't
+    published, or isn't in the publishable key's sales channels, is `404`.
+  x-waylo-permission: none
+  security:
+    - publishable_api_key: []
+  responses:
+    "200":
+      description: The product's visible attribute values.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [product_attribute_values]
+            properties:
+              product_attribute_values:
+                type: array
+                items:
+                  $ref: ../components/schemas/StoreProductAttributeValue.yaml
+          example:
+            {
+              "product_attribute_values": [
+                {
+                  "handle": "material",
+                  "label": "Material",
+                  "type": "select",
+                  "unit": null,
+                  "value": "Stainless steel"
+                },
+                {
+                  "handle": "voltage",
+                  "label": "Voltage",
+                  "type": "number",
+                  "unit": "V",
+                  "value": 230
+                },
+                {
+                  "handle": "certifications",
+                  "label": "Certifications",
+                  "type": "multi_select",
+                  "unit": null,
+                  "value": ["CE", "RoHS"]
+                }
+              ]
+            }
+    "401":
+      description: "`catalog.visibility` is `login_to_view` and the caller isn't a signed-in customer."
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

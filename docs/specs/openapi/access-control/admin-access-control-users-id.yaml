@@ -1,0 +1,39 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags: [Access Control]
+  operationId: getAdminAccessUser
+  summary: Get a user's roles
+  description: An admin user and the roles assigned to them. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The user with their roles.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [user]
+            properties:
+              user:
+                $ref: ../components/schemas/AccessUser.yaml
+          example:
+            user:
+              id: user_01JC4K1Z2P
+              email: alex@merchant.example
+              first_name: Alex
+              last_name: Kim
+              role_ids: [acrole_01JC4K2M8N]
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

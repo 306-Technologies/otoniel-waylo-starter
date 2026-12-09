@@ -1,0 +1,51 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Env files (commit .env.template only)
+.env
+.env.*
+!.env.template
+
+# Testing
+coverage
+
+# Turbo
+.turbo
+
+# Vercel
+.vercel
+
+# Build outputs
+.next/
+.output/
+.nitro/
+.tanstack/
+out/
+build
+dist
+*.tsbuildinfo
+
+# Medusa build output
+.medusa/
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+*.pem
+.vscode
+
+# Personal AI context and settings
+AGENTS.local.md
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/.review/
+.claude/worktrees/
+
+# Local file provider uploads (development and integration tests)
+apps/api/static/

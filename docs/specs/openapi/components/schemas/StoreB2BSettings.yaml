@@ -1,0 +1,15 @@
+type: object
+description: The settings the storefront may read. Hints only. The server enforces every rule.
+required:
+  - catalog.visibility
+  - catalog.mode
+  - quote.enabled
+properties:
+  catalog.visibility:
+    type: string
+    enum: [public, login_to_see_prices, login_to_view]
+  catalog.mode:
+    type: string
+    enum: [commerce, catalog_only]
+  quote.enabled:
+    type: boolean

@@ -1,0 +1,60 @@
+type: object
+description: |
+  One uploaded file. Created by the upload as a preview; nothing is written to the catalog until it is confirmed. The
+  file is kept by the import until it ends or is deleted, so the mapping can change without uploading it again. An
+  import left in `mapping` or `previewed` is deleted after 7 days.
+required:
+  [id, platform, filename, status, columns, mapping, missing_fields, currency_code, stock_location_id, sales_channel_id, image_base_url, counts, created_at, confirmed_at, finished_at, last_error]
+properties:
+  id:
+    type: string
+  platform:
+    $ref: ./ImportPlatform.yaml
+  filename:
+    type: string
+  status:
+    $ref: ./ImportStatus.yaml
+  columns:
+    type: array
+    description: |
+      The file's header row, as the labels `mapping` uses. A repeated header gets a number (`Image`, `Image (2)`), an
+      empty one its position (`Column 7`).
+    items:
+      type: string
+  mapping:
+    $ref: ./ImportMapping.yaml
+    description: The column each of the format's fields was read from, after matching. Every field is listed.
+  missing_fields:
+    type: array
+    description: |
+      Keys of required fields with no column. Not empty only while `status` is `mapping`; then every count is zero and
+      the import has no product rows.
+    items:
+      type: string
+  currency_code:
+    type: string
+    description: The store currency the file's prices are in, lower case.
+  stock_location_id:
+    type: ["string", "null"]
+    description: Where stock quantities go. `null` imports no stock levels.
+  sales_channel_id:
+    type: string
+    description: The sales channel imported products are added to.
+  image_base_url:
+    type: ["string", "null"]
+    description: |
+      The old store's address for images the export gives as paths (Magento and OpenCart do), for example
+      `https://shop.example.com/media/catalog/product/`. Without it, such images are skipped with a warning.
+  counts:
+    $ref: ./ImportCounts.yaml
+  created_at:
+    type: string
+    format: date-time
+  confirmed_at:
+    type: ["string", "null"]
+    format: date-time
+  finished_at:
+    type: ["string", "null"]
+    format: date-time
+  last_error:
+    type: ["string", "null"]

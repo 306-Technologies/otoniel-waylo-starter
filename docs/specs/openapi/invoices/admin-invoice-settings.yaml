@@ -1,0 +1,91 @@
+get:
+  tags:
+    - Invoices
+  operationId: getAdminInvoiceSettings
+  summary: Get invoice settings
+  description: The seller details, numbering and notes printed on order invoices. Needs `settings_invoices:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Invoice settings
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoice_settings]
+            properties:
+              invoice_settings:
+                $ref: ../components/schemas/InvoiceSettings.yaml
+          example:
+            invoice_settings:
+              company_name: Acme Supply Co.
+              address: |-
+                100 Market Street
+                Springfield, IL 62701
+                United States
+              tax_id: US-12-3456789
+              email: billing@example.com
+              phone: "+1 555 0100"
+              logo_file_id: null
+              logo_url: null
+              number_prefix: INV-
+              next_number: 42
+              notes: Thank you for your business.
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+post:
+  tags:
+    - Invoices
+  operationId: updateAdminInvoiceSettings
+  summary: Update invoice settings
+  description: |
+    Changes apply to invoices generated afterwards; existing PDFs keep what they printed until they are regenerated.
+    Regenerating keeps an invoice's number, so a new prefix only shows on newly issued invoices. `next_number` can
+    only move forward past the highest number issued. Needs `settings_invoices:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpdateInvoiceSettings.yaml
+        example:
+          company_name: Acme Supply Co.
+          tax_id: US-12-3456789
+          number_prefix: INV-
+          next_number: 1000
+  responses:
+    "200":
+      description: Invoice settings
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoice_settings]
+            properties:
+              invoice_settings:
+                $ref: ../components/schemas/InvoiceSettings.yaml
+          example:
+            invoice_settings:
+              company_name: Acme Supply Co.
+              address: null
+              tax_id: US-12-3456789
+              email: null
+              phone: null
+              logo_file_id: null
+              logo_url: null
+              number_prefix: INV-
+              next_number: 1000
+              notes: null
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

@@ -1,0 +1,10 @@
+type: string
+enum: [percentage, flat, per_unit, volume, per_measure]
+description: |
+  How the tax is worked out on a line item:
+  - `percentage`: `rate` percent of the line's subtotal.
+  - `flat`: `amount` once per line item, whatever the quantity.
+  - `per_unit`: `amount` for every unit on the line.
+  - `volume`: every unit priced at the `volume_tiers` tier the line's quantity reaches.
+  - `per_measure`: `amount` for every `measure_quantity` grams (`measure: weight`) or millilitres (`measure: volume`) of the variant's net content, times the quantity. A variant without that net content isn't taxed by the rule.
+  Flat, per-unit, volume and per-measure amounts are in `currency_code` and only apply to carts in that currency, and not to lines whose subtotal is 0.

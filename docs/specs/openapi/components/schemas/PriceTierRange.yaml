@@ -1,0 +1,23 @@
+type: object
+additionalProperties: false
+required: [min_quantity, amount]
+description: |
+  One quantity break: the unit price for a line of `min_quantity` to `max_quantity` units. Without `max_quantity` the
+  tier has no upper end.
+properties:
+  min_quantity:
+    type: integer
+    minimum: 1
+    maximum: 1000000
+  max_quantity:
+    type:
+      - integer
+      - "null"
+    minimum: 1
+    maximum: 1000000
+    description: The last quantity the tier covers, at least `min_quantity`. `null` or left out for no upper end.
+  amount:
+    type: number
+    exclusiveMinimum: 0
+    maximum: 100000000
+    description: Unit price in major units (49.99 is `49.99`).

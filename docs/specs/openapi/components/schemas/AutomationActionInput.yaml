@@ -1,0 +1,11 @@
+type: object
+additionalProperties: false
+description: Pass an existing action's `id` to keep it, its signing secret and its URLs (omit `url` or `webhook_url` to keep the stored one). Actions not sent are removed.
+required: [type, config]
+properties:
+  id:
+    type: string
+  type:
+    $ref: ./AutomationActionType.yaml
+  config:
+    $ref: ./AutomationActionConfig.yaml

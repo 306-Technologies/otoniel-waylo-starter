@@ -1,0 +1,59 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags: [CMS Sync]
+  operationId: retryAdminCmsSyncItem
+  summary: Retry an item
+  description: |
+    Sets the item back to `pending` with no attempts and sends it now, reading the record's latest data. A failure
+    that can be retried schedules retries again; one that can't is `failed` at once. If another send holds the
+    record, the item is returned `pending` and the job sends it. Needs `settings_cms_sync:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The item after the attempt, or `pending` if the job will send it.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [item]
+            properties:
+              item:
+                $ref: ../components/schemas/CmsSyncItem.yaml
+          example:
+            {
+              "item": {
+                "id": "cmssync_01JCA1Q2R9",
+                "entity": "product",
+                "medusa_id": "prod_01JCA1Q2RA",
+                "status": "failed",
+                "attempts": 8,
+                "requested_at": "2026-11-12T09:05:00.000Z",
+                "next_attempt_at": null,
+                "last_attempt_at": "2026-11-12T21:05:00.000Z",
+                "last_error": "Updating catalog-products prod_01JCA1Q2RA answered 400: The following field is invalid: handle",
+                "updated_at": "2026-11-12T21:05:00.000Z"
+              }
+            }
+    "400":
+      description: The sync isn't configured on this backend.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: not_allowed
+            message: The CMS sync isn't configured
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

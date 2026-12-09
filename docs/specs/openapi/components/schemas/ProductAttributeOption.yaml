@@ -1,0 +1,20 @@
+type: object
+description: One choice of a `select` or `multi_select` attribute.
+required: [id, attribute_id, value, rank, created_at, updated_at]
+properties:
+  id:
+    type: string
+  attribute_id:
+    type: string
+  value:
+    type: string
+    description: The text shown to buyers and indexed for search. Unique within the attribute.
+  rank:
+    type: integer
+    description: Sort order, lowest first.
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

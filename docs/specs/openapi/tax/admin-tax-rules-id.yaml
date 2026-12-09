@@ -1,0 +1,143 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags: [Tax Rules]
+  operationId: getAdminTaxRule
+  summary: Get a tax rule
+  description: Needs `tax_rules:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The tax rule.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [tax_rule]
+            properties:
+              tax_rule:
+                $ref: ../components/schemas/TaxRule.yaml
+          example:
+            {
+              "tax_rule": {
+              "id": "taxrule_01JDRA1B2C",
+              "tax_region_id": "txreg_01JD9Q2W3E",
+              "name": "Beverage excise",
+              "code": "EXCISE",
+              "method": "per_unit",
+              "rate": null,
+              "amount": 0.1,
+              "currency_code": "usd",
+              "volume_tiers": null,
+              "measure": null,
+              "measure_quantity": null,
+              "applies_to": { "product_type_ids": ["ptyp_01JD8BEV"] },
+              "priority": 1,
+              "created_at": "2026-11-27T09:00:00.000Z",
+              "updated_at": "2026-11-27T09:00:00.000Z"
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Tax Rules]
+  operationId: updateAdminTaxRule
+  summary: Update a tax rule
+  description: Replaces the rule's fields; its tax region stays. Fields the new method doesn't use are cleared. Needs `tax_rules:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminTaxRuleFields.yaml
+        example:
+          {
+            "name": "Beverage excise",
+            "code": "EXCISE",
+            "method": "flat",
+            "amount": 2,
+            "currency_code": "usd",
+            "priority": 1
+          }
+  responses:
+    "200":
+      description: The updated tax rule.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [tax_rule]
+            properties:
+              tax_rule:
+                $ref: ../components/schemas/TaxRule.yaml
+          example:
+            {
+              "tax_rule": {
+                "id": "taxrule_01JDRA1B2C",
+                "tax_region_id": "txreg_01JD9Q2W3E",
+                "name": "Beverage excise",
+                "code": "EXCISE",
+                "method": "flat",
+                "rate": null,
+                "amount": 2,
+                "currency_code": "usd",
+                "volume_tiers": null,
+                "measure": null,
+                "measure_quantity": null,
+                "applies_to": null,
+                "priority": 1,
+                "created_at": "2026-11-27T09:00:00.000Z",
+                "updated_at": "2026-11-27T09:00:00.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags: [Tax Rules]
+  operationId: deleteAdminTaxRule
+  summary: Delete a tax rule
+  description: New tax calculations stop applying it. Tax lines already on carts and orders stay until they are recalculated. Needs `tax_rules:delete`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            {
+              "id": "taxrule_01JDRA1B2C",
+              "object": "tax_rule",
+              "deleted": true
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

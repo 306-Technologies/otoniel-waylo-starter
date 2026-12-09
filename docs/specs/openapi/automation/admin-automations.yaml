@@ -1,0 +1,185 @@
+get:
+  tags: [Automations]
+  operationId: listAdminAutomations
+  summary: List automations
+  description: Automations with their actions, newest first. Needs `settings_automations:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+    - name: order
+      in: query
+      description: Field to sort by. Prefix with `-` for descending, for example `-updated_at`.
+      schema:
+        type: string
+  responses:
+    "200":
+      description: Automations.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [automations, count, limit, offset]
+            properties:
+              automations:
+                type: array
+                items:
+                  $ref: ../components/schemas/Automation.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "automations": [
+                {
+                  "id": "auto_01JCA1Q2R3",
+                  "name": "Big orders to the ERP",
+                  "description": "Orders over 1000",
+                  "event": "order.placed",
+                  "is_active": true,
+                  "paused_at": null,
+                  "paused_reason": null,
+                  "conditions": {
+                    "match": "all",
+                    "rules": [
+                      {
+                        "field": "total",
+                        "operator": "gt",
+                        "value": 1000
+                      }
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "id": "autoact_01JCA1Q2R4",
+                      "type": "webhook",
+                      "config": {
+                        "url_hint": "https://erp.example.com/\u2026ders"
+                      }
+                    }
+                  ],
+                  "created_at": "2026-11-12T09:00:00.000Z",
+                  "updated_at": "2026-11-12T09:00:00.000Z"
+                }
+              ],
+              "count": 1,
+              "limit": 20,
+              "offset": 0
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+post:
+  tags: [Automations]
+  operationId: createAdminAutomation
+  summary: Create an automation
+  description: Creates an automation and its actions. Each new webhook action gets a signing secret, returned only here. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateAutomation.yaml
+        example:
+          {
+            "name": "Big orders to the ERP",
+            "description": "Orders over 1000",
+            "event": "order.placed",
+            "conditions": {
+              "match": "all",
+              "rules": [
+                {
+                  "field": "total",
+                  "operator": "gt",
+                  "value": 1000
+                }
+              ]
+            },
+            "actions": [
+              {
+                "type": "webhook",
+                "config": {
+                  "url": "https://erp.example.com/hooks/orders"
+                }
+              }
+            ]
+          }
+  responses:
+    "201":
+      description: The automation, and the signing secrets of its webhook actions.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [automation, secrets]
+            properties:
+              automation:
+                $ref: ../components/schemas/Automation.yaml
+              secrets:
+                type: array
+                items:
+                  $ref: ../components/schemas/AutomationSecret.yaml
+          example:
+            {
+              "automation": {
+                "id": "auto_01JCA1Q2R3",
+                "name": "Big orders to the ERP",
+                "description": "Orders over 1000",
+                "event": "order.placed",
+                "is_active": true,
+                "paused_at": null,
+                "paused_reason": null,
+                "conditions": {
+                  "match": "all",
+                  "rules": [
+                    {
+                      "field": "total",
+                      "operator": "gt",
+                      "value": 1000
+                    }
+                  ]
+                },
+                "actions": [
+                  {
+                    "id": "autoact_01JCA1Q2R4",
+                    "type": "webhook",
+                    "config": {
+                      "url_hint": "https://erp.example.com/\u2026ders"
+                    }
+                  }
+                ],
+                "created_at": "2026-11-12T09:00:00.000Z",
+                "updated_at": "2026-11-12T09:00:00.000Z"
+              },
+              "secrets": [
+                {
+                  "action_id": "autoact_01JCA1Q2R4",
+                  "secret": "whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ]
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

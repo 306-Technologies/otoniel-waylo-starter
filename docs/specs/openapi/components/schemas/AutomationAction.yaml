@@ -1,0 +1,27 @@
+type: object
+required: [id, type, config]
+properties:
+  id:
+    type: string
+  type:
+    $ref: ./AutomationActionType.yaml
+  config:
+    type: object
+    description: |
+      The action's settings. Secrets are never returned: many receivers treat the URL itself as the credential,
+      so a webhook URL shows only as `url_hint` and a Slack URL as `webhook_url_hint`.
+    properties:
+      url_hint:
+        type: string
+        description: The webhook URL's origin and the end of its path, for example `https://erp.example.com/…ders`.
+      to:
+        type: array
+        items:
+          type: string
+      template:
+        type: string
+      text:
+        type: string
+      webhook_url_hint:
+        type: string
+        description: The end of the Slack URL, for example `…/x7Qa`.

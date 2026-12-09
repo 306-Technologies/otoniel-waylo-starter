@@ -1,0 +1,48 @@
+type: object
+additionalProperties: false
+description: Fields left out keep their value. `null` clears a field.
+properties:
+  company_name:
+    type:
+      - string
+      - "null"
+    maxLength: 200
+  address:
+    type:
+      - string
+      - "null"
+    maxLength: 1000
+  tax_id:
+    type:
+      - string
+      - "null"
+    maxLength: 100
+  email:
+    type:
+      - string
+      - "null"
+    format: email
+  phone:
+    type:
+      - string
+      - "null"
+    maxLength: 50
+  logo_file_id:
+    type:
+      - string
+      - "null"
+    description: A file uploaded with `POST /admin/uploads`.
+  number_prefix:
+    type: string
+    maxLength: 20
+    pattern: "^[A-Za-z0-9/_-]*$"
+  next_number:
+    type: integer
+    minimum: 1
+    maximum: 999999999
+    description: Must be above the highest number already issued, so numbers are never reused.
+  notes:
+    type:
+      - string
+      - "null"
+    maxLength: 2000

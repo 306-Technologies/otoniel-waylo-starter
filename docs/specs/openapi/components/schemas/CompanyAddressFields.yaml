@@ -1,0 +1,47 @@
+type: object
+properties:
+  is_default:
+    type: boolean
+    description: Make this the company's default address of its type. The previous default of that type stops being the default.
+  first_name:
+    type:
+      - string
+      - "null"
+  last_name:
+    type:
+      - string
+      - "null"
+  company:
+    type:
+      - string
+      - "null"
+  address_1:
+    type:
+      - string
+      - "null"
+  address_2:
+    type:
+      - string
+      - "null"
+  city:
+    type:
+      - string
+      - "null"
+  province:
+    type:
+      - string
+      - "null"
+  postal_code:
+    type:
+      - string
+      - "null"
+  country_code:
+    type:
+      - string
+      - "null"
+  phone:
+    type:
+      - string
+      - "null"
+  metadata:
+    $ref: ./Metadata.yaml

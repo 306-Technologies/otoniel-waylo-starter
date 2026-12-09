@@ -1,0 +1,72 @@
+get:
+  tags:
+    - MCP
+  operationId: getAdminMcpSettings
+  summary: Get MCP settings
+  description: Returns whether the MCP tools may make changes with a secret API key, and the publishable key MCP store calls use.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: MCP settings
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [settings]
+            properties:
+              settings:
+                $ref: ../components/schemas/McpSettings.yaml
+          example:
+            settings:
+              allow_writes: false
+              store_publishable_key: null
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+post:
+  tags:
+    - MCP
+  operationId: updateAdminMcpSettings
+  summary: Update MCP settings
+  description: |
+    Turns the MCP tools' writes with a secret API key on or off, and sets
+    the publishable key MCP store calls use. Takes effect on the next tool
+    call. Super Admins only (area `settings_mcp`, Super Admin writes), and
+    secret API keys can't call it, so an MCP client can't turn on its own
+    writes. Emits `b2b-setting.updated` with the changed settings.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpdateMcpSettings.yaml
+        example:
+          settings:
+            allow_writes: true
+            store_publishable_key: null
+  responses:
+    "200":
+      description: MCP settings
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [settings]
+            properties:
+              settings:
+                $ref: ../components/schemas/McpSettings.yaml
+          example:
+            settings:
+              allow_writes: true
+              store_publishable_key: null
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

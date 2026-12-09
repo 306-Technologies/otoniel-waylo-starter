@@ -1,0 +1,41 @@
+post:
+  tags:
+    - Buyer Identity
+  operationId: storeCreateBuyerIdentityToken
+  summary: Issue a buyer identity token
+  description: |
+    Issues a signed token for the signed-in customer. It carries their
+    company, employee ID and role only when the employee and the company are
+    both `active`. Call it after
+    sign-in, and again before `expires_at`. Any signed-in customer can call
+    it; the token only states who they are.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  responses:
+    "200":
+      description: The signed token
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - token
+              - expires_at
+            properties:
+              token:
+                type: string
+                description: Compact JWT signed with ES256.
+              expires_at:
+                type: string
+                format: date-time
+          example:
+            token: eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ik5aSGxQVjBoaUFSWFFhQ1hJMHRxIn0.eyJzdWIiOiJjdXNfMDFKQjJYN1E4UiJ9.c2lnbmF0dXJl
+            expires_at: "2026-12-02T10:15:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,56 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quick Order
+  operationId: storeBulkAddCartLineItems
+  summary: Add several items to a cart
+  description: |
+    Adds up to 200 variants to the signed-in customer's cart in one call, through Medusa's native add to cart, so
+    prices, stock, order rules and the approval lock apply as for a single add. Either every item is added or none
+    is. Quantities are whole units of at least 1. Another customer's cart is 404.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/BulkAddLineItems.yaml
+        example:
+          items:
+            - variant_id: variant_01JBC2M1A0
+              quantity: 24
+            - variant_id: variant_01JBC2M1B3
+              quantity: 6
+  responses:
+    "200":
+      description: Items added
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [cart_id, added]
+            properties:
+              cart_id:
+                type: string
+              added:
+                type: integer
+                description: The number of items in the request.
+          example:
+            cart_id: cart_01JBC2M1A0
+            added: 2
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

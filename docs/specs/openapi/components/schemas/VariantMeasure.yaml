@@ -1,0 +1,26 @@
+type: object
+description: |
+  A product variant's net content, used by `per_measure` tax rules. Weight is stored in grams and volume in millilitres.
+  A variant with no net content has no record and is never taxed by a `per_measure` rule.
+required: [id, variant_id, net_weight, net_volume, created_at, updated_at]
+properties:
+  id:
+    type: string
+  variant_id:
+    type: string
+  net_weight:
+    type:
+      - number
+      - "null"
+    description: Net weight in grams.
+  net_volume:
+    type:
+      - number
+      - "null"
+    description: Net volume in millilitres.
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

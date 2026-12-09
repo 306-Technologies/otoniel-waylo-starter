@@ -1,0 +1,22 @@
+type: object
+description: |
+  A visible attribute of a product, for its product page. `value` is a string for `text` and `select` (the option's
+  text), a number for `number`, a boolean for `boolean`, and an array of option texts for `multi_select`.
+required: [handle, label, type, unit, value]
+properties:
+  handle:
+    type: string
+  label:
+    type: string
+  type:
+    $ref: ./ProductAttributeType.yaml
+  unit:
+    type: [string, "null"]
+  value:
+    oneOf:
+      - type: string
+      - type: number
+      - type: boolean
+      - type: array
+        items:
+          type: string

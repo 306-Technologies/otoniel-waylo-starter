@@ -1,0 +1,54 @@
+get:
+  tags: [Access Control]
+  operationId: listAdminAccessUsers
+  summary: List users and their roles
+  description: Returns admin users with the ids of the roles they hold. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+  responses:
+    "200":
+      description: Users.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [users, count, limit, offset]
+            properties:
+              users:
+                type: array
+                items:
+                  $ref: ../components/schemas/AccessUser.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            users:
+              -
+                id: user_01JC4K1Z2P
+                email: alex@merchant.example
+                first_name: Alex
+                last_name: Kim
+                role_ids: [acrole_01JC4K2M8N]
+            count: 1
+            limit: 50
+            offset: 0
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

@@ -1,0 +1,27 @@
+type: object
+description: |
+  A product's quantity rule. It applies to every variant of the product that has no quantity rule of its own, with the same
+  meaning as `QuantityRule`: a cart's quantity of each variant (summed across its lines, in units) must be at least
+  `min_quantity` and a multiple of `increment`. Variants are counted one by one, not added up across the product.
+required: [id, product_id, sold_by, min_quantity, increment, created_at, updated_at]
+properties:
+  id:
+    type: string
+  product_id:
+    type: string
+  sold_by:
+    $ref: ./QuantityRuleSoldBy.yaml
+  min_quantity:
+    type: integer
+    minimum: 1
+    description: The fewest units of a variant a cart can hold.
+  increment:
+    type: integer
+    minimum: 1
+    description: Units per step. The case size when `sold_by` is `case`.
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

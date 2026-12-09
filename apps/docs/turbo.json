@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/specs/openapi/**",
+        "!$TURBO_ROOT$/docs/specs/openapi/dist/**",
+        "$TURBO_ROOT$/apps/api/package.json"
+      ]
+    }
+  }
+}

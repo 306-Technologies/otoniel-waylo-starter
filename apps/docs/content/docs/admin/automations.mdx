@@ -1,0 +1,102 @@
+---
+title: Automations
+description: Run a webhook, email or Slack message when an event happens, with conditions, signed payloads and retries.
+---
+
+An automation watches one event and runs its actions when the event happens. Merchants build them in the admin under **Settings > Automations**, or with the [Automations](/docs/admin-api/automations/listAdminAutomations) routes. Reading them needs the `settings_automations:view` permission, which the default Manager and Viewer roles don't have, so give it through a custom role. Only a [Super Admin](/docs/admin/staff-access#super-admin-only) can change them.
+
+## Events
+
+[`GET /admin/automations/events`](/docs/admin-api/automations/listAdminAutomationEvents) lists the events an automation can use and the fields each one carries.
+
+| Group | Events |
+|---|---|
+| Orders | `order.placed`, `order.updated`, `order.canceled`, `order.completed` |
+| Customers | `customer.created`, `customer.updated` |
+| Products | `product.created`, `product.updated` |
+| Quotes | `quote.requested`, `quote.sent`, `quote.accepted`, `quote.rejected` |
+| Companies | `company.created`, `company.approved` |
+| Approvals | `approval-request.created`, `approval-request.approved`, `approval-request.rejected` |
+
+An event can have at most 20 active automations.
+
+## Conditions
+
+Conditions limit an automation to events whose data matches. `match: "all"` needs every rule and `match: "any"` one of them, with up to 20 rules.
+
+| Operator | Matches |
+|---|---|
+| `eq`, `neq` | Equal or not equal. Numbers compare as numbers, everything else as text, ignoring case. |
+| `gt`, `gte`, `lt`, `lte` | Greater or less than, for numbers and dates. |
+| `contains` | Text that includes the value, ignoring case. |
+| `in` | One of a list of values. |
+| `exists` | A field that is set. |
+
+On a list field, such as `items.product_id`, a rule matches when any entry does. `neq` matches only when no entry equals the value.
+
+```json
+{
+  "match": "all",
+  "rules": [
+    { "field": "total", "operator": "gte", "value": 5000 },
+    { "field": "shipping_address.country_code", "operator": "in", "value": ["us", "ca"] }
+  ]
+}
+```
+
+## Actions
+
+| Type | Does |
+|---|---|
+| `webhook` | POSTs the [signed payload](#webhook-payloads) to an https URL. |
+| `email` | Sends a template of the email notification provider to a list of addresses, with the payload as the template's data. Needs an email provider configured. |
+| `slack` | Posts text to a Slack incoming webhook (`https://hooks.slack.com/...`). |
+
+Slack text can use `{{data.<field>}}` placeholders, for example `New order {{data.display_id}} for {{data.total}}`. Unknown fields render empty and lists render comma-separated. Placeholders don't run code, and the values are escaped so they can't add Slack links or mentions.
+
+Webhook and Slack URLs must be https and resolve to a public address. Redirects aren't followed. Once saved, a URL is shown only as a hint, because receivers often treat the URL itself as the credential. An update that sends an existing action with its `id` and no URL keeps the stored one. An action without an `id` is new and needs its URL. A 3xx response fails the attempt without a retry.
+
+[`POST /admin/automations/{id}/send-test`](/docs/admin-api/automations/testAdminAutomation) sends a test event, `automation.test`, through the automation's actions, even while it is paused.
+
+## Webhook payloads
+
+```json
+{
+  "id": "evt_...",
+  "type": "order.placed",
+  "version": "v1",
+  "timestamp": "2026-11-12T15:04:05.000Z",
+  "data": { "id": "order_01JB...", "total": 5400 }
+}
+```
+
+`data` is the record as it was when the event was handled, with the event's fields. New fields may be added within `v1`.
+
+Webhooks are delivered at least once. `id` is the same for every action and retry of one event, so dedupe on it.
+
+### Verifying the signature
+
+Signatures follow [Standard Webhooks](https://www.standardwebhooks.com/). Each request carries:
+
+| Header | Value |
+|---|---|
+| `webhook-id` | The delivery id. The same on every retry. |
+| `webhook-timestamp` | Unix seconds when it was sent. |
+| `webhook-signature` | `v1,` plus the base64 HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>`. |
+
+The key is the part of the secret after `whsec_`, base64-decoded. Use a Standard Webhooks library where you can, compare in constant time, and reject old timestamps. The secret is shown only when a webhook action is created or rotated with [`POST /admin/automations/{id}/actions/{action_id}/rotate-secret`](/docs/admin-api/automations/rotateAdminAutomationSecret).
+
+## Deliveries and retries
+
+Each action run is a delivery. [`GET /admin/automations/{id}/deliveries`](/docs/admin-api/automations/listAdminAutomationDeliveries) lists them.
+
+| Status | Meaning |
+|---|---|
+| `pending` | Waiting for its first attempt. |
+| `retrying` | An attempt failed and another is scheduled. |
+| `delivered` | Sent. |
+| `failed` | Out of attempts, or can't be sent. |
+
+A failed attempt is retried after 1, 5 and 15 minutes, then 1, 3, 6 and 12 hours, eight attempts in all. After that the delivery is `failed` and can be retried by hand with [`POST /admin/automations/{id}/deliveries/{delivery_id}/retry`](/docs/admin-api/automations/retryAdminAutomationDelivery). Deliveries queued for a paused automation fail instead of sending.
+
+The `retry-automation-deliveries` job runs every minute and sends up to 50 due deliveries.

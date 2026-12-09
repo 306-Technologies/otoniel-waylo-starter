@@ -1,0 +1,39 @@
+get:
+  tags: [Access Control]
+  operationId: listAdminAccessAreas
+  summary: List access areas
+  description: Returns every area a role can grant, grouped as in the admin, with the levels each one offers. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Every area.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [groups, areas]
+            properties:
+              groups:
+                type: array
+                items:
+                  type: string
+              areas:
+                type: array
+                items:
+                  $ref: ../components/schemas/AccessArea.yaml
+          example:
+            groups: [Orders, B2B]
+            areas:
+              - key: companies
+                label: Companies
+                group: B2B
+                description: Companies, their addresses, employees and spending limits
+                levels: [none, view, edit, full]
+                restrict_reads: false
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

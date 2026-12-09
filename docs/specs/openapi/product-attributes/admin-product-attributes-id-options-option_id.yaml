@@ -1,0 +1,102 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The attribute's ID.
+    schema:
+      type: string
+  - name: option_id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags: [Product Attributes]
+  operationId: updateAdminProductAttributeOption
+  summary: Update an attribute option
+  description: |
+    Renames or reorders an option. Products that have it keep it, and are re-indexed. Needs
+    `settings_product_attributes:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpdateProductAttributeOption.yaml
+        example:
+          {
+            "value": "Brass (CW614N)"
+          }
+  responses:
+    "200":
+      description: The updated option.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [product_attribute_option]
+            properties:
+              product_attribute_option:
+                $ref: ../components/schemas/ProductAttributeOption.yaml
+          example:
+            {
+              "product_attribute_option": {
+                "id": "pattropt_01JE2K7Q9C",
+                "attribute_id": "pattr_01JE2K7Q8R",
+                "value": "Brass (CW614N)",
+                "rank": 2,
+                "created_at": "2026-12-03T09:00:00.000Z",
+                "updated_at": "2026-12-03T09:10:00.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "422":
+      description: The attribute already has another option with this value.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: duplicate_error
+            message: Material already has an option "Brass".
+delete:
+  tags: [Product Attributes]
+  operationId: deleteAdminProductAttributeOption
+  summary: Delete an attribute option
+  description: |
+    Deletes the option. Products that had it lose it from their value, and are re-indexed. Needs
+    `settings_product_attributes:delete`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            {
+              "id": "pattropt_01JE2K7Q9C",
+              "object": "product_attribute_option",
+              "deleted": true
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

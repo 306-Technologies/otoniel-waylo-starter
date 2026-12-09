@@ -1,0 +1,19 @@
+type: object
+required: [id, variant_id, sku, title, variant_title, thumbnail, quantity, unit_price]
+properties:
+  id:
+    type: string
+  variant_id:
+    type: [string, "null"]
+  sku:
+    type: [string, "null"]
+  title:
+    type: string
+  variant_title:
+    type: [string, "null"]
+  thumbnail:
+    type: [string, "null"]
+  quantity:
+    type: integer
+  unit_price:
+    type: number

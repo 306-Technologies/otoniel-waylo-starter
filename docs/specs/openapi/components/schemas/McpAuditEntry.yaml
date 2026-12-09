@@ -1,0 +1,46 @@
+type: object
+description: One MCP tool call. Never holds bodies or query values.
+additionalProperties: false
+required: [id, actor_type, actor_id, client_id, endpoint, tool, method, path, status, refusal_code, created_at]
+properties:
+  id:
+    type: string
+  actor_type:
+    type: string
+    enum: [user, customer, api-key]
+  actor_id:
+    type: string
+    description: The user, customer or secret API key ID.
+  client_id:
+    type:
+      - string
+      - "null"
+    description: The MCP client, for people signed in with OAuth. `null` for secret API keys.
+  endpoint:
+    type: string
+    enum: [admin, store]
+  tool:
+    type: string
+    description: "`search_api`, `call_admin_api` or `call_store_api`."
+  method:
+    type:
+      - string
+      - "null"
+  path:
+    type:
+      - string
+      - "null"
+    description: The route path, without the query string.
+  status:
+    type:
+      - integer
+      - "null"
+    description: The route's HTTP status. `null` when the MCP server refused the call itself.
+  refusal_code:
+    type:
+      - string
+      - "null"
+    description: The MCP server's own refusal, such as `mcp_read_only` or `confirmation_required`.
+  created_at:
+    type: string
+    format: date-time

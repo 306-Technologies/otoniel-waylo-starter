@@ -1,0 +1,54 @@
+# OpenTelemetry Collector for one or more tenants. Server and worker send OTLP/HTTP here
+# (OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318). Every signal carries tenant.id from the resource.
+# Spans become request, error and latency metrics per tenant (spanmetrics), which the alerts in
+# docs/observability.md read. This file only counts what arrives (debug exporter); add
+# otel-collector.forward.yaml as a second --config to forward everything to Waylo's OTLP endpoint once it exists.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+connectors:
+  spanmetrics:
+    dimensions:
+      - name: tenant.id
+      - name: http.route
+      - name: http.response.status_code
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  batch: {}
+  # Drop signals with no tenant, so nothing unattributed reaches a shared backend.
+  filter/tenant:
+    error_mode: ignore
+    traces:
+      span:
+        - resource.attributes["tenant.id"] == nil
+    logs:
+      log_record:
+        - resource.attributes["tenant.id"] == nil
+
+exporters:
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/tenant, batch]
+      exporters: [debug, spanmetrics]
+    metrics:
+      receivers: [otlp, spanmetrics]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/tenant, batch]
+      exporters: [debug]

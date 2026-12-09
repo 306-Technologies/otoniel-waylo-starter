@@ -1,0 +1,8 @@
+description: Error body for company rules. `code` is one of `CompanyErrorCode`.
+allOf:
+  - $ref: ./Error.yaml
+  - type: object
+    required: [code]
+    properties:
+      code:
+        $ref: ./CompanyErrorCode.yaml

@@ -1,0 +1,12 @@
+description: Invalid input, or a quote or company rule was broken. Rule failures carry a `QuoteErrorCode` or `CompanyErrorCode`; schema validation failures carry no code.
+content:
+  application/json:
+    schema:
+      anyOf:
+        - $ref: ../schemas/QuoteError.yaml
+        - $ref: ../schemas/CompanyError.yaml
+        - $ref: ../schemas/Error.yaml
+    example:
+      code: invalid_quote_transition
+      type: not_allowed
+      message: A quote can't go from accepted to customer_rejected.

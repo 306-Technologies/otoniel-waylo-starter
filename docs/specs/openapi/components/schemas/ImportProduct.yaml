@@ -1,0 +1,53 @@
+type: object
+description: One product from the file, with the preview's plan and, once the import runs, its outcome.
+required: [id, rows, handle, title, skus, variant_count, min_price, max_price, image_count, categories, action, outcome, reason, product_id, warnings]
+properties:
+  id:
+    type: string
+  rows:
+    type: array
+    description: |
+      The rows this product came from, numbered as a spreadsheet shows them (the header is row 1). A description with
+      line breaks is still one row.
+    items:
+      type: integer
+  handle:
+    type: ["string", "null"]
+  title:
+    type: ["string", "null"]
+  skus:
+    type: array
+    items:
+      type: string
+  variant_count:
+    type: integer
+  min_price:
+    type: ["number", "null"]
+    description: The lowest variant price in the import's currency, major units. Check it to catch a wrong currency.
+  max_price:
+    type: ["number", "null"]
+    description: The highest variant price. Both are `null` when the product can't be imported.
+  image_count:
+    type: integer
+  categories:
+    type: array
+    description: Category paths, each from the root, for example `["Clothing", "Shirts"]`.
+    items:
+      type: array
+      items:
+        type: string
+  action:
+    $ref: ./ImportProductAction.yaml
+  outcome:
+    $ref: ./ImportProductOutcome.yaml
+  reason:
+    type: ["string", "null"]
+    description: Why the product is skipped, can't be imported, or failed.
+  product_id:
+    type: ["string", "null"]
+    description: The matched product on `update`, the new product once `created`.
+  warnings:
+    type: array
+    description: Problems that didn't stop the product, for example an image that couldn't be downloaded.
+    items:
+      type: string

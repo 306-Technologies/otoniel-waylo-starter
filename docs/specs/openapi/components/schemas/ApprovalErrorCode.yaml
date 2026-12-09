@@ -1,0 +1,19 @@
+type: string
+description: |
+  - `approval_required` (400): the cart needs an approved request that matches it before checkout.
+  - `approval_not_needed` (400): no approval policy applies to this cart.
+  - `approval_request_open` (400): the cart already has a pending or approved request.
+  - `cart_locked` (400): the cart has a pending approval request, or an approved one for a transfer, so it can't change.
+  - `approval_not_pending` (400): the request is no longer pending, so it can't be decided.
+  - `self_approval` (403): approvers can't decide their own request unless `approval.allow_self_approval` is on.
+  - `already_decided` (400): this approver already decided the request.
+  - `cart_empty` (400): a cart with no items can't be sent for approval.
+enum:
+  - approval_required
+  - approval_not_needed
+  - approval_request_open
+  - cart_locked
+  - approval_not_pending
+  - self_approval
+  - already_decided
+  - cart_empty

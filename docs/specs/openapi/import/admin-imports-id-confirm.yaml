@@ -1,0 +1,66 @@
+post:
+  tags: [Imports]
+  operationId: confirmAdminImport
+  summary: Run an import
+  description: |
+    Starts a `previewed` import in the background. Each product is matched again and created or updated on its own,
+    so a product that fails is recorded with its reason and the rest still import. Images are downloaded into the
+    store's file storage. One import runs at a time.
+    Needs `import:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    "200":
+      description: The import, now `running`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [import]
+            properties:
+              import:
+                $ref: ../components/schemas/Import.yaml
+          example:
+            {
+              "import": {
+                "id": "imp_01JD2K8Q4N",
+                "platform": "shopify",
+                "filename": "products_export_1.csv",
+                "status": "running",
+                "columns": ["Handle", "Title", "Body (HTML)", "Variant SKU", "Variant Price"],
+                "mapping": { "handle": "Handle", "title": "Title", "description": "Body (HTML)", "sku": "Variant SKU", "price": "Variant Price", "barcode": null },
+                "missing_fields": [],
+                "currency_code": "usd",
+                "stock_location_id": "sloc_01JD2K7Z3M",
+                "sales_channel_id": "sc_01JD2K7Y9P",
+                "image_base_url": null,
+                "counts": { "total": 3, "create": 2, "update": 0, "skip": 0, "error": 1, "created": 0, "updated": 0, "skipped": 0, "failed": 0 },
+                "created_at": "2026-11-18T10:00:00.000Z",
+                "confirmed_at": "2026-11-18T10:02:00.000Z",
+                "finished_at": null,
+                "last_error": null
+              }
+            }
+    "400":
+      description: The import isn't `previewed` (for example still `mapping`), or another import is running.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: not_allowed
+            message: Only a previewed import can be run
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

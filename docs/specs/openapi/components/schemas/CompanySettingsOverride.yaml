@@ -1,0 +1,43 @@
+type:
+  - object
+  - "null"
+description: |
+  Company-level setting overrides. Missing keys use the tenant setting.
+  `company.role_permissions` replaces the list for each role it names.
+additionalProperties: false
+properties:
+  company.default_role:
+    $ref: ./ConfigurableCompanyRole.yaml
+  company.role_permissions:
+    type: object
+    additionalProperties: false
+    properties:
+      admin:
+        $ref: ./CompanyPermissionList.yaml
+      buyer:
+        $ref: ./CompanyPermissionList.yaml
+      viewer:
+        $ref: ./CompanyPermissionList.yaml
+  quote.validity_days:
+    type: integer
+    minimum: 1
+  spending.default_period:
+    $ref: ./SpendingPeriod.yaml
+  spending.over_limit_action:
+    $ref: ./OverLimitAction.yaml
+  spending.require_limit_currency_match:
+    type: boolean
+  approval.enabled:
+    type: boolean
+  approval.threshold_amount:
+    $ref: ./ApprovalThresholds.yaml
+  approval.required_approvals:
+    type: integer
+    minimum: 1
+    maximum: 20
+  approval.request_ttl_hours:
+    type: integer
+    minimum: 1
+    maximum: 8760
+  approval.allow_self_approval:
+    type: boolean

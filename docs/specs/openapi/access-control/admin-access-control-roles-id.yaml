@@ -1,0 +1,137 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags: [Access Control]
+  operationId: getAdminAccessRole
+  summary: Get a role
+  description: Returns one role with its permissions. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The role.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [access_role]
+            properties:
+              access_role:
+                $ref: ../components/schemas/AccessRole.yaml
+          example:
+            access_role:
+              id: acrole_01JC4K2M8N
+              name: Sales
+              description: Handles companies and quotes
+              is_super_admin: false
+              is_system: false
+              permissions: [companies:view, companies:edit, quotes:view, quotes:edit]
+              user_count: 2
+              created_at: "2026-11-09T09:00:00.000Z"
+              updated_at: "2026-11-09T09:00:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Access Control]
+  operationId: updateAdminAccessRole
+  summary: Update a role
+  description: Renames a role or replaces its permissions. A Super Admin role's permissions can't be changed. Takes effect at once on this server and within 30 seconds on others. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/UpdateAccessRole.yaml
+        example:
+          permissions: [companies:view, companies:edit, companies:delete, quotes:view, quotes:edit]
+  responses:
+    "200":
+      description: The updated role.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [access_role]
+            properties:
+              access_role:
+                $ref: ../components/schemas/AccessRole.yaml
+          example:
+            access_role:
+              id: acrole_01JC4K2M8N
+              name: Sales
+              description: Handles companies and quotes
+              is_super_admin: false
+              is_system: false
+              permissions: [companies:view, companies:edit, quotes:view, quotes:edit]
+              user_count: 2
+              created_at: "2026-11-09T09:00:00.000Z"
+              updated_at: "2026-11-09T09:00:00.000Z"
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "422":
+      description: Another role already has this name.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: duplicate_error
+            message: A role named "Sales" already exists.
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags: [Access Control]
+  operationId: deleteAdminAccessRole
+  summary: Delete a role
+  description: Deletes a role and removes it from its users. System roles can't be deleted. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, object, deleted]
+            properties:
+              id:
+                type: string
+              object:
+                type: string
+                const: access_role
+              deleted:
+                type: boolean
+                const: true
+          example:
+            id: acrole_01JC4K2M8N
+            object: access_role
+            deleted: true
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,13 @@
+type: object
+description: A row that can't be added, with its position in the request (1-based; for CSV, the line number in the file).
+required: [row, sku, quantity, reason]
+properties:
+  row:
+    type: integer
+    minimum: 1
+  sku:
+    type: [string, "null"]
+  quantity:
+    type: [number, "null"]
+  reason:
+    $ref: ./QuickOrderRowErrorReason.yaml

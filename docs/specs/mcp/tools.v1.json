@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:mcp:tools:v1",
+  "title": "mcp-tools",
+  "description": "Inputs and results of the tools served at POST /mcp (README.md). Inputs are what tools/list advertises; results are the structuredContent of a tools/call result.",
+  "$defs": {
+    "search_api_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query"],
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Words to match against the path, summary, description, tags and operation id, for example \"list companies\"." },
+        "api": { "enum": ["admin", "store"], "description": "Only this API. Both when omitted." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
+      }
+    },
+    "search_api_result": {
+      "type": "object",
+      "required": ["operations"],
+      "properties": {
+        "operations": { "type": "array", "items": { "$ref": "#/$defs/operation" } }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": ["api", "source", "method", "path", "operation_id", "summary", "tags", "path_params", "query_params", "body_fields"],
+      "properties": {
+        "api": { "enum": ["admin", "store"] },
+        "source": { "enum": ["core", "waylo"], "description": "A core commerce route (the Core API reference) or a Waylo Commerce B2B route." },
+        "method": { "enum": ["GET", "POST", "DELETE"] },
+        "path": { "type": "string", "description": "With {placeholders}, for example /admin/companies/{id}." },
+        "operation_id": { "type": "string" },
+        "summary": { "type": "string" },
+        "description": { "type": "string", "maxLength": 300 },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "path_params": { "type": "array", "items": { "type": "string" } },
+        "query_params": { "type": "array", "items": { "type": "string" } },
+        "body_fields": { "type": "array", "items": { "type": "string" }, "description": "Top-level request body fields. Required ones end with *." }
+      }
+    },
+    "call_admin_api_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "path"],
+      "properties": {
+        "method": { "enum": ["GET", "POST", "DELETE"] },
+        "path": { "type": "string", "description": "A concrete /admin/... path with the placeholders filled in: letters, digits, _ - . and / only, no query string, no '.' or '..' segments. Anything else is refused with invalid_path." },
+        "query": { "$ref": "#/$defs/query" },
+        "body": { "type": "object", "description": "JSON body for POST." }
+      }
+    },
+    "call_store_api_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "path"],
+      "properties": {
+        "method": { "enum": ["GET"], "description": "Store calls are read-only." },
+        "path": { "type": "string", "description": "A concrete /store/... path, with the same rules as call_admin_api." },
+        "query": { "$ref": "#/$defs/query" },
+        "publishable_api_key": { "type": "string", "pattern": "^pk_[A-Za-z0-9]+$", "description": "Defaults to the store's oldest active publishable key." }
+      }
+    },
+    "query": {
+      "type": "object",
+      "description": "Query string values. Arrays repeat the key.",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": ["string", "number", "boolean"] },
+          { "type": "array", "items": { "type": ["string", "number", "boolean"] } }
+        ]
+      }
+    },
+    "call_result": {
+      "type": "object",
+      "required": ["status", "body", "truncated"],
+      "properties": {
+        "status": { "type": "integer", "description": "The route's HTTP status." },
+        "body": { "description": "The route's JSON body, or a string when the body was cut or isn't JSON." },
+        "truncated": { "type": "boolean" }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "enum": ["writes_disabled", "write_not_allowed", "read_not_allowed", "invalid_path", "no_publishable_key"] },
+        "message": { "type": "string" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "search_api_input": { "query": "list companies", "api": "admin", "limit": 5 },
+      "call_admin_api_input": { "method": "GET", "path": "/admin/companies", "query": { "limit": 5 } },
+      "refusal": { "code": "writes_disabled", "message": "Writes are off. Turn on the mcp.allow_writes setting to allow POST and DELETE calls." }
+    }
+  ]
+}

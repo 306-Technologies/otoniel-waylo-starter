@@ -1,0 +1,72 @@
+get:
+  tags: [Product Attributes]
+  operationId: listStoreProductAttributes
+  summary: List filterable product attributes
+  description: |
+    The attributes the product listing can be filtered by, by rank then label, with their options. Their search facet is
+    the product index's `attribute_values` field, whose entries read `<handle>:<value>`.
+  x-waylo-permission: none
+  security:
+    - publishable_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 100
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+  responses:
+    "200":
+      description: Filterable product attributes.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [product_attributes, count, limit, offset]
+            properties:
+              product_attributes:
+                type: array
+                items:
+                  $ref: ../components/schemas/StoreProductAttribute.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "product_attributes": [
+                {
+                  "handle": "material",
+                  "label": "Material",
+                  "type": "select",
+                  "unit": null,
+                  "rank": 0,
+                  "options": [
+                    { "value": "Stainless steel", "rank": 0 },
+                    { "value": "Aluminium", "rank": 1 }
+                  ]
+                },
+                {
+                  "handle": "voltage",
+                  "label": "Voltage",
+                  "type": "number",
+                  "unit": "V",
+                  "rank": 1,
+                  "options": []
+                }
+              ],
+              "count": 2,
+              "limit": 100,
+              "offset": 0
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      description: "`catalog.visibility` is `login_to_view` and the caller isn't a signed-in customer."
+      $ref: ../components/responses/Unauthorized.yaml

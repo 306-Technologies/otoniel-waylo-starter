@@ -1,0 +1,77 @@
+post:
+  tags: [Imports]
+  operationId: updateAdminImportMapping
+  summary: Change an import's mapping
+  description: |
+    Sets the column each field is read from and runs the preview again on the stored file. Only for imports in
+    `mapping` or `previewed` status. The result is `previewed`, or `mapping` while a required field still has no
+    column. The product rows are replaced, so their ids change. Needs `import:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [mapping]
+          properties:
+            mapping:
+              $ref: ../components/schemas/ImportMapping.yaml
+        example:
+          { "mapping": { "sku": "Product Code", "price": "Price (USD)", "barcode": null } }
+  responses:
+    "200":
+      description: The import with its new preview.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [import]
+            properties:
+              import:
+                $ref: ../components/schemas/Import.yaml
+          example:
+            {
+              "import": {
+                "id": "imp_01JD2K8Q4N",
+                "platform": "waylo",
+                "filename": "opencart-products.csv",
+                "status": "previewed",
+                "columns": ["Model", "Product Name", "Product Code", "Price (USD)", "Quantity"],
+                "mapping": { "handle": "Model", "title": "Product Name", "sku": "Product Code", "price": "Price (USD)", "stock": "Quantity", "barcode": null },
+                "missing_fields": [],
+                "currency_code": "usd",
+                "stock_location_id": "sloc_01JD2K7Z3M",
+                "sales_channel_id": "sc_01JD2K7Y9P",
+                "image_base_url": null,
+                "counts": { "total": 120, "create": 118, "update": 0, "skip": 0, "error": 2, "created": 0, "updated": 0, "skipped": 0, "failed": 0 },
+                "created_at": "2026-11-18T10:00:00.000Z",
+                "confirmed_at": null,
+                "finished_at": null,
+                "last_error": null
+              }
+            }
+    "400":
+      description: The import's status doesn't allow it, or the mapping names a field the format doesn't have or a column the file doesn't have, or maps a field that takes one column to several.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: invalid_data
+            message: The file has no column named "Price (EUR)"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

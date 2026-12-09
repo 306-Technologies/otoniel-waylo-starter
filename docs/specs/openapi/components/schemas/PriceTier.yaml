@@ -1,0 +1,38 @@
+type: object
+description: |
+  A quantity break on a variant: a native price list price with `min_quantity` and, optionally, `max_quantity`. The
+  price list decides who gets it (its customer groups) and when (its status and dates).
+required: [id, variant_id, price_list, currency_code, min_quantity, max_quantity, amount]
+properties:
+  id:
+    type: string
+    description: The price's ID.
+  variant_id:
+    type: string
+  price_list:
+    type: object
+    required: [id, title, type, status]
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+        enum: [sale, override]
+      status:
+        type: string
+        enum: [active, draft]
+  currency_code:
+    type: string
+  min_quantity:
+    type: integer
+    minimum: 1
+  max_quantity:
+    type:
+      - integer
+      - "null"
+    minimum: 1
+  amount:
+    type: number
+    description: Unit price in major units.

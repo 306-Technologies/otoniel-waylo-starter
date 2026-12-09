@@ -1,0 +1,124 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product's ID.
+    schema:
+      type: string
+get:
+  tags: [Product Attributes]
+  operationId: listAdminProductAttributeValues
+  summary: List a product's attribute values
+  description: The product's value for each attribute it has one for. They are part of the product, so this needs `products:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The product's attribute values.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [product_attribute_values]
+            properties:
+              product_attribute_values:
+                type: array
+                items:
+                  $ref: ../components/schemas/AdminProductAttributeValue.yaml
+          example:
+            {
+              "product_attribute_values": [
+                {
+                  "id": "pattrval_01JE2M1A2B",
+                  "product_id": "prod_01JDT3ZQ7P",
+                  "attribute_id": "pattr_01JE2K7Q8R",
+                  "value": "pattropt_01JE2K7Q9A",
+                  "created_at": "2026-12-03T09:00:00.000Z",
+                  "updated_at": "2026-12-03T09:00:00.000Z"
+                },
+                {
+                  "id": "pattrval_01JE2M1A2C",
+                  "product_id": "prod_01JDT3ZQ7P",
+                  "attribute_id": "pattr_01JE2K7Q8S",
+                  "value": 230,
+                  "created_at": "2026-12-03T09:00:00.000Z",
+                  "updated_at": "2026-12-03T09:00:00.000Z"
+                }
+              ]
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Product Attributes]
+  operationId: setAdminProductAttributeValues
+  summary: Set a product's attribute values
+  description: |
+    Sets or removes the product's values for the listed attributes and re-indexes the product. A value that doesn't fit
+    its attribute's type, an unknown attribute, an attribute listed twice, or an option of another attribute is refused
+    with `400` and nothing changes. Returns every value the product has afterwards. Needs `products:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminSetProductAttributeValues.yaml
+        example:
+          {
+            "values": [
+              { "attribute_id": "pattr_01JE2K7Q8R", "value": "pattropt_01JE2K7Q9A" },
+              { "attribute_id": "pattr_01JE2K7Q8S", "value": 230 },
+              { "attribute_id": "pattr_01JE2K7Q8T", "value": null }
+            ]
+          }
+  responses:
+    "200":
+      description: The product's attribute values after the change.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [product_attribute_values]
+            properties:
+              product_attribute_values:
+                type: array
+                items:
+                  $ref: ../components/schemas/AdminProductAttributeValue.yaml
+          example:
+            {
+              "product_attribute_values": [
+                {
+                  "id": "pattrval_01JE2M1A2B",
+                  "product_id": "prod_01JDT3ZQ7P",
+                  "attribute_id": "pattr_01JE2K7Q8R",
+                  "value": "pattropt_01JE2K7Q9A",
+                  "created_at": "2026-12-03T09:00:00.000Z",
+                  "updated_at": "2026-12-03T09:00:00.000Z"
+                },
+                {
+                  "id": "pattrval_01JE2M1A2C",
+                  "product_id": "prod_01JDT3ZQ7P",
+                  "attribute_id": "pattr_01JE2K7Q8S",
+                  "value": 230,
+                  "created_at": "2026-12-03T09:00:00.000Z",
+                  "updated_at": "2026-12-03T09:00:00.000Z"
+                }
+              ]
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

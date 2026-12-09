@@ -1,0 +1,11 @@
+description: The caller's role lacks the permission, or approvers can't decide their own request.
+content:
+  application/json:
+    schema:
+      anyOf:
+        - $ref: ../schemas/ApprovalError.yaml
+        - $ref: ../schemas/CompanyError.yaml
+    example:
+      code: self_approval
+      type: forbidden
+      message: You can't approve your own request.

@@ -1,0 +1,17 @@
+type: object
+required: [id, decision, note, approver, created_at]
+properties:
+  id:
+    type: string
+  decision:
+    type: string
+    enum: [approved, rejected]
+  note:
+    type:
+      - string
+      - "null"
+  approver:
+    $ref: ./ApprovalPerson.yaml
+  created_at:
+    type: string
+    format: date-time

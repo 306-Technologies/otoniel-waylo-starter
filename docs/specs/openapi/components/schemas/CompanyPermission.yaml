@@ -1,0 +1,10 @@
+type: string
+description: An action a company role may take.
+enum:
+  - manage_company
+  - manage_employees
+  - manage_billing
+  - approve
+  - view_company_orders
+  - view_company_quotes
+  - shop

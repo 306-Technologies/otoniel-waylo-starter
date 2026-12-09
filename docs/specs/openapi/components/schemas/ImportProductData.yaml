@@ -1,0 +1,44 @@
+type: object
+description: The product as read from the file, which is what the import creates or updates.
+required: [handle, title, description, status, options, variants, images, categories, tags]
+properties:
+  handle:
+    type: string
+  title:
+    type: string
+  description:
+    type: ["string", "null"]
+  status:
+    type: string
+    enum: [published, draft]
+  options:
+    type: array
+    items:
+      type: object
+      required: [title, values]
+      properties:
+        title:
+          type: string
+        values:
+          type: array
+          items:
+            type: string
+  variants:
+    type: array
+    items:
+      $ref: ./ImportVariantData.yaml
+  images:
+    type: array
+    description: Image URLs, in file order. The first is the thumbnail.
+    items:
+      type: string
+  categories:
+    type: array
+    items:
+      type: array
+      items:
+        type: string
+  tags:
+    type: array
+    items:
+      type: string

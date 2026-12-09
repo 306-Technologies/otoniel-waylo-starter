@@ -1,0 +1,5 @@
+type: string
+description: |
+  What a product attribute holds. `text` is free text, `number` a number (with an optional `unit`), `boolean` yes or no,
+  `select` one of the attribute's options and `multi_select` one or more of them.
+enum: [text, number, boolean, select, multi_select]

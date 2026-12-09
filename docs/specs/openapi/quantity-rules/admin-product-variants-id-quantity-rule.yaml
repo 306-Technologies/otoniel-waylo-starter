@@ -1,0 +1,135 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product variant's ID.
+    schema:
+      type: string
+get:
+  tags: [Quantity Rules]
+  operationId: getAdminProductVariantQuantityRule
+  summary: Get a variant's quantity rule
+  description: |
+    The variant's own minimum quantity and increment (`source: variant`), or `null` when it has none. A variant without
+    its own rule follows its product's rule (`GET /admin/products/{id}/quantity-rule`). Needs `products:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The quantity rule, or `null`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [quantity_rule]
+            properties:
+              quantity_rule:
+                oneOf:
+                  - $ref: ../components/schemas/QuantityRule.yaml
+                  - type: "null"
+          example:
+            {
+              "quantity_rule": {
+                "id": "qtyrule_01JDT4K2M8",
+                "variant_id": "variant_01JDT3ZQ7P",
+                "source": "variant",
+                "sold_by": "case",
+                "min_quantity": 24,
+                "increment": 12,
+                "created_at": "2026-11-30T09:00:00.000Z",
+                "updated_at": "2026-11-30T09:00:00.000Z"
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Quantity Rules]
+  operationId: upsertAdminProductVariantQuantityRule
+  summary: Set a variant's quantity rule
+  description: |
+    Creates or replaces the variant's own quantity rule, which takes the place of its product's rule. Carts that already hold the variant keep their lines; the rule applies to
+    the next change and at checkout. Needs `products:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpsertQuantityRule.yaml
+        example:
+          {
+            "sold_by": "case",
+            "min_quantity": 24,
+            "increment": 12
+          }
+  responses:
+    "200":
+      description: The quantity rule.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [quantity_rule]
+            properties:
+              quantity_rule:
+                $ref: ../components/schemas/QuantityRule.yaml
+          example:
+            {
+              "quantity_rule": {
+                "id": "qtyrule_01JDT4K2M8",
+                "variant_id": "variant_01JDT3ZQ7P",
+                "source": "variant",
+                "sold_by": "case",
+                "min_quantity": 24,
+                "increment": 12,
+                "created_at": "2026-11-30T09:00:00.000Z",
+                "updated_at": "2026-11-30T09:00:00.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags: [Quantity Rules]
+  operationId: deleteAdminProductVariantQuantityRule
+  summary: Remove a variant's quantity rule
+  description: |
+    Removes the variant's own rule. It follows its product's rule again, or can be ordered in any quantity when the product
+    has none. Needs `products:delete`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            {
+              "id": "qtyrule_01JDT4K2M8",
+              "object": "quantity_rule",
+              "deleted": true
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

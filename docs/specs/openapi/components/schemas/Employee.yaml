@@ -1,0 +1,62 @@
+type: object
+required:
+  - id
+  - company_id
+  - customer_id
+  - role
+  - status
+  - customer
+  - spending_limits
+  - created_at
+  - updated_at
+properties:
+  id:
+    type: string
+  company_id:
+    type: string
+  customer_id:
+    type: string
+  role:
+    $ref: ./CompanyRole.yaml
+  status:
+    $ref: ./EmployeeStatus.yaml
+  customer:
+    type:
+      - object
+      - "null"
+    description: The employee's customer account. `null` when the account was deleted; the employee is then `removed`.
+    required:
+      - id
+      - email
+      - first_name
+      - last_name
+      - phone
+    properties:
+      id:
+        type: string
+      email:
+        type: string
+        format: email
+      first_name:
+        type:
+          - string
+          - "null"
+      last_name:
+        type:
+          - string
+          - "null"
+      phone:
+        type:
+          - string
+          - "null"
+  spending_limits:
+    type: array
+    description: One per currency. Empty when the employee has no limit.
+    items:
+      $ref: ./SpendingLimit.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

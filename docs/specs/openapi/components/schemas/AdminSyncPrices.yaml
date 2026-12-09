@@ -1,0 +1,36 @@
+type: object
+additionalProperties: false
+required: [source_system, items]
+properties:
+  source_system:
+    $ref: ./DataSyncSourceSystem.yaml
+  items:
+    type: array
+    minItems: 1
+    maxItems: 500
+    items:
+      type: object
+      additionalProperties: false
+      required: [source_id, prices]
+      properties:
+        source_id:
+          $ref: ./DataSyncSourceId.yaml
+        prices:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: |
+            The variant's base price per currency. Currencies left out, price list prices, region prices and quantity
+            tiers stay as they are.
+          items:
+            type: object
+            additionalProperties: false
+            required: [currency_code, amount]
+            properties:
+              currency_code:
+                type: string
+                pattern: "^[a-zA-Z]{3}$"
+              amount:
+                type: number
+                minimum: 0
+                description: Major units, `19.99`.

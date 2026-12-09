@@ -1,0 +1,25 @@
+type: object
+additionalProperties: false
+required: [name, event, actions]
+properties:
+  name:
+    type: string
+    maxLength: 100
+  description:
+    type: ["string", "null"]
+    maxLength: 500
+  event:
+    type: string
+  is_active:
+    type: boolean
+    default: true
+  conditions:
+    oneOf:
+      - $ref: ./AutomationConditions.yaml
+      - type: "null"
+  actions:
+    type: array
+    minItems: 1
+    maxItems: 10
+    items:
+      $ref: ./AutomationActionInput.yaml

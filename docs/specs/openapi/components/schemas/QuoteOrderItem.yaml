@@ -1,0 +1,41 @@
+type: object
+description: A line on the quote's draft order. Native order line item fields, of which these are always present. Prices are in major units.
+additionalProperties: true
+required:
+  - id
+  - title
+  - quantity
+  - unit_price
+properties:
+  id:
+    type: string
+  title:
+    type: string
+  subtitle:
+    type:
+      - string
+      - "null"
+  thumbnail:
+    type:
+      - string
+      - "null"
+  product_id:
+    type:
+      - string
+      - "null"
+  variant_id:
+    type:
+      - string
+      - "null"
+  variant_sku:
+    type:
+      - string
+      - "null"
+  quantity:
+    type: number
+  unit_price:
+    type: number
+  subtotal:
+    type: number
+  total:
+    type: number

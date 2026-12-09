@@ -1,0 +1,124 @@
+/*
+ * Storefront design tokens. Plain CSS variables, no Tailwind required.
+ * Decision and rules: docs/adr/0016-storefront-tokens-foundry.md.
+ *
+ * The default is the "Foundry" direction: neutral greys, a near-black band,
+ * condensed uppercase headings, 4px corners. All brand colour comes from
+ * `--brand`. primary, primary-foreground, accent, accent-foreground and ring
+ * are derived from it, so a merchant changes one value. A preset or merchant
+ * can still set any derived token directly to override it.
+ *
+ * Derived values use CSS relative colour syntax (`oklch(from ...)`). Browsers
+ * without it fall back to the explicit values in the `@supports not` block.
+ */
+
+:root {
+  --brand: #f26b1d;
+  --brand-text-switch: 0.6;
+
+  /* Shape and type */
+  --radius: 0.25rem;
+  --typeface-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --typeface-display: "Barlow Condensed", var(--typeface-body);
+  --typeface-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display-case: uppercase;
+  --display-weight: 700;
+  --display-tracking: 0;
+
+  /* Neutrals */
+  --background: #f3f3f1;
+  --foreground: #111315;
+  --card: #ffffff;
+  --card-foreground: #111315;
+  --popover: #ffffff;
+  --popover-foreground: #111315;
+  --secondary: #16181b;
+  --secondary-foreground: #f3f3f1;
+  --muted: #eeeeeb;
+  --muted-foreground: #5e6266;
+  --destructive: #c81e1e;
+  --destructive-foreground: #ffffff;
+  /* Status text and dots (stock levels). Readable as small text on card and background. */
+  --success: #15803d;
+  --warning: #b45309;
+  --border: #d4d4cf;
+  --input: #c9c9c3;
+}
+
+.dark {
+  --background: #111315;
+  --foreground: #f3f3f1;
+  --card: #181a1d;
+  --card-foreground: #f3f3f1;
+  --popover: #181a1d;
+  --popover-foreground: #f3f3f1;
+  --secondary: #202328;
+  --secondary-foreground: #f3f3f1;
+  --muted: #1e2125;
+  --muted-foreground: #9a9ea3;
+  --destructive: #f05252;
+  --destructive-foreground: #000000;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --border: #2a2d32;
+  --input: #34383e;
+}
+
+/* Derived from --brand. A custom property that uses var() is resolved on the
+   element that declares it and inherited as a value, so these blocks repeat
+   on every element with a data-theme: setting --brand there re-derives them.
+   To rebrand part of a page, give it a data-theme as well as --brand.
+   - primary-foreground: black when the brand's OKLCH lightness is above
+     --brand-text-switch (0.6, where black and white give equal contrast),
+     white below. A few mid-lightness brands (around 0.6) reach 4.5:1 with
+     neither; set --primary-foreground or pick a lighter or darker brand.
+   - accent: a tint for badges and hover. accent-foreground: a shade that
+     stays readable as text, even for yellow.
+   - ring: the brand, clamped in lightness so a focus outline keeps 3:1
+     against the background for yellow and navy brands too. */
+:root,
+[data-theme] {
+  --primary: var(--brand);
+  --primary-foreground: oklch(from var(--brand) clamp(0, (var(--brand-text-switch) - l) * 1000, 1) 0 0);
+  --accent: oklch(from var(--brand) 0.96 calc(c * 0.25) h);
+  --accent-foreground: oklch(from var(--brand) min(l, 0.48) c h);
+  --ring: oklch(from var(--brand) min(l, 0.55) c h);
+}
+
+.dark,
+.dark [data-theme] {
+  --accent: oklch(from var(--brand) 0.28 calc(c * 0.35) h);
+  --accent-foreground: oklch(from var(--brand) max(l, 0.8) c h);
+  --ring: oklch(from var(--brand) max(l, 0.7) c h);
+}
+
+/* Browsers without relative colour syntax (or without channel math in it):
+   brand-neutral values that keep contrast for any brand. Text on the brand is
+   black unless the preset says otherwise; a merchant colour needs its own
+   --primary-foreground here. */
+@supports not (color: oklch(from red clamp(0, l, 1) calc(c * 1) h)) {
+  :root,
+  [data-theme],
+  .dark [data-theme] {
+    --primary-foreground: #000000;
+    --accent: var(--muted);
+    --accent-foreground: var(--foreground);
+    --ring: var(--foreground);
+  }
+  [data-theme="ocean"],
+  [data-theme="forest"] {
+    --primary-foreground: #ffffff;
+  }
+}
+
+/* Presets. A preset sets --brand and may override any token above. If it
+   changes a neutral, it also needs a `.dark[data-theme="<name>"]` block, or
+   the light value wins in dark mode. Register the name in lib/themes.ts. */
+
+[data-theme="ocean"] {
+  --brand: #2563eb;
+}
+
+[data-theme="forest"] {
+  --brand: #15803d;
+}

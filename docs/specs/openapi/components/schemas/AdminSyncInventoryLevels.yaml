@@ -1,0 +1,33 @@
+type: object
+additionalProperties: false
+required: [source_system, items]
+properties:
+  source_system:
+    $ref: ./DataSyncSourceSystem.yaml
+  items:
+    type: array
+    minItems: 1
+    maxItems: 500
+    items:
+      type: object
+      additionalProperties: false
+      required: [source_id, levels]
+      properties:
+        source_id:
+          $ref: ./DataSyncSourceId.yaml
+        levels:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [location_id, stocked_quantity]
+            properties:
+              location_id:
+                type: string
+                description: A Waylo Commerce stock location ID.
+              stocked_quantity:
+                type: integer
+                minimum: 0
+                description: The sellable quantity. Reserved quantities are never changed.

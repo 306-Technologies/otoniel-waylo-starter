@@ -1,0 +1,30 @@
+type: object
+description: One variant as read from the file, before it's imported.
+required: [title, sku, barcode, options, price, sale_price, stock, manage_inventory, allow_backorder, weight]
+properties:
+  title:
+    type: string
+  sku:
+    type: ["string", "null"]
+  barcode:
+    type: ["string", "null"]
+  options:
+    type: object
+    description: 'Option title to value, for example `{ "Size": "M" }`.'
+    additionalProperties:
+      type: string
+  price:
+    type: number
+    description: In the import's currency, major units.
+  sale_price:
+    type: ["number", "null"]
+    description: The file's sale or compare-at price. Not imported; set up a price list for it.
+  stock:
+    type: ["integer", "null"]
+  manage_inventory:
+    type: boolean
+  allow_backorder:
+    type: boolean
+  weight:
+    type: ["number", "null"]
+    description: Grams.

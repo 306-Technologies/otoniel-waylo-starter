@@ -1,0 +1,20 @@
+type: object
+description: An admin user and the roles assigned to them. A user with no roles gets the Viewer role.
+required: [id, email, first_name, last_name, role_ids]
+properties:
+  id:
+    type: string
+  email:
+    type: string
+  first_name:
+    type:
+      - string
+      - "null"
+  last_name:
+    type:
+      - string
+      - "null"
+  role_ids:
+    type: array
+    items:
+      type: string

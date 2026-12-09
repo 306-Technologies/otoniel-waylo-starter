@@ -1,0 +1,20 @@
+type: object
+description: What the signed-in admin user can do.
+required: [user_id, is_super_admin, granted, roles, uses_fallback_role]
+properties:
+  user_id:
+    type: string
+  is_super_admin:
+    type: boolean
+  granted:
+    type: array
+    description: Permission keys from every role the user holds.
+    items:
+      type: string
+  roles:
+    type: array
+    items:
+      $ref: ./AccessRoleSummary.yaml
+  uses_fallback_role:
+    type: boolean
+    description: True when the user has no roles and gets the Viewer role.

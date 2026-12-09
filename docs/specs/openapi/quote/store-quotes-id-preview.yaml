@@ -1,0 +1,45 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Quotes
+  operationId: storeGetQuotePreview
+  summary: Preview a quote
+  description: |
+    The quote with `order_preview`: the draft order with the merchant's
+    sent changes applied, which is what accepting places. While the quote
+    is `pending_merchant` the merchant may be editing, so `order_preview`
+    is the draft order without the edit.
+
+    Errors: 404 when the quote isn't visible to the caller.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: any
+  responses:
+    "200":
+      description: Preview
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/QuotePreview.yaml
+          examples:
+            preview:
+              $ref: ../components/examples/QuotePreview.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/QuoteForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

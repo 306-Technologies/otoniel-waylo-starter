@@ -1,0 +1,16 @@
+{
+  "title": "B2B",
+  "pages": [
+    "index",
+    "companies",
+    "signup",
+    "employees",
+    "addresses",
+    "checkout",
+    "spending-limits",
+    "approvals",
+    "quotes",
+    "settings",
+    "events"
+  ]
+}

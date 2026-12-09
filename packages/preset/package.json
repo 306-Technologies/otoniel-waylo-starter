@@ -1,0 +1,54 @@
+{
+  "name": "@waylo-commerce/preset",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Installs and registers every Waylo Commerce core plugin",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test:unit": "pnpm build && node --test tests/*.test.cjs",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@waylo-commerce/b2b-settings": "workspace:*",
+    "@waylo-commerce/company": "workspace:*",
+    "@waylo-commerce/quote": "workspace:*",
+    "@waylo-commerce/approval": "workspace:*",
+    "@waylo-commerce/access-control": "workspace:*",
+    "@waylo-commerce/automation": "workspace:*",
+    "@waylo-commerce/import": "workspace:*",
+    "@waylo-commerce/cms-sync": "workspace:*",
+    "@waylo-commerce/mcp": "workspace:*",
+    "@waylo-commerce/search": "workspace:*",
+    "@waylo-commerce/waylo-pay": "workspace:*",
+    "@waylo-commerce/tax": "workspace:*",
+    "@waylo-commerce/catalog-rules": "workspace:*",
+    "@waylo-commerce/product-attributes": "workspace:*",
+    "@waylo-commerce/data-sync": "workspace:*",
+    "@waylo-commerce/invoices": "workspace:*",
+    "@waylo-commerce/quick-order": "workspace:*",
+    "@waylo-commerce/saved-carts": "workspace:*"
+  },
+  "devDependencies": {
+    "@medusajs/framework": "2.22.0",
+    "@types/node": "^22.0.0",
+    "@waylo-commerce/typescript-config": "workspace:*",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": "2.22.0"
+  }
+}

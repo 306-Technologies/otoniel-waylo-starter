@@ -1,0 +1,7 @@
+type: string
+description: |
+  What the preview plans for the product. `create`: no product has its SKUs. `update`: an existing product has one of
+  its SKUs (or, for a product without SKUs, its handle). `skip`: not a sellable product (for example a BigCommerce
+  `Rule` row or a WooCommerce `grouped` product). `error`: can't be imported as it is (see `reason`). The run matches
+  again, so the outcome can differ: a planned `create` ends `updated` if the product was made in the meantime.
+enum: [create, update, skip, error]

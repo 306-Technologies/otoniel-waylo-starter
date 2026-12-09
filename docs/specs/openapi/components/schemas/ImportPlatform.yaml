@@ -1,0 +1,7 @@
+type: string
+description: |
+  The format of the uploaded file: a platform's own product export, unedited, or `waylo`, a custom CSV: the Waylo
+  Commerce template (`GET /admin/imports/template`) or any spreadsheet whose columns are mapped to its fields.
+  `opencart` reads the product sheet of the OpenCart Export/Import Tool extension, saved as CSV; other OpenCart
+  extensions and platforms without a supported export, such as Craft Commerce, use `waylo`. Added values are additive.
+enum: [shopify, woocommerce, bigcommerce, magento, wix, opencart, waylo]

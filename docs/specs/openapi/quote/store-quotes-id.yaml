@@ -1,0 +1,43 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Quotes
+  operationId: storeGetQuote
+  summary: Get a quote
+  description: |
+    `draft_order` is the order without the merchant's open edit, which is
+    applied only on acceptance. Use the preview for the order as quoted.
+
+    Errors: 404 when the quote isn't visible to the caller.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: any
+  responses:
+    "200":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/Quote.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/QuoteForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

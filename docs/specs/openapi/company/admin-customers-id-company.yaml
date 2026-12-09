@@ -1,0 +1,52 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Customer ID
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminGetCustomerCompany
+  summary: Get a customer's company
+  description: |
+    Returns the customer's company and role, or `null` when the customer has
+    no company. Used by the customer page in the admin. The employee link is
+    stored on the employee, so Medusa's customer routes can't return it.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The customer's company, or null
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company
+            properties:
+              company:
+                oneOf:
+                  - $ref: ../components/schemas/AdminCustomerCompany.yaml
+                  - type: "null"
+          example:
+            company:
+              company_id: comp_01JB2X7Q8R
+              company_name: Northwind Supply
+              company_status: active
+              employee_id: emp_01JB2X7QA1
+              role: owner
+              status: active
+              spending_limits:
+                - id: spl_01JB2X7QH6
+                  employee_id: emp_01JB2X7QA1
+                  amount: 5000
+                  currency_code: usd
+                  period: monthly
+                  created_at: "2026-10-27T09:12:00.000Z"
+                  updated_at: "2026-10-27T09:12:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml

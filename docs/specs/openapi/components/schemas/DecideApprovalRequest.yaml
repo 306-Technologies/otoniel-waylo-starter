@@ -1,0 +1,10 @@
+type: object
+additionalProperties: false
+required: [decision]
+properties:
+  decision:
+    type: string
+    enum: [approved, rejected]
+  note:
+    type: string
+    maxLength: 1000

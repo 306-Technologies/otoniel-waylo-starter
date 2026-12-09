@@ -1,0 +1,9 @@
+type: string
+description: A reason checkout would be refused now. The same codes come back as errors from `POST /store/carts/{id}/complete`. `cart_locked` means a pending approval request; changes to the cart are refused while it lasts.
+enum:
+  - permission_denied
+  - company_not_active
+  - spending_limit_exceeded
+  - spending_limit_currency_mismatch
+  - approval_required
+  - cart_locked

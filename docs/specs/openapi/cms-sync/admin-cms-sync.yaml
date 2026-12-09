@@ -1,0 +1,41 @@
+get:
+  tags: [CMS Sync]
+  operationId: getAdminCmsSync
+  summary: Get sync status
+  description: Whether the sync is configured, items by status, and the latest full sync. Needs `settings_cms_sync:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Sync status.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status:
+                $ref: ../components/schemas/CmsSyncStatus.yaml
+          example:
+            {
+              "status": {
+                "configured": true,
+                "counts": { "pending": 12, "retrying": 1, "synced": 840, "failed": 2 },
+                "run": {
+                "id": "cmsrun_01JCA1Q2R8",
+                "status": "running",
+                "entity": "category",
+                "phase": "records",
+                "queued": 0,
+                "started_at": "2026-11-12T09:05:00.000Z",
+                "finished_at": null,
+                "last_error": null
+              }
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

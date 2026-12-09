@@ -1,0 +1,33 @@
+type: object
+description: An employee's spending limit in one currency. An employee has at most one limit per currency. No limit in a currency means no limit row.
+required:
+  - id
+  - employee_id
+  - amount
+  - currency_code
+  - period
+  - created_at
+  - updated_at
+properties:
+  id:
+    type: string
+  employee_id:
+    type: string
+  amount:
+    type: number
+    minimum: 0
+    description: Major units (49.99 is `49.99`).
+  currency_code:
+    type: string
+    description: Lower-case ISO 4217 code.
+  period:
+    description: Overrides the `spending.default_period` setting. `null` uses the setting.
+    oneOf:
+      - $ref: ./SpendingPeriod.yaml
+      - type: "null"
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

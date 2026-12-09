@@ -1,0 +1,134 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product's ID.
+    schema:
+      type: string
+get:
+  tags: [Quantity Rules]
+  operationId: getAdminProductQuantityRule
+  summary: Get a product's quantity rule
+  description: |
+    The rule every variant of the product follows unless it has its own, or `null` when the product has none. Needs
+    `products:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The product's quantity rule, or `null`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [quantity_rule]
+            properties:
+              quantity_rule:
+                oneOf:
+                  - $ref: ../components/schemas/ProductQuantityRule.yaml
+                  - type: "null"
+          example:
+            {
+              "quantity_rule": {
+                "id": "pqtyrule_01JDV2B6X1",
+                "product_id": "prod_01JDT3ZK4R",
+                "sold_by": "case",
+                "min_quantity": 24,
+                "increment": 12,
+                "created_at": "2026-12-01T09:00:00.000Z",
+                "updated_at": "2026-12-01T09:00:00.000Z"
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Quantity Rules]
+  operationId: upsertAdminProductQuantityRule
+  summary: Set a product's quantity rule
+  description: |
+    Creates or replaces the product's quantity rule. It applies to every variant without a rule of its own, including
+    variants added later; variants with their own rule keep it. Carts that already hold a variant keep their lines; the
+    rule applies to the next change and at checkout. Needs `products:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpsertQuantityRule.yaml
+        example:
+          {
+            "sold_by": "case",
+            "min_quantity": 24,
+            "increment": 12
+          }
+  responses:
+    "200":
+      description: The product's quantity rule.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [quantity_rule]
+            properties:
+              quantity_rule:
+                $ref: ../components/schemas/ProductQuantityRule.yaml
+          example:
+            {
+              "quantity_rule": {
+                "id": "pqtyrule_01JDV2B6X1",
+                "product_id": "prod_01JDT3ZK4R",
+                "sold_by": "case",
+                "min_quantity": 24,
+                "increment": 12,
+                "created_at": "2026-12-01T09:00:00.000Z",
+                "updated_at": "2026-12-01T09:00:00.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags: [Quantity Rules]
+  operationId: deleteAdminProductQuantityRule
+  summary: Remove a product's quantity rule
+  description: |
+    Variants without a rule of their own can be ordered in any quantity again. Variants with their own rule keep it. Needs
+    `products:delete`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            {
+              "id": "pqtyrule_01JDV2B6X1",
+              "object": "product_quantity_rule",
+              "deleted": true
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

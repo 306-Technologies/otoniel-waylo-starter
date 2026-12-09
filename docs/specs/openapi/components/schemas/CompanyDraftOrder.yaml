@@ -1,0 +1,31 @@
+type: object
+required:
+  - id
+  - company_id
+  - customer_id
+  - sales_rep_id
+  - email
+  - region_id
+  - currency_code
+  - created_at
+properties:
+  id:
+    type: string
+    description: The native draft order. Add items and shipping, then convert it, with the native draft order routes.
+  company_id:
+    type: string
+  customer_id:
+    type: string
+  sales_rep_id:
+    type: string
+    description: The admin user who created it. Kept on the order after that user is deleted.
+  email:
+    type: string
+    format: email
+  region_id:
+    type: string
+  currency_code:
+    type: string
+  created_at:
+    type: string
+    format: date-time

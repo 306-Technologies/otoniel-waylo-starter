@@ -1,0 +1,6 @@
+type: string
+description: |
+  `eq`, `neq`, `gt`, `gte`, `lt`, `lte` compare one value (numbers numerically, everything else as text).
+  `contains` matches text that includes the value, case-insensitively. `in` matches one of a list.
+  `exists` matches a field that is set. On a list field (for example `items.product_id`) a rule matches when any entry does.
+enum: [eq, neq, gt, gte, lt, lte, contains, in, exists]

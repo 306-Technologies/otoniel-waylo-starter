@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:quote.accepted:v1",
+  "title": "quote.accepted",
+  "description": "The buyer accepted a quote and its draft order became an order. Core also emits order.placed for that order. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id",
+    "order_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Quote ID"
+    },
+    "order_id": {
+      "type": "string",
+      "description": "The placed order's ID, the same as the quote's draft_order_id"
+    }
+  },
+  "examples": [
+    {
+      "id": "quo_01JBA3K7Q2",
+      "order_id": "order_01JBA3K7P8"
+    }
+  ]
+}

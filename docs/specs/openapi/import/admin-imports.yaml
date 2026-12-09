@@ -1,0 +1,185 @@
+get:
+  tags: [Imports]
+  operationId: listAdminImports
+  summary: List imports
+  description: Imports, newest first. Needs `import:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+    - name: platform
+      in: query
+      description: Only imports of these formats, for example to offer the last mapping used for a platform.
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas/ImportPlatform.yaml
+  responses:
+    "200":
+      description: Imports.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [imports, count, limit, offset]
+            properties:
+              imports:
+                type: array
+                items:
+                  $ref: ../components/schemas/Import.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "imports": [
+              {
+                "id": "imp_01JD2K8Q4N",
+                "platform": "shopify",
+                "filename": "products_export_1.csv",
+                "status": "previewed",
+                "columns": ["Handle", "Title", "Body (HTML)", "Variant SKU", "Variant Price"],
+                "mapping": { "handle": "Handle", "title": "Title", "description": "Body (HTML)", "sku": "Variant SKU", "price": "Variant Price", "barcode": null },
+                "missing_fields": [],
+                "currency_code": "usd",
+                "stock_location_id": "sloc_01JD2K7Z3M",
+                "sales_channel_id": "sc_01JD2K7Y9P",
+                "image_base_url": null,
+                "counts": { "total": 3, "create": 2, "update": 0, "skip": 0, "error": 1, "created": 0, "updated": 0, "skipped": 0, "failed": 0 },
+                "created_at": "2026-11-18T10:00:00.000Z",
+                "confirmed_at": null,
+                "finished_at": null,
+                "last_error": null
+              }
+              ],
+              "count": 1,
+              "limit": 20,
+              "offset": 0
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+post:
+  tags: [Imports]
+  operationId: createAdminImport
+  summary: Upload a file for preview
+  description: |
+    Parses a platform's product export, checks every product against the catalog (matching existing products by
+    SKU) and stores the preview. When a required field has no column, the import is created in `mapping` status;
+    set the mapping to preview it. Nothing is written to the catalog until the import is confirmed. Files are UTF-8,
+    up to 20 MB and 10,000 products. Needs `import:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [file, platform, currency_code, sales_channel_id]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: The export, as downloaded from the platform.
+            platform:
+              $ref: ../components/schemas/ImportPlatform.yaml
+            currency_code:
+              type: string
+              description: The store currency the file's prices are in.
+            sales_channel_id:
+              type: string
+            stock_location_id:
+              type: string
+              description: Where stock quantities go. Leave out to import no stock levels.
+            image_base_url:
+              type: string
+              description: |
+                Optional. An `https` address that image paths in the file are relative to (Magento's
+                `media/catalog/product/`, OpenCart's `image/`).
+            mapping:
+              type: string
+              contentMediaType: application/json
+              contentSchema:
+                $ref: ../components/schemas/ImportMapping.yaml
+              description: |
+                Optional. A JSON `ImportMapping`, for example the one used for the last file from the same
+                platform. A mapped column this file doesn't have falls back to matching by name, and a required field
+                left without a column is listed in `missing_fields`.
+        example:
+          file: products_export_1.csv
+          platform: shopify
+          currency_code: usd
+          sales_channel_id: sc_01JD2K7Y9P
+          stock_location_id: sloc_01JD2K7Z3M
+          mapping: '{"sku": "Variant SKU"}'
+  responses:
+    "201":
+      description: The preview, or an import waiting for its mapping.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [import]
+            properties:
+              import:
+                $ref: ../components/schemas/Import.yaml
+          example:
+            {
+              "import": {
+                "id": "imp_01JD2K8Q4N",
+                "platform": "shopify",
+                "filename": "products_export_1.csv",
+                "status": "previewed",
+                "columns": ["Handle", "Title", "Body (HTML)", "Variant SKU", "Variant Price"],
+                "mapping": { "handle": "Handle", "title": "Title", "description": "Body (HTML)", "sku": "Variant SKU", "price": "Variant Price", "barcode": null },
+                "missing_fields": [],
+                "currency_code": "usd",
+                "stock_location_id": "sloc_01JD2K7Z3M",
+                "sales_channel_id": "sc_01JD2K7Y9P",
+                "image_base_url": null,
+                "counts": { "total": 3, "create": 2, "update": 0, "skip": 0, "error": 1, "created": 0, "updated": 0, "skipped": 0, "failed": 0 },
+                "created_at": "2026-11-18T10:00:00.000Z",
+                "confirmed_at": null,
+                "finished_at": null,
+                "last_error": null
+              }
+            }
+    "400":
+      description: |
+        The file can't be read as this platform's export (missing columns, not UTF-8, over 20 MB or 10,000 products),
+        or the currency, sales channel or stock location isn't one of the store's, or `mapping` isn't valid JSON or
+        names a field the format doesn't have. A file over the size limit is
+        refused with `invalid_data` like any other unreadable file.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: invalid_data
+            message: "This doesn't look like a Shopify product export: the Handle column is missing"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

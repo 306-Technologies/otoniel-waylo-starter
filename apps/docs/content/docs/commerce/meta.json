@@ -1,0 +1,18 @@
+{
+  "title": "Commerce",
+  "pages": [
+    "index",
+    "products",
+    "sales-channels",
+    "regions",
+    "pricing",
+    "customers",
+    "carts-and-checkout",
+    "orders",
+    "draft-orders",
+    "promotions",
+    "inventory",
+    "fulfillment",
+    "payments"
+  ]
+}

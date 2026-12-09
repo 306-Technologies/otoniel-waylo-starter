@@ -1,0 +1,19 @@
+type: object
+additionalProperties: false
+required: [field, operator]
+properties:
+  field:
+    type: string
+    description: A field key from the event's `fields` in `GET /admin/automations/events`.
+  operator:
+    $ref: ./AutomationConditionOperator.yaml
+  value:
+    description: Not used by `exists`. A list for `in`.
+    oneOf:
+      - type: string
+      - type: number
+      - type: boolean
+      - type: array
+        items:
+          type: string
+      - type: "null"

@@ -1,0 +1,10 @@
+description: |
+  A product's value for an attribute, by the attribute's type: a string for `text`, a number for `number`, a boolean for
+  `boolean`, an option ID for `select` and an array of option IDs for `multi_select`.
+oneOf:
+  - type: string
+  - type: number
+  - type: boolean
+  - type: array
+    items:
+      type: string

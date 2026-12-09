@@ -1,0 +1,70 @@
+get:
+  tags:
+    - Buyer Identity
+  operationId: getBuyerIdentityJwks
+  summary: Get the buyer identity public keys
+  description: |
+    The public keys that verify buyer identity tokens, as a JSON Web Key Set.
+    Pick the key whose `kid` matches the token header. When no key matches,
+    refetch the key set once before rejecting the token, because the
+    signing key may have changed. Public: no publishable API key or
+    credentials. The `Access-Control-Allow-Origin: *` header is deliberate,
+    because the response holds only public key material. Responses can be
+    cached for five minutes.
+  security: []
+  responses:
+    "200":
+      description: The key set
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - keys
+            properties:
+              keys:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - kty
+                    - crv
+                    - x
+                    - y
+                    - kid
+                    - alg
+                    - use
+                  properties:
+                    kty:
+                      type: string
+                      enum:
+                        - EC
+                    crv:
+                      type: string
+                      enum:
+                        - P-256
+                    x:
+                      type: string
+                    y:
+                      type: string
+                    kid:
+                      type: string
+                    alg:
+                      type: string
+                      enum:
+                        - ES256
+                    use:
+                      type: string
+                      enum:
+                        - sig
+          example:
+            keys:
+              - kty: EC
+                crv: P-256
+                x: f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU
+                y: x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0
+                kid: NZHlPV0hiARXQaCXI0tq
+                alg: ES256
+                use: sig
+    "404":
+      $ref: ../components/responses/NotFound.yaml

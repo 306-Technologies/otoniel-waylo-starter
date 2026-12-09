@@ -1,0 +1,144 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminGetCompanyCredit
+  summary: Get a company's net terms
+  description: "`company_credit` is `null` when the company doesn't have net terms."
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The company's net terms, or `null`
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company_credit
+            properties:
+              company_credit:
+                oneOf:
+                  - $ref: ../components/schemas/CompanyCredit.yaml
+                  - type: "null"
+          example:
+            company_credit:
+              id: ccred_01JD8K2M4P
+              company_id: comp_01JB2X7Q8R
+              status: active
+              terms_days: 30
+              credit_limit: 25000
+              currency_code: usd
+              created_at: "2026-11-20T10:00:00.000Z"
+              updated_at: "2026-11-20T10:00:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Companies
+  operationId: adminSetCompanyCredit
+  summary: Set a company's net terms
+  description: |
+    Gives the company net terms and a credit limit, or changes the ones it
+    has. Buyers in a company with `active` net terms can pay by invoice.
+    Emits `company.updated` and `company-credit.updated`.
+
+    Checkout enforces it: `on_hold` stops new invoice orders
+    (`net_terms_required`), as do an overdue order (`net_terms_overdue`)
+    and a missing or exceeded limit (`credit_limit_exceeded`). An order's
+    due date is fixed when it's placed, so later changes to the terms
+    don't move it. Changing `currency_code` is refused with
+    `net_terms_open_invoices` while the company owes money on invoices.
+
+    In the Net terms access area (`company_credit`), not Companies, so
+    granting credit is a separate staff permission.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SetCompanyCredit.yaml
+        example:
+          status: active
+          terms_days: 30
+          credit_limit: 25000
+          currency_code: usd
+  responses:
+    "200":
+      description: The company's net terms
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company_credit
+            properties:
+              company_credit:
+                $ref: ../components/schemas/CompanyCredit.yaml
+          example:
+            company_credit:
+              id: ccred_01JD8K2M4P
+              company_id: comp_01JB2X7Q8R
+              status: active
+              terms_days: 30
+              credit_limit: 25000
+              currency_code: usd
+              created_at: "2026-11-20T10:00:00.000Z"
+              updated_at: "2026-11-20T10:00:00.000Z"
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags:
+    - Companies
+  operationId: adminDeleteCompanyCredit
+  summary: Remove a company's net terms
+  description: |
+    The company's buyers can no longer pay by invoice. Refused with
+    `net_terms_open_invoices` while the company still owes money on
+    invoices; once they're paid, orders placed on net terms are
+    unchanged. 404 when the company has no net terms. Emits
+    `company.updated` and `company-credit.updated`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Net terms removed
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: ccred_01JD8K2M4P
+            object: company_credit
+            deleted: true
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

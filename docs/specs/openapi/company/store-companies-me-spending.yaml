@@ -1,0 +1,54 @@
+get:
+  tags:
+    - Companies
+  operationId: storeGetMySpending
+  summary: Get the buyer's spending in the current period
+  description: |
+    The signed-in buyer's limit, spend, and remaining amount in one currency
+    for the current period. Hints for the UI only: checkout runs the same
+    check on the server and refuses a cart over the limit with
+    `spending_limit_exceeded`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: any
+  parameters:
+    - name: currency_code
+      in: query
+      required: false
+      description: ISO 4217 code, usually the cart's. Defaults to the company's currency.
+      schema:
+        type: string
+        pattern: "^[a-zA-Z]{3}$"
+  responses:
+    "200":
+      description: Spending
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - spending
+            properties:
+              spending:
+                $ref: ../components/schemas/EmployeeSpending.yaml
+          example:
+            spending:
+              currency_code: usd
+              limit: 5000
+              period: monthly
+              period_start: "2026-10-01T04:00:00.000Z"
+              period_end: "2026-11-01T04:00:00.000Z"
+              spent: 1240.5
+              remaining: 3759.5
+              over_limit_action: require_approval
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

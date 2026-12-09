@@ -1,0 +1,8 @@
+unevaluatedProperties: false
+allOf:
+  - $ref: ./CompanyAddressFields.yaml
+  - type: object
+    minProperties: 1
+    properties:
+      type:
+        $ref: ./CompanyAddressType.yaml

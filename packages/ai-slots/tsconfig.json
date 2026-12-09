@@ -1,0 +1,8 @@
+{
+  "extends": "@waylo-commerce/typescript-config/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "tests"]
+}

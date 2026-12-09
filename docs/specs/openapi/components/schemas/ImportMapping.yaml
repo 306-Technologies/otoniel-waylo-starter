@@ -1,0 +1,14 @@
+type: object
+description: |
+  Field key (`ImportField.key`) to file column, using the labels in `Import.columns`. A field that takes
+  several columns (`multiple`) may map to a list; their values are joined in order, for example `Image 1`, `Image 2`.
+  Two fields may share a column. `null` maps a field to no column. A field left out uses its platform column, else a
+  column whose name matches it ignoring case and spaces.
+additionalProperties:
+  oneOf:
+    - type: string
+    - type: array
+      items:
+        type: string
+      minItems: 1
+    - type: "null"

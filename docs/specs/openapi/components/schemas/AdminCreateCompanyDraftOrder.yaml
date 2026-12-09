@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+required:
+  - customer_id
+  - region_id
+properties:
+  customer_id:
+    type: string
+    minLength: 1
+    description: The buyer the order is for. Must be an active employee of the company.
+  region_id:
+    type: string
+    minLength: 1
+  sales_channel_id:
+    type: string
+    minLength: 1
+    description: Defaults to the store's default sales channel.

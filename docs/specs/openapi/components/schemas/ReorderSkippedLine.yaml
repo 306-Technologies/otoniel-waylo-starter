@@ -1,0 +1,15 @@
+type: object
+description: |
+  A line of the past order that wasn't added: `variant_unavailable` when its variant was deleted, its product isn't
+  published, or it isn't sold in the cart's sales channel; `custom_item` when the line had no variant.
+required: [title, variant_id, quantity, reason]
+properties:
+  title:
+    type: string
+  variant_id:
+    type: [string, "null"]
+  quantity:
+    type: integer
+  reason:
+    type: string
+    enum: [variant_unavailable, custom_item]

@@ -1,0 +1,12 @@
+type: object
+additionalProperties: false
+required: [min_quantity, amount]
+properties:
+  min_quantity:
+    type: integer
+    minimum: 1
+    description: The quantity on the line from which this tier applies.
+  amount:
+    type: number
+    minimum: 0
+    description: The tax per unit at this tier, in major units of the rule's currency (2.50 means 2.50, not 250 cents).

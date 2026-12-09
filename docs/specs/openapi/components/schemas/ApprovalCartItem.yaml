@@ -1,0 +1,29 @@
+type: object
+required: [id, title, variant_title, variant_sku, thumbnail, quantity, unit_price, subtotal, total]
+properties:
+  id:
+    type: string
+  title:
+    type: string
+  variant_title:
+    type:
+      - string
+      - "null"
+  variant_sku:
+    type:
+      - string
+      - "null"
+  thumbnail:
+    type:
+      - string
+      - "null"
+  quantity:
+    type: number
+  unit_price:
+    type: number
+  subtotal:
+    type: number
+    description: Unit price times quantity, before tax and discounts.
+  total:
+    type: number
+    description: The line total after discounts and tax.

@@ -1,0 +1,42 @@
+type: object
+required:
+  - id
+  - company_id
+  - user_id
+  - user
+  - created_at
+properties:
+  id:
+    type: string
+  company_id:
+    type: string
+  user_id:
+    type: string
+    description: The admin user who is the company's sales rep.
+  user:
+    type:
+      - object
+      - "null"
+    description: The sales rep's admin user. Deleting the user removes their assignments; `null` only until that runs.
+    required:
+      - id
+      - email
+      - first_name
+      - last_name
+    properties:
+      id:
+        type: string
+      email:
+        type: string
+        format: email
+      first_name:
+        type:
+          - string
+          - "null"
+      last_name:
+        type:
+          - string
+          - "null"
+  created_at:
+    type: string
+    format: date-time

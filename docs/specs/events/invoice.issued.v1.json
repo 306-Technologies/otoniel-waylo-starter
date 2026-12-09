@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:invoice.issued:v1",
+  "title": "invoice.issued",
+  "description": "An order got an invoice with a new invoice number, and its PDF can be downloaded. Not emitted when an existing invoice's PDF is generated again. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id",
+    "order_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Invoice ID"
+    },
+    "order_id": {
+      "type": "string",
+      "description": "Order ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "inv_01JE2K8M4P",
+      "order_id": "order_01JE2K7Q8R"
+    }
+  ]
+}

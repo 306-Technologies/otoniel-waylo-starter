@@ -1,0 +1,20 @@
+type: object
+additionalProperties: false
+required: [price_list_id, currency_code, tiers]
+description: |
+  The variant's complete set of tiers in one price list and currency. The tiers sent replace the ones there, and an
+  empty `tiers` removes them all. Ranges can't overlap. The price list's other prices for the variant are kept.
+properties:
+  price_list_id:
+    type: string
+    minLength: 1
+    maxLength: 100
+  currency_code:
+    type: string
+    minLength: 3
+    maxLength: 3
+  tiers:
+    type: array
+    maxItems: 50
+    items:
+      $ref: ./PriceTierRange.yaml

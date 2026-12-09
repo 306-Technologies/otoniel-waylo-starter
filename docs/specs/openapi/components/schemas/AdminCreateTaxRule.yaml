@@ -1,0 +1,55 @@
+type: object
+additionalProperties: false
+required: [tax_region_id, name, code, method]
+description: |
+  A rule's fields. Send the fields its method uses and leave the others out:
+  `percentage` needs `rate` (above 0, at most 100); `flat` and `per_unit` need `amount` (above 0) and `currency_code`;
+  `volume` needs `volume_tiers` (at least one, distinct `min_quantity`) and `currency_code`;
+  `per_measure` needs `amount` (above 0), `currency_code`, `measure` and `measure_quantity`.
+  Only `per_measure` rules can list `applies_to.product_ids`.
+properties:
+  tax_region_id:
+    type: string
+    description: The tax region. A province region's rules add to its country's.
+  name:
+    type: string
+    minLength: 1
+    maxLength: 100
+  code:
+    type: string
+    minLength: 1
+    maxLength: 50
+  method:
+    $ref: ./TaxRuleMethod.yaml
+  rate:
+    type: number
+    exclusiveMinimum: 0
+    maximum: 100
+  amount:
+    type: number
+    exclusiveMinimum: 0
+  currency_code:
+    type: string
+    pattern: "^[a-zA-Z]{3}$"
+  volume_tiers:
+    type: array
+    minItems: 1
+    maxItems: 20
+    items:
+      $ref: ./TaxRuleVolumeTier.yaml
+  measure:
+    $ref: ./TaxRuleMeasure.yaml
+  measure_quantity:
+    type: integer
+    minimum: 1
+    maximum: 1000000
+    description: For `per_measure`, the grams or millilitres `amount` is charged for.
+  applies_to:
+    oneOf:
+      - $ref: ./TaxRuleAppliesTo.yaml
+      - type: "null"
+  priority:
+    type: integer
+    minimum: 0
+    maximum: 1000
+    default: 0

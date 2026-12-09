@@ -1,0 +1,318 @@
+openapi: 3.1.0
+info:
+  title: Waylo Commerce Admin API
+  version: 0.1.0
+  description: Admin routes added by Waylo Commerce plugins. Used by the admin, Waylo AI, and connected services.
+servers:
+  - url: "{baseUrl}"
+    description: Your Waylo Commerce backend. Each tenant runs on its own host.
+    variables:
+      baseUrl:
+        default: http://localhost:9000
+        description: Backend URL. Local development runs on http://localhost:9000.
+tags:
+  - name: B2B Settings
+    description: Tenant B2B settings and their defaults.
+  - name: Companies
+    description: |
+      Merchant management of companies, their addresses, and employees. The
+      same company rules apply as on the store routes, except that merchants
+      act on any company and need no buyer permission. Rule failures carry a
+      stable `code` from `CompanyErrorCode`.
+
+      **Sales reps.** Admin users can be assigned to companies as sales
+      reps. A sales rep can start orders for the company's buyers. An
+      assignment doesn't yet limit what else the user can see or do.
+  - name: Approvals
+    description: Buyer approval requests across companies. Read-only in Phase 1.
+  - name: Quotes
+    description: |
+      Merchant handling of buyer quotes. Edit a quote's lines and prices with
+      the native order edit routes on its `draft_order_id`, then send it. The same status rules apply as on the store routes, with failures
+      carrying a stable `code` from `QuoteErrorCode`.
+
+      **Editing.** Creating a quote opens a native order edit on its draft
+      order. The item and shipping method routes
+      (`/admin/order-edits/{id}/items...`, `.../shipping-method...`) and
+      `.../request` work only while the quote is `pending_merchant`, so the
+      buyer accepts exactly what was sent. These native routes are always
+      refused for a quote's draft order, because they would bypass the quote
+      or close its edit: `POST /admin/order-edits` (begin),
+      `DELETE /admin/order-edits/{id}`, `POST .../confirm`, `POST` and
+      `DELETE /admin/draft-orders/{id}`, `POST .../convert-to-order`, and
+      every `/admin/draft-orders/{id}/edit` route. Refusals carry
+      `quote_not_editable`.
+  - name: Automations
+    description: |
+      Merchant automations: when an event happens and its conditions match, run actions (a signed webhook,
+      an email, or a Slack message). Delivered at least once, with retries. Reading needs
+      `settings_automations:view`; changes are for Super Admins, because an automation can send store data
+      anywhere. Webhook payload and signature: `AutomationWebhookPayload`.
+  - name: CMS Sync
+    description: |
+      One-way sync of products, categories and collections to the CMS, where editors add content
+      ([ADR 0019](../../adr/0019-catalog-sync-from-medusa-to-payload.md)). Changes are sent within seconds and retried
+      with backoff; a full sync queues the whole catalog. Reading needs `settings_cms_sync:view`, starting a full sync
+      or retrying an item needs `settings_cms_sync:edit`.
+  - name: Imports
+    description: |
+      Import products from another platform's product export (Shopify, WooCommerce, BigCommerce, Magento, Wix) or
+      a custom CSV mapped to Waylo Commerce fields ([ADR 0022](../../adr/0022-import-from-other-platforms.md)). Upload for a
+      preview, adjust the column mapping if needed, then confirm to run it; each product's outcome is reported. Reading needs `import:view`,
+      uploading, mapping, running and canceling need `import:edit`, discarding needs
+      `import:delete`. An import can change any product whose SKU is in the file, so `import:edit` is
+      catalog-wide write access.
+  - name: Tax Rules
+    description: |
+      Taxes per tax region for the Waylo Commerce tax provider (`tp_rules_waylo`): percentage, flat, per-unit, volume and
+      per-measure taxes, each its own tax line, several on one line item. They apply in a region once it uses the provider
+      (Settings > Tax Regions), alongside the region's own tax rates, and stop when it switches to another provider.
+      Reading needs `tax_rules:view`, creating and updating `tax_rules:edit`, deleting `tax_rules:delete`.
+  - name: Net Content
+    description: |
+      A product variant's net weight (grams) and net volume (millilitres), which per-measure tax rules charge on. They are
+      part of the product, so reading needs `products:view`, setting `products:edit` and removing `products:delete`.
+  - name: Quantity Rules
+    description: |
+      Minimum quantities and increments per product variant: sold by the unit or by the case. Carts enforce them
+      (see the store API's Quantity Rules). A product's rule applies to every variant without a rule of its own, so a
+      product with many variants needs one rule plus the exceptions. They are part of the product, so reading needs `products:view`, setting
+      `products:edit` and removing `products:delete`.
+  - name: Price Tiers
+    description: |
+      Quantity breaks per product variant ("10 or more at 8.50"), kept as native price list prices with
+      `min_quantity` and `max_quantity`, so the cart prices them natively. The price list decides who gets them (its
+      customer groups) and when. Tiers live in price lists rather than on the variant's own prices, because editing a
+      product's prices replaces every price on its variants. Reading needs `price_lists:view`, setting `price_lists:edit`.
+  - name: Product Attributes
+    description: |
+      Merchant-defined product attributes (text, number, yes/no, single or multiple choice), their options, and each
+      product's values. Filterable attributes are indexed for search as `attribute_values` entries `<handle>:<value>`;
+      visible ones show on the product page. Attributes and options need `settings_product_attributes:view`, `edit` and
+      `delete`. A product's values are part of the product, so they need `products:view` and `products:edit`.
+  - name: Data Sync
+    description: |
+      Inbound bulk writes from connected systems (an ERP or a warehouse system): products, variant prices, customer
+      groups and stock levels. Each record is addressed by `source_system` and its `source_id`, so repeating a batch
+      creates no duplicates and updates keep Waylo Commerce IDs. Every item gets its own result, and a failed item
+      doesn't fail the others. Writing needs `data_sync:edit`, which is catalog-wide write access. That permission
+      applies to staff users only: a secret API key isn't limited by roles and can call these routes, like every other
+      admin route. Machine callers use a secret API key.
+  - name: Invoices
+    description: |
+      Order invoice PDFs. An order gets an invoice with the next sequential, gap-free number when it is placed, and
+      its PDF is generated again when the order changes. The PDF prints the seller details from the invoice settings.
+      Order invoice routes are in the `orders` area; invoice settings need `settings_invoices`.
+  - name: MCP
+    description: |
+      The MCP server at `POST /mcp/admin` and `POST /mcp/store` (see the MCP
+      server guide). Reading its settings needs `settings_mcp:view`; changing
+      them is for Super Admins only. Every staff user lists and revokes their
+      own connections; only Super Admins see everyone's connections and the
+      audit of MCP calls.
+  - name: Access Control
+    description: |
+      Admin roles and permissions for merchant staff. Every admin route,
+      including native ones, answers `403` when the signed-in user's roles
+      don't allow it. Creating, updating and deleting need the area's `edit`
+      or `delete` permission. Reading is open to every admin user except in
+      areas marked `restrict_reads`. Managing roles, writing API keys,
+      running workflows and resetting another user's password are for Super
+      Admins only, and `DELETE /admin/users/{id}` refuses to delete the last
+      Super Admin. Secret API keys are not limited by roles, but can't do
+      what only a Super Admin can.
+paths:
+  /admin/b2b-settings:
+    $ref: ./b2b-settings/admin-b2b-settings.yaml
+  /admin/companies:
+    $ref: ./company/admin-companies.yaml
+  /admin/companies/{id}:
+    $ref: ./company/admin-companies-id.yaml
+  /admin/companies/{id}/addresses:
+    $ref: ./company/admin-companies-id-addresses.yaml
+  /admin/companies/{id}/addresses/{address_id}:
+    $ref: ./company/admin-companies-id-addresses-address_id.yaml
+  /admin/companies/{id}/employees:
+    $ref: ./company/admin-companies-id-employees.yaml
+  /admin/companies/{id}/employees/{employee_id}:
+    $ref: ./company/admin-companies-id-employees-employee_id.yaml
+  /admin/companies/{id}/employees/{employee_id}/spending:
+    $ref: ./company/admin-companies-id-employees-employee_id-spending.yaml
+  /admin/companies/{id}/employees/{employee_id}/spending-limits:
+    $ref: ./company/admin-companies-id-employees-employee_id-spending-limits.yaml
+  /admin/companies/{id}/employees/{employee_id}/spending-limits/{currency_code}:
+    $ref: ./company/admin-companies-id-employees-employee_id-spending-limits-currency_code.yaml
+  /admin/companies/{id}/credit:
+    $ref: ./company/admin-companies-id-credit.yaml
+  /admin/companies/{id}/credit/balance:
+    $ref: ./company/admin-companies-id-credit-balance.yaml
+  /admin/orders/{id}/net-terms:
+    $ref: ./company/admin-orders-id-net-terms.yaml
+  /admin/customers/{id}/company:
+    $ref: ./company/admin-customers-id-company.yaml
+  /admin/companies/{id}/sales-reps:
+    $ref: ./company/admin-companies-id-sales-reps.yaml
+  /admin/companies/{id}/sales-reps/{user_id}:
+    $ref: ./company/admin-companies-id-sales-reps-user_id.yaml
+  /admin/companies/{id}/draft-orders:
+    $ref: ./company/admin-companies-id-draft-orders.yaml
+  /admin/sales-reps/me/companies:
+    $ref: ./company/admin-sales-reps-me-companies.yaml
+  /admin/views/companies/columns:
+    $ref: ./company/admin-views-companies-columns.yaml
+  /admin/views/quotes/columns:
+    $ref: ./quote/admin-views-quotes-columns.yaml
+  /admin/views/approval-requests/columns:
+    $ref: ./approval/admin-views-approval-requests-columns.yaml
+  /admin/views/access-users/columns:
+    $ref: ./access-control/admin-views-access-users-columns.yaml
+  /admin/views/access-roles/columns:
+    $ref: ./access-control/admin-views-access-roles-columns.yaml
+  /admin/views/automations/columns:
+    $ref: ./automation/admin-views-automations-columns.yaml
+  /admin/views/automation-deliveries/columns:
+    $ref: ./automation/admin-views-automation-deliveries-columns.yaml
+  /admin/views/imports/columns:
+    $ref: ./import/admin-views-imports-columns.yaml
+  /admin/views/import-products/columns:
+    $ref: ./import/admin-views-import-products-columns.yaml
+  /admin/views/cms-sync-items/columns:
+    $ref: ./cms-sync/admin-views-cms-sync-items-columns.yaml
+  /admin/quotes:
+    $ref: ./quote/admin-quotes.yaml
+  /admin/quotes/{id}:
+    $ref: ./quote/admin-quotes-id.yaml
+  /admin/quotes/{id}/send:
+    $ref: ./quote/admin-quotes-id-send.yaml
+  /admin/quotes/{id}/reject:
+    $ref: ./quote/admin-quotes-id-reject.yaml
+  /admin/quotes/{id}/messages:
+    $ref: ./quote/admin-quotes-id-messages.yaml
+  /admin/approval-requests:
+    $ref: ./approval/admin-approval-requests.yaml
+  /admin/approval-requests/{id}:
+    $ref: ./approval/admin-approval-requests-id.yaml
+  /admin/tax-rules:
+    $ref: ./tax/admin-tax-rules.yaml
+  /admin/tax-rules/{id}:
+    $ref: ./tax/admin-tax-rules-id.yaml
+  /admin/tax-rule-products:
+    $ref: ./tax/admin-tax-rule-products.yaml
+  /admin/product-variants/{id}/net-content:
+    $ref: ./tax/admin-product-variants-id-net-content.yaml
+  /admin/product-variants/{id}/quantity-rule:
+    $ref: ./quantity-rules/admin-product-variants-id-quantity-rule.yaml
+  /admin/products/{id}/quantity-rule:
+    $ref: ./quantity-rules/admin-products-id-quantity-rule.yaml
+  /admin/product-variants/{id}/price-tiers:
+    $ref: ./price-tiers/admin-product-variants-id-price-tiers.yaml
+  /admin/product-attributes:
+    $ref: ./product-attributes/admin-product-attributes.yaml
+  /admin/product-attributes/{id}:
+    $ref: ./product-attributes/admin-product-attributes-id.yaml
+  /admin/product-attributes/{id}/options:
+    $ref: ./product-attributes/admin-product-attributes-id-options.yaml
+  /admin/product-attributes/{id}/options/{option_id}:
+    $ref: ./product-attributes/admin-product-attributes-id-options-option_id.yaml
+  /admin/products/{id}/attribute-values:
+    $ref: ./product-attributes/admin-products-id-attribute-values.yaml
+  /admin/views/product-attributes/columns:
+    $ref: ./product-attributes/admin-views-product-attributes-columns.yaml
+  /admin/data-sync/products:
+    $ref: ./data-sync/admin-data-sync-products.yaml
+  /admin/data-sync/prices:
+    $ref: ./data-sync/admin-data-sync-prices.yaml
+  /admin/data-sync/customer-groups:
+    $ref: ./data-sync/admin-data-sync-customer-groups.yaml
+  /admin/data-sync/inventory-levels:
+    $ref: ./data-sync/admin-data-sync-inventory-levels.yaml
+  /admin/invoice-settings:
+    $ref: ./invoices/admin-invoice-settings.yaml
+  /admin/orders/{id}/invoice:
+    $ref: ./invoices/admin-orders-id-invoice.yaml
+  /admin/orders/{id}/invoice/pdf:
+    $ref: ./invoices/admin-orders-id-invoice-pdf.yaml
+  /admin/mcp/settings:
+    $ref: ./mcp/admin-mcp-settings.yaml
+  /admin/mcp/me/connections:
+    $ref: ./mcp/admin-mcp-me-connections.yaml
+  /admin/mcp/me/connections/{id}:
+    $ref: ./mcp/admin-mcp-me-connections-id.yaml
+  /admin/mcp/connections:
+    $ref: ./mcp/admin-mcp-connections.yaml
+  /admin/mcp/connections/{id}:
+    $ref: ./mcp/admin-mcp-connections-id.yaml
+  /admin/mcp/audit:
+    $ref: ./mcp/admin-mcp-audit.yaml
+  /admin/access-control/me:
+    $ref: ./access-control/admin-access-control-me.yaml
+  /admin/access-control/areas:
+    $ref: ./access-control/admin-access-control-areas.yaml
+  /admin/access-control/roles:
+    $ref: ./access-control/admin-access-control-roles.yaml
+  /admin/access-control/roles/{id}:
+    $ref: ./access-control/admin-access-control-roles-id.yaml
+  /admin/access-control/users:
+    $ref: ./access-control/admin-access-control-users.yaml
+  /admin/access-control/users/{id}:
+    $ref: ./access-control/admin-access-control-users-id.yaml
+  /admin/access-control/users/{id}/roles:
+    $ref: ./access-control/admin-access-control-users-id-roles.yaml
+  /admin/automations:
+    $ref: ./automation/admin-automations.yaml
+  /admin/automations/events:
+    $ref: ./automation/admin-automations-events.yaml
+  /admin/automations/{id}:
+    $ref: ./automation/admin-automations-id.yaml
+  /admin/automations/{id}/send-test:
+    $ref: ./automation/admin-automations-id-send-test.yaml
+  /admin/automations/{id}/deliveries:
+    $ref: ./automation/admin-automations-id-deliveries.yaml
+  /admin/automations/{id}/deliveries/{delivery_id}/retry:
+    $ref: ./automation/admin-automations-id-deliveries-delivery_id-retry.yaml
+  /admin/automations/{id}/actions/{action_id}/rotate-secret:
+    $ref: ./automation/admin-automations-id-actions-action_id-rotate-secret.yaml
+  /admin/cms-sync:
+    $ref: ./cms-sync/admin-cms-sync.yaml
+  /admin/cms-sync/runs:
+    $ref: ./cms-sync/admin-cms-sync-runs.yaml
+  /admin/cms-sync/items:
+    $ref: ./cms-sync/admin-cms-sync-items.yaml
+  /admin/cms-sync/items/{id}/retry:
+    $ref: ./cms-sync/admin-cms-sync-items-id-retry.yaml
+  /admin/imports:
+    $ref: ./import/admin-imports.yaml
+  /admin/imports/formats:
+    $ref: ./import/admin-imports-formats.yaml
+  /admin/imports/template:
+    $ref: ./import/admin-imports-template.yaml
+  /admin/imports/{id}:
+    $ref: ./import/admin-imports-id.yaml
+  /admin/imports/{id}/confirm:
+    $ref: ./import/admin-imports-id-confirm.yaml
+  /admin/imports/{id}/mapping:
+    $ref: ./import/admin-imports-id-mapping.yaml
+  /admin/imports/{id}/cancel:
+    $ref: ./import/admin-imports-id-cancel.yaml
+  /admin/imports/{id}/products:
+    $ref: ./import/admin-imports-id-products.yaml
+  /admin/imports/{id}/products/remove:
+    $ref: ./import/admin-imports-id-products-remove.yaml
+  /admin/imports/{id}/products/{product_id}:
+    $ref: ./import/admin-imports-id-products-product_id.yaml
+components:
+  securitySchemes:
+    jwt_token:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Admin user token from the auth routes.
+    cookie_auth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Admin session cookie.
+    secret_api_key:
+      type: http
+      scheme: basic
+      description: Secret API key for machine callers, sent with HTTP Basic.

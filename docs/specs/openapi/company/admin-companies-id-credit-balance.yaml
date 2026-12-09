@@ -1,0 +1,78 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminGetCompanyCreditBalance
+  summary: Get a company's open balance and outstanding invoices
+  description: |
+    What the company owes on its net-terms orders (paid by invoice with
+    `pp_invoice_waylo-pay`), worked out when it's read: each order's
+    current total minus its captured payments, plus refunds. Canceled
+    orders don't count. Capturing an order's payment in the admin is how a
+    merchant marks its invoice paid, so a capture lowers the balance at
+    once, and a partial capture by the amount captured.
+
+    `open_balance` and `credit_left` count orders in the limit's currency.
+    `invoices` lists every order still owed, oldest due date first. Each
+    order's due date was fixed when it was placed (order date plus the
+    company's terms then). An order past its due date and not fully paid
+    is overdue.
+
+    Checkout refuses a new invoice order with `net_terms_overdue` while
+    any order is overdue, and with `credit_limit_exceeded` when the order
+    would take `open_balance` over `credit_limit` (or there is no limit).
+
+    In the Net terms access area (`company_credit`).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The company's open balance, or `null` without net terms
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - credit_balance
+            properties:
+              credit_balance:
+                oneOf:
+                  - $ref: ../components/schemas/CompanyCreditBalance.yaml
+                  - type: "null"
+          example:
+            credit_balance:
+              currency_code: usd
+              credit_limit: 25000
+              open_balance: 7400
+              credit_left: 17600
+              overdue: true
+              invoices:
+                - order_id: order_01JD8M3Q7R
+                  display_id: 1042
+                  currency_code: usd
+                  total: 4200
+                  outstanding: 2200
+                  placed_at: "2026-10-01T09:00:00.000Z"
+                  due_at: "2026-10-31T09:00:00.000Z"
+                  overdue: true
+                - order_id: order_01JD8M5T2W
+                  display_id: 1057
+                  currency_code: usd
+                  total: 5200
+                  outstanding: 5200
+                  placed_at: "2026-11-10T14:30:00.000Z"
+                  due_at: "2026-12-10T14:30:00.000Z"
+                  overdue: false
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

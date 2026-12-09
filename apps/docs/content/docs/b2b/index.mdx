@@ -1,0 +1,25 @@
+---
+title: B2B overview
+description: The B2B features Waylo Commerce adds on top of core commerce.
+---
+
+Waylo Commerce adds B2B buying through plugins. `company` holds companies, their employees and roles, their addresses, spending limits, and the checkout rules for company buyers. `quote` adds buyer quotes and `approval` adds order approvals. `b2b-settings` holds the tenant settings all of them read.
+
+Everything else (products, prices, carts, orders) is core commerce. Company pricing uses native customer groups and price lists, so there is no separate price model.
+
+<Cards>
+  <Card title="Companies and roles" href="/docs/b2b/companies" description="The company model, statuses, roles, and permissions." />
+  <Card title="Signup and approval" href="/docs/b2b/signup" description="How buyers create a company and how merchants approve it." />
+  <Card title="Employees" href="/docs/b2b/employees" description="Adding, changing, and removing employees, and reading your own membership." />
+  <Card title="Company addresses" href="/docs/b2b/addresses" description="Shared billing and shipping addresses, and default addresses." />
+  <Card title="Company checkout" href="/docs/b2b/checkout" description="How carts and orders are tied to a company, and who can check out." />
+  <Card title="Spending limits" href="/docs/b2b/spending-limits" description="Per-employee budgets that reset each period and are enforced at checkout." />
+  <Card title="Order approvals" href="/docs/b2b/approvals" description="When a cart needs a company approver's sign-off before checkout." />
+  <Card title="Quotes" href="/docs/b2b/quotes" description="Buyers request a price from a cart, merchants send a quote, and buyers accept it as an order." />
+  <Card title="B2B settings" href="/docs/b2b/settings" description="Every tenant setting, its default, and what it controls." />
+  <Card title="Events and jobs" href="/docs/b2b/events" description="The events the B2B plugins emit and the scheduled jobs they run." />
+</Cards>
+
+## Where rules are enforced
+
+The backend enforces every B2B rule. Store routes reject a caller without the right permission, and checkout runs the same checks, so a client that skips the routes can't get around them. Use the [membership route](/docs/store-api/companies/storeGetMyMembership) to decide what to show, never to enforce access.

@@ -1,0 +1,98 @@
+get:
+  tags:
+    - Companies
+  operationId: storeGetMyCompany
+  summary: Get my company
+  description: Returns the caller's company, or `null` when the caller has none.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: any
+  responses:
+    "200":
+      description: The caller's company
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company
+            properties:
+              company:
+                oneOf:
+                  - $ref: ../components/schemas/StoreCompany.yaml
+                  - type: "null"
+          examples:
+            default:
+              value:
+                company:
+                  id: comp_01JB2X7Q8R
+                  name: Northwind Supply
+                  email: purchasing@northwind.example
+                  phone: +1 555 0100
+                  tax_id: 12-3456789
+                  currency_code: usd
+                  status: active
+                  created_at: "2026-10-21T15:04:05.000Z"
+                  updated_at: "2026-10-21T15:04:05.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+post:
+  tags:
+    - Companies
+  operationId: storeUpdateMyCompany
+  summary: Update my company
+  description: |
+    Updates the caller's company details. Currency, status, and settings
+    are merchant-only.
+
+    Errors: `permission_denied`, `company_not_active`. Emits `company.updated`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: manage_company
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/StoreUpdateCompany.yaml
+        example:
+          phone: +1 555 0199
+  responses:
+    "200":
+      description: Updated company
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company
+            properties:
+              company:
+                $ref: ../components/schemas/StoreCompany.yaml
+          examples:
+            default:
+              value:
+                company:
+                  id: comp_01JB2X7Q8R
+                  name: Northwind Supply
+                  email: purchasing@northwind.example
+                  phone: +1 555 0100
+                  tax_id: 12-3456789
+                  currency_code: usd
+                  status: active
+                  created_at: "2026-10-21T15:04:05.000Z"
+                  updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

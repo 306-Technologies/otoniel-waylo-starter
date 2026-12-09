@@ -1,0 +1,9 @@
+type: object
+required: [id, name, is_super_admin]
+properties:
+  id:
+    type: string
+  name:
+    type: string
+  is_super_admin:
+    type: boolean

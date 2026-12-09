@@ -1,0 +1,37 @@
+type: object
+description: A company's net terms and credit limit. A company without net terms has no record.
+required:
+  - id
+  - company_id
+  - status
+  - terms_days
+  - created_at
+  - updated_at
+properties:
+  id:
+    type: string
+  company_id:
+    type: string
+  status:
+    $ref: ./CompanyCreditStatus.yaml
+  terms_days:
+    type: integer
+    minimum: 0
+    description: Days the buyer has to pay an invoice, for example `30` for net 30. The admin offers net 14, 30 and 60.
+  credit_limit:
+    description: Most the company may owe on unpaid net-terms orders, in major units (49.99 is `49.99`). `null` when no limit has been set, and then the company can't place net-terms orders.
+    oneOf:
+      - type: number
+        minimum: 0
+      - type: "null"
+  currency_code:
+    description: Lower-case ISO 4217 code of `credit_limit`. `null` only on records set before limits existed.
+    oneOf:
+      - type: string
+      - type: "null"
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

@@ -1,0 +1,5 @@
+{
+  "title": "Store API",
+  "defaultOpen": true,
+  "pages": ["b2b-settings", "companies", "quotes", "approvals", "quantity-rules", "product-attributes", "mcp"]
+}

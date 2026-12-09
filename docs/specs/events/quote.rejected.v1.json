@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:quote.rejected:v1",
+  "title": "quote.rejected",
+  "description": "A quote was rejected, by the buyer (customer_rejected) or the merchant (merchant_rejected). Consumers read current state from the API; the payload carries the quote ID and who rejected it. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Quote ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "customer_rejected",
+        "merchant_rejected"
+      ],
+      "description": "Who rejected it"
+    }
+  },
+  "examples": [
+    {
+      "id": "quo_01JBA3K7Q2",
+      "status": "customer_rejected"
+    }
+  ]
+}

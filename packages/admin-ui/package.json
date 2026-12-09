@@ -1,0 +1,215 @@
+{
+  "name": "@waylo-commerce/admin-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Admin components shared by Waylo Commerce plugins. Use @medusajs/dashboard/components first; this package holds what it doesn't export.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./components/forms": {
+      "types": "./dist/components/forms/index.d.ts",
+      "default": "./dist/components/forms/index.js"
+    },
+    "./components/sortable-list": {
+      "types": "./dist/components/sortable-list.d.ts",
+      "default": "./dist/components/sortable-list.js"
+    },
+    "./components/page-header": {
+      "types": "./dist/components/page-header.d.ts",
+      "default": "./dist/components/page-header.js"
+    },
+    "./components/empty-state": {
+      "types": "./dist/components/empty-state.d.ts",
+      "default": "./dist/components/empty-state.js"
+    },
+    "./components/common/product-preview": {
+      "types": "./dist/components/common/product-preview.d.ts",
+      "default": "./dist/components/common/product-preview.js"
+    },
+    "./components/common/dropzone": {
+      "types": "./dist/components/common/dropzone.d.ts",
+      "default": "./dist/components/common/dropzone.js"
+    },
+    "./layouts/two-column": {
+      "types": "./dist/layouts/two-column.d.ts",
+      "default": "./dist/layouts/two-column.js"
+    },
+    "./components/order-summary": {
+      "types": "./dist/components/order-summary/index.d.ts",
+      "default": "./dist/components/order-summary/index.js"
+    },
+    "./components/section-row": {
+      "types": "./dist/components/section-row.d.ts",
+      "default": "./dist/components/section-row.js"
+    },
+    "./components/person": {
+      "types": "./dist/components/person/index.d.ts",
+      "default": "./dist/components/person/index.js"
+    },
+    "./components/address": {
+      "types": "./dist/components/address/index.d.ts",
+      "default": "./dist/components/address/index.js"
+    },
+    "./components/action-menu": {
+      "types": "./dist/components/action-menu.d.ts",
+      "default": "./dist/components/action-menu.js"
+    },
+    "./components/data-grid": {
+      "types": "./dist/components/data-grid/index.d.ts",
+      "default": "./dist/components/data-grid/index.js"
+    },
+    "./components/data-grid/components": {
+      "types": "./dist/components/data-grid/components/index.d.ts",
+      "default": "./dist/components/data-grid/components/index.js"
+    },
+    "./components/data-grid/context": {
+      "types": "./dist/components/data-grid/context/index.d.ts",
+      "default": "./dist/components/data-grid/context/index.js"
+    },
+    "./components/data-grid/helpers": {
+      "types": "./dist/components/data-grid/helpers/index.d.ts",
+      "default": "./dist/components/data-grid/helpers/index.js"
+    },
+    "./components/data-grid/hooks": {
+      "types": "./dist/components/data-grid/hooks/index.d.ts",
+      "default": "./dist/components/data-grid/hooks/index.js"
+    },
+    "./components/data-grid/models": {
+      "types": "./dist/components/data-grid/models/index.d.ts",
+      "default": "./dist/components/data-grid/models/index.js"
+    },
+    "./components/data-grid/types": {
+      "types": "./dist/components/data-grid/types.d.ts",
+      "default": "./dist/components/data-grid/types.js"
+    },
+    "./components/data-grid/utils": {
+      "types": "./dist/components/data-grid/utils.d.ts",
+      "default": "./dist/components/data-grid/utils.js"
+    },
+    "./components/common/skeleton": {
+      "types": "./dist/components/common/skeleton.d.ts",
+      "default": "./dist/components/common/skeleton.js"
+    },
+    "./components/common/conditional-tooltip": {
+      "types": "./dist/components/common/conditional-tooltip.d.ts",
+      "default": "./dist/components/common/conditional-tooltip.js"
+    },
+    "./components/badges/includes-tax-tooltip": {
+      "types": "./dist/components/badges/includes-tax-tooltip.d.ts",
+      "default": "./dist/components/badges/includes-tax-tooltip.js"
+    },
+    "./hooks/use-command-history": {
+      "types": "./dist/hooks/use-command-history.d.ts",
+      "default": "./dist/hooks/use-command-history.js"
+    },
+    "./hooks/use-combined-refs": {
+      "types": "./dist/hooks/use-combined-refs.d.ts",
+      "default": "./dist/hooks/use-combined-refs.js"
+    },
+    "./hooks/use-document-direction": {
+      "types": "./dist/hooks/use-document-direction.d.ts",
+      "default": "./dist/hooks/use-document-direction.js"
+    },
+    "./utils/format-currency": {
+      "types": "./dist/utils/format-currency.d.ts",
+      "default": "./dist/utils/format-currency.js"
+    },
+    "./utils/format": {
+      "types": "./dist/utils/format.d.ts",
+      "default": "./dist/utils/format.js"
+    },
+    "./components/inputs": {
+      "types": "./dist/components/inputs/index.d.ts",
+      "default": "./dist/components/inputs/index.js"
+    },
+    "./components/inputs/combobox": {
+      "types": "./dist/components/inputs/combobox/index.d.ts",
+      "default": "./dist/components/inputs/combobox/index.js"
+    },
+    "./components/inputs/chip-input": {
+      "types": "./dist/components/inputs/chip-input/index.d.ts",
+      "default": "./dist/components/inputs/chip-input/index.js"
+    },
+    "./components/inputs/percentage-input": {
+      "types": "./dist/components/inputs/percentage-input/index.d.ts",
+      "default": "./dist/components/inputs/percentage-input/index.js"
+    },
+    "./components/inputs/handle-input": {
+      "types": "./dist/components/inputs/handle-input/index.d.ts",
+      "default": "./dist/components/inputs/handle-input/index.js"
+    },
+    "./components/modals": {
+      "types": "./dist/components/modals/index.d.ts",
+      "default": "./dist/components/modals/index.js"
+    },
+    "./components/table/table-filter": {
+      "types": "./dist/components/table/table-filter/index.d.ts",
+      "default": "./dist/components/table/table-filter/index.js"
+    },
+    "./components/table/configurable-data-table": {
+      "types": "./dist/components/table/configurable-data-table/index.d.ts",
+      "default": "./dist/components/table/configurable-data-table/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@ariakit/react": "^0.4.15",
+    "@dnd-kit/core": "^6.1.0",
+    "@dnd-kit/sortable": "^8.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@tanstack/react-table": "8.20.5",
+    "@tanstack/react-virtual": "^3.8.3",
+    "@waylo-commerce/utils": "workspace:*",
+    "match-sorter": "^6.3.4",
+    "motion": "^11.15.0",
+    "radix-ui": "1.1.2",
+    "react-currency-input-field": "^3.6.11",
+    "react-dropzone": "^14.3.8"
+  },
+  "peerDependencies": {
+    "@medusajs/dashboard": "2.22.0",
+    "@medusajs/icons": "2.22.0",
+    "@medusajs/js-sdk": "2.22.0",
+    "@medusajs/types": "2.22.0",
+    "@medusajs/ui": "4.2.7",
+    "@tanstack/react-query": "5.64.2",
+    "i18next": "23.7.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "7.83.0",
+    "react-i18next": "13.5.0",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@medusajs/dashboard": "2.22.0",
+    "@medusajs/icons": "2.22.0",
+    "@medusajs/js-sdk": "2.22.0",
+    "@medusajs/types": "2.22.0",
+    "@medusajs/ui": "4.2.7",
+    "@tanstack/react-query": "5.64.2",
+    "@types/react": "^18.3.2",
+    "@types/react-dom": "^18.2.25",
+    "@waylo-commerce/typescript-config": "workspace:*",
+    "i18next": "23.7.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "7.83.0",
+    "react-i18next": "13.5.0",
+    "react-router-dom": "7.18.2",
+    "typescript": "5.9.2"
+  }
+}

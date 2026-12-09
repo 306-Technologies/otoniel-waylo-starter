@@ -1,0 +1,103 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Companies
+  operationId: storeUpdateMyCompanyEmployee
+  summary: Change an employee's role
+  description: |
+    Callers can't change their own role.
+
+    Errors: `permission_denied`, `company_not_active`, `owner_required`,
+    `last_owner`, `self_modification`. Emits `employee.updated`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: manage_employees
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/UpdateEmployee.yaml
+        example:
+          role: admin
+  responses:
+    "200":
+      description: Employee
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - employee
+            properties:
+              employee:
+                $ref: ../components/schemas/Employee.yaml
+          example:
+            employee:
+              id: emp_01JB2X7QA1
+              company_id: comp_01JB2X7Q8R
+              customer_id: cus_01JB2X7QF4
+              role: owner
+              status: active
+              customer:
+                id: cus_01JB2X7QF4
+                email: jordan@northwind.example
+                first_name: Jordan
+                last_name: Lee
+                phone: null
+              spending_limits: []
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags:
+    - Companies
+  operationId: storeRemoveMyCompanyEmployee
+  summary: Remove an employee
+  description: |
+    Sets the employee to `removed` and takes the customer out of the
+    company's customer group. The customer account and its order history
+    stay. Callers can't remove themselves.
+
+    Errors: `permission_denied`, `company_not_active`, `owner_required`,
+    `last_owner`, `self_modification`. Emits `employee.removed`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: manage_employees
+  responses:
+    "200":
+      description: Employee removed
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            id: emp_01JB2X7QA1
+            object: employee
+            deleted: true
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,11 @@
+description: Quotes are switched off, the caller's role lacks the permission, or `catalog.mode` is `catalog_only` (code `catalog_only`, from the catalog-only gate).
+content:
+  application/json:
+    schema:
+      anyOf:
+        - $ref: ../schemas/QuoteError.yaml
+        - $ref: ../schemas/CompanyError.yaml
+    example:
+      code: quotes_disabled
+      type: forbidden
+      message: Quotes are not enabled for this store.

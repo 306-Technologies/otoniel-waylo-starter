@@ -1,0 +1,41 @@
+post:
+  tags: [Data Sync]
+  operationId: syncAdminDataSyncCustomerGroups
+  summary: Sync customer groups
+  description: |
+    Creates or renames customer groups, each found by its `source_id`. Group membership isn't synced, and an existing group with the same name isn't adopted: a new one is created. Needs
+    `data_sync:edit` (staff users; secret API keys aren't limited by roles).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminSyncCustomerGroups.yaml
+        example:
+          {
+            "source_system": "erp",
+            "items": [{ "source_id": "PRICE-GROUP-A", "name": "Wholesale A" }]
+          }
+  responses:
+    "200":
+      description: One result per item. `id` is the customer group.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DataSyncBatchResult.yaml
+          example:
+            {
+              "source_system": "erp",
+              "results": [{ "source_id": "PRICE-GROUP-A", "status": "unchanged", "id": "cusgroup_01JDT40A1B", "error": null }],
+              "summary": { "created": 0, "updated": 0, "unchanged": 1, "failed": 0 }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

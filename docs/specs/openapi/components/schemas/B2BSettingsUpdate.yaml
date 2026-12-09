@@ -1,0 +1,51 @@
+type: object
+description: Settings to change. Only the keys sent are updated.
+minProperties: 1
+additionalProperties: false
+properties:
+  catalog.visibility:
+    type: string
+    enum: [public, login_to_see_prices, login_to_view]
+  catalog.mode:
+    type: string
+    enum: [commerce, catalog_only]
+  company.signup_requires_approval:
+    type: boolean
+  company.default_role:
+    $ref: ./ConfigurableCompanyRole.yaml
+  company.role_permissions:
+    $ref: ./CompanyRolePermissions.yaml
+  company.invite_ttl_hours:
+    type: integer
+    minimum: 1
+  quote.enabled:
+    type: boolean
+  quote.validity_days:
+    type: integer
+    minimum: 1
+  spending.default_period:
+    $ref: ./SpendingPeriod.yaml
+  spending.week_starts_on:
+    type: string
+    enum: [monday, sunday]
+  spending.timezone:
+    type: string
+    minLength: 1
+  spending.over_limit_action:
+    $ref: ./OverLimitAction.yaml
+  spending.require_limit_currency_match:
+    type: boolean
+  approval.enabled:
+    type: boolean
+  approval.threshold_amount:
+    $ref: ./ApprovalThresholds.yaml
+  approval.required_approvals:
+    type: integer
+    minimum: 1
+    maximum: 20
+  approval.request_ttl_hours:
+    type: integer
+    minimum: 1
+    maximum: 8760
+  approval.allow_self_approval:
+    type: boolean

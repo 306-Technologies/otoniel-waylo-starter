@@ -1,0 +1,157 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminListCompanyEmployees
+  summary: List a company's employees
+  description: Removed employees are left out unless `status` asks for them.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    - name: order
+      in: query
+      description: Field to sort by. Prefix with `-` for descending, for example `-created_at`.
+      schema:
+        type: string
+    - name: status
+      in: query
+      description: Defaults to `invited` and `active`.
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas/EmployeeStatus.yaml
+    - name: role
+      in: query
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas/CompanyRole.yaml
+  responses:
+    "200":
+      description: Employees
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - employees
+              - count
+              - limit
+              - offset
+            properties:
+              employees:
+                type: array
+                items:
+                  $ref: ../components/schemas/Employee.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            employees:
+              - id: emp_01JB2X7QA1
+                company_id: comp_01JB2X7Q8R
+                customer_id: cus_01JB2X7QF4
+                role: owner
+                status: active
+                customer:
+                  id: cus_01JB2X7QF4
+                  email: jordan@northwind.example
+                  first_name: Jordan
+                  last_name: Lee
+                  phone: null
+                spending_limits: []
+                created_at: "2026-10-21T15:04:05.000Z"
+                updated_at: "2026-10-21T15:04:05.000Z"
+            count: 1
+            limit: 20
+            offset: 0
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Companies
+  operationId: adminCreateCompanyEmployee
+  summary: Add an existing customer as an employee
+  description: |
+    Makes an existing customer an active employee and adds them to the
+    company's customer group. Create the customer first with
+    `POST /admin/customers`. `role` defaults to the company's
+    `company.default_role`.
+
+    Errors: `already_in_company`. Emits `employee.created`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminCreateEmployee.yaml
+        example:
+          customer_id: cus_01JB2X7QF4
+          role: owner
+  responses:
+    "201":
+      description: Employee
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - employee
+            properties:
+              employee:
+                $ref: ../components/schemas/Employee.yaml
+          example:
+            employee:
+              id: emp_01JB2X7QA1
+              company_id: comp_01JB2X7Q8R
+              customer_id: cus_01JB2X7QF4
+              role: owner
+              status: active
+              customer:
+                id: cus_01JB2X7QF4
+                email: jordan@northwind.example
+                first_name: Jordan
+                last_name: Lee
+                phone: null
+              spending_limits: []
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

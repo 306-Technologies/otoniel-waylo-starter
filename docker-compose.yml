@@ -1,0 +1,60 @@
+# Local Postgres, Redis and Typesense for development.
+# Ports are offset (5442, 6389, 8118) so they don't clash with other local projects.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: waylo_commerce
+    ports:
+      - "5442:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6389:6379"
+
+  typesense:
+    image: typesense/typesense:30.2
+    command: --data-dir /data --api-key=local-typesense-key --enable-cors
+    ports:
+      - "127.0.0.1:8118:8108"
+    volumes:
+      - typesensedata:/data
+
+  # Local OpenTelemetry Collector: `docker compose --profile observability up -d otel-collector`, then set
+  # OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 in apps/api/.env.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    profiles: [observability]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./docker/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4318:4318"
+
+  # Local S3-compatible file storage: `docker compose --profile storage up -d garage`. `pnpm waylo:setup` starts it
+  # and creates the key and bucket.
+  garage:
+    image: dxflrs/garage:v2.1.0
+    profiles: [storage]
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-}
+    volumes:
+      - ./docker/garage.toml:/etc/garage.toml:ro
+      - garagedata:/var/lib/garage
+    ports:
+      - "127.0.0.1:3900:3900"
+      - "127.0.0.1:3902:3902"
+
+volumes:
+  pgdata:
+  typesensedata:
+  garagedata:

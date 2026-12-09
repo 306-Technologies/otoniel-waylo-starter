@@ -1,0 +1,57 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quotes
+  operationId: storeCreateQuoteMessage
+  summary: Send a message about a quote
+  description: |
+    Adds a message from the caller and returns the quote with it. Set
+    `item_id` to tie it to one line. Messages can be sent while the quote
+    is `pending_merchant`, `pending_customer`, or `customer_rejected`.
+
+    Errors: `invalid_quote_transition`, `quote_expired`,
+    `item_not_in_quote`, `permission_denied`, `company_not_active`.
+    404 when the quote isn't visible to the caller.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: shop
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateQuoteMessage.yaml
+        example:
+          text: Can you do 8.00 a box at 1,000 boxes?
+          item_id: ordli_01JBA3K7S1
+  responses:
+    "201":
+      description: Quote
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - quote
+            properties:
+              quote:
+                $ref: ../components/schemas/Quote.yaml
+          examples:
+            quote:
+              $ref: ../components/examples/QuoteWithMessage.yaml
+    "400":
+      $ref: ../components/responses/QuoteBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/QuoteForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

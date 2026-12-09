@@ -1,0 +1,32 @@
+type: object
+additionalProperties: false
+required:
+  - id
+  - order_id
+  - number
+  - display_number
+  - status
+  - issued_at
+  - generated_at
+properties:
+  id:
+    type: string
+  order_id:
+    type: string
+  number:
+    type: string
+    description: The invoice number printed on the PDF, the prefix from the invoice settings followed by `display_number` padded to six digits. Fixed when the invoice is issued.
+  display_number:
+    type: integer
+    minimum: 1
+    description: Sequential and gap-free across the store. Regenerating an invoice keeps its number.
+  status:
+    $ref: ./InvoiceStatus.yaml
+  issued_at:
+    type: string
+    format: date-time
+    description: When the invoice number was issued. The invoice date on the PDF.
+  generated_at:
+    type: string
+    format: date-time
+    description: When the PDF was last generated.

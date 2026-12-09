@@ -1,0 +1,693 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:content:page:v1",
+  "title": "page",
+  "description": "A storefront page from the CMS, one document of GET /api/pages at depth=1. Checked in tests, never used to reject a page at runtime. New blocks, optional fields and enum values may be added in v1; the storefront ignores what it does not know.",
+  "type": "object",
+  "required": ["id", "title", "slug", "layout", "seo", "updatedAt"],
+  "properties": {
+    "id": { "type": "integer" },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Shown in the CMS, and the page title when seo.title is empty."
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "not": {
+        "enum": [
+          "account",
+          "api",
+          "cart",
+          "categories",
+          "checkout",
+          "collections",
+          "order",
+          "preview",
+          "products",
+          "store"
+        ]
+      },
+      "description": "home is the storefront's /<countryCode>. The storefront owns the reserved list; see README."
+    },
+    "layout": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+    "seo": {
+      "type": "object",
+      "required": ["noIndex"],
+      "properties": {
+        "title": { "type": ["string", "null"], "maxLength": 70 },
+        "description": { "type": ["string", "null"], "maxLength": 160 },
+        "image": { "oneOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }] },
+        "noIndex": {
+          "type": "boolean",
+          "description": "Checkbox with defaultValue false in the CMS."
+        }
+      }
+    },
+    "_status": { "enum": ["draft", "published"] },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "common": {
+      "type": "object",
+      "required": ["id", "blockType", "background"],
+      "properties": {
+        "id": { "type": "string" },
+        "blockType": { "type": "string" },
+        "blockName": {
+          "type": ["string", "null"],
+          "description": "Editor label. Never rendered."
+        },
+        "anchorId": {
+          "type": ["string", "null"],
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The section's id. Null means no id. Unique per page, checked by the CMS."
+        },
+        "background": { "enum": ["default", "muted", "dark", "brand"] }
+      }
+    },
+    "block": {
+      "oneOf": [
+        { "$ref": "#/$defs/hero" },
+        { "$ref": "#/$defs/heroSlider" },
+        { "$ref": "#/$defs/quickOrder" },
+        { "$ref": "#/$defs/productRail" },
+        { "$ref": "#/$defs/categoryGrid" },
+        { "$ref": "#/$defs/richText" },
+        { "$ref": "#/$defs/mediaText" },
+        { "$ref": "#/$defs/ctaBand" },
+        { "$ref": "#/$defs/featureGrid" },
+        { "$ref": "#/$defs/faq" },
+        { "$ref": "#/$defs/signUp" },
+        { "$ref": "#/$defs/unknownBlock" }
+      ]
+    },
+    "unknownBlock": {
+      "type": "object",
+      "description": "A block type added after this storefront was built. It renders nothing.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "properties": {
+        "blockType": {
+          "not": {
+            "enum": [
+              "hero",
+              "heroSlider",
+              "quickOrder",
+              "productRail",
+              "categoryGrid",
+              "richText",
+              "mediaText",
+              "ctaBand",
+              "featureGrid",
+              "faq",
+              "signUp"
+            ]
+          }
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "heading", "links"],
+      "properties": {
+        "blockType": { "const": "hero" },
+        "eyebrow": { "type": ["string", "null"] },
+        "heading": { "type": "string", "minLength": 1 },
+        "body": { "type": ["string", "null"], "description": "Plain text." },
+        "links": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/link" }
+        },
+        "image": { "oneOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }] }
+      }
+    },
+    "heroSlider": {
+      "type": "object",
+      "description": "Slides side by side, the next one peeking. Each is a full-bleed image with a heading, text and up to two links.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "slides"],
+      "properties": {
+        "blockType": { "const": "heroSlider" },
+        "slides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["id", "heading", "links", "image"],
+            "properties": {
+              "id": { "type": "string" },
+              "heading": { "type": "string", "minLength": 1 },
+              "body": { "type": ["string", "null"], "description": "Plain text." },
+              "links": {
+                "type": "array",
+                "maxItems": 2,
+                "items": { "$ref": "#/$defs/link" }
+              },
+              "image": {
+                "oneOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }],
+                "description": "The desktop image. Required in the CMS. null only when the image was deleted; the storefront drops that slide."
+              },
+              "mobileImage": {
+                "oneOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }],
+                "description": "Optional art-directed image for phones (portrait works best). null or missing uses image."
+              }
+            }
+          }
+        }
+      }
+    },
+    "quickOrder": {
+      "type": "object",
+      "description": "One product with a variant table: quantity steppers per variant, add to cart and add to quote. Prices, stock and the variants themselves come from Medusa for the buyer.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "variantIds"],
+      "properties": {
+        "blockType": { "const": "quickOrder" },
+        "heading": {
+          "type": ["string", "null"],
+          "description": "Optional section heading above the block. The product title is always shown."
+        },
+        "product": {
+          "type": ["integer", "null"],
+          "description": "CMS id of the picked product, for the CMS admin only. Read productHandle; the CMS fills it from this pick."
+        },
+        "productHandle": {
+          "type": ["string", "null"],
+          "description": "null when the product is no longer published; the storefront renders nothing."
+        },
+        "variantIds": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "type": "string", "pattern": "^variant_[A-Za-z0-9]{1,64}$" },
+          "description": "Medusa variant ids to show first, in display order. Empty shows the product's first 10. Ids Medusa no longer returns for the buyer are skipped. Buyers can still reach every other variant."
+        }
+      }
+    },
+    "productRail": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "heading", "source", "limit"],
+      "properties": {
+        "blockType": { "const": "productRail" },
+        "heading": { "type": "string", "minLength": 1 },
+        "badge": {
+          "type": ["string", "null"],
+          "maxLength": 24,
+          "description": "Short label shown on every card in the rail, such as Bestseller."
+        },
+        "source": { "enum": ["collection", "category", "products"] },
+        "collection": {
+          "type": ["integer", "null"],
+          "description": "CMS id of the picked collection, for the CMS admin only. Read collectionHandle; the CMS fills it from this pick."
+        },
+        "collectionHandle": {
+          "type": ["string", "null"],
+          "description": "Set when source is collection."
+        },
+        "category": {
+          "type": ["integer", "null"],
+          "description": "CMS id of the picked category, for the CMS admin only. Read categoryHandle; the CMS fills it from this pick."
+        },
+        "categoryHandle": {
+          "type": ["string", "null"],
+          "description": "Set when source is category."
+        },
+        "products": {
+          "type": ["array", "null"],
+          "maxItems": 12,
+          "items": { "type": "integer" },
+          "description": "CMS ids of the picked products, for the CMS admin only. Read productHandles; the CMS fills it from these picks."
+        },
+        "productHandles": {
+          "type": ["array", "null"],
+          "maxItems": 12,
+          "items": { "type": "string" },
+          "description": "Set when source is products, in display order."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Caps every source, including hand-picked products."
+        },
+        "viewAll": { "oneOf": [{ "$ref": "#/$defs/link" }, { "type": "null" }] }
+      },
+      "if": {
+        "properties": { "source": { "const": "collection" } },
+        "required": ["source"]
+      },
+      "then": {
+        "properties": {
+          "collectionHandle": { "type": "string", "minLength": 1 }
+        },
+        "required": ["collectionHandle"]
+      },
+      "else": {
+        "if": {
+          "properties": { "source": { "const": "category" } },
+          "required": ["source"]
+        },
+        "then": {
+          "properties": {
+            "categoryHandle": { "type": "string", "minLength": 1 }
+          },
+          "required": ["categoryHandle"]
+        },
+        "else": {
+          "properties": {
+            "productHandles": {
+              "type": "array",
+              "description": "Empty when every picked product has stopped being published. The rail then renders nothing."
+            }
+          },
+          "required": ["productHandles"]
+        }
+      }
+    },
+    "categoryGrid": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "style", "categoryHandles"],
+      "properties": {
+        "blockType": { "const": "categoryGrid" },
+        "heading": { "type": ["string", "null"] },
+        "style": { "enum": ["chips", "cards"] },
+        "categories": {
+          "type": ["array", "null"],
+          "maxItems": 24,
+          "items": { "type": "integer" },
+          "description": "CMS ids of the picked categories, for the CMS admin only. Read categoryHandles; the CMS fills it from these picks."
+        },
+        "categoryHandles": {
+          "type": "array",
+          "maxItems": 24,
+          "items": { "type": "string" },
+          "description": "Empty means every top-level category."
+        }
+      }
+    },
+    "richText": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "content", "width"],
+      "properties": {
+        "blockType": { "const": "richText" },
+        "content": { "$ref": "#/$defs/lexical" },
+        "width": { "enum": ["narrow", "wide"] }
+      }
+    },
+    "mediaText": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "heading", "image", "imagePosition", "links"],
+      "properties": {
+        "blockType": { "const": "mediaText" },
+        "heading": { "type": "string", "minLength": 1 },
+        "body": {
+          "oneOf": [{ "$ref": "#/$defs/lexical" }, { "type": "null" }]
+        },
+        "image": {
+          "oneOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }],
+          "description": "Required in the CMS. Null when the image was deleted later; the block then renders nothing."
+        },
+        "imagePosition": { "enum": ["left", "right"] },
+        "links": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/link" }
+        }
+      }
+    },
+    "ctaBand": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "heading", "links"],
+      "properties": {
+        "blockType": { "const": "ctaBand" },
+        "heading": { "type": "string", "minLength": 1 },
+        "body": { "type": ["string", "null"] },
+        "links": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/link" }
+        }
+      }
+    },
+    "featureGrid": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "items"],
+      "properties": {
+        "blockType": { "const": "featureGrid" },
+        "heading": { "type": ["string", "null"] },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string", "minLength": 1 },
+              "body": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "faq": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["blockType", "items"],
+      "properties": {
+        "blockType": { "const": "faq" },
+        "heading": { "type": ["string", "null"] },
+        "intro": {
+          "type": ["string", "null"],
+          "description": "Short text under the heading."
+        },
+        "contactLink": {
+          "oneOf": [{ "$ref": "#/$defs/link" }, { "type": "null" }],
+          "description": "Optional button under the intro, such as Talk to the trade desk."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "question", "answer"],
+            "properties": {
+              "id": { "type": "string" },
+              "question": { "type": "string", "minLength": 1 },
+              "answer": { "$ref": "#/$defs/lexical" }
+            }
+          }
+        }
+      }
+    },
+    "signUp": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "required": [
+        "blockType",
+        "heading",
+        "image",
+        "benefits",
+        "links"
+      ],
+      "properties": {
+        "blockType": {
+          "const": "signUp"
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/media"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Required in the CMS. Null when the image was deleted later; the photo panel then shows the theme's dark colour."
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A customer quote over the photo."
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Who said the quote, such as name and role."
+        },
+        "benefits": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "description": "The apply button."
+        },
+        "signInPrompt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Text before the sign-in link, such as Already trading with us?"
+        },
+        "signInLink": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/link"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["label", "href", "newTab", "appearance"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "label": { "type": "string", "minLength": 1 },
+        "href": {
+          "type": "string",
+          "pattern": "^(?:/(?![/\\\\])[^\\s\\\\]*|#[a-z][a-z0-9-]*|https://[^\\s]+|mailto:[^\\s]+|tel:[+0-9(). -]+)$",
+          "description": "/path is a storefront path without the country code. #anchor is on the same page."
+        },
+        "newTab": { "type": "boolean" },
+        "appearance": { "enum": ["primary", "outline", "link"] }
+      }
+    },
+    "media": {
+      "type": "object",
+      "required": ["id", "url", "alt", "width", "height", "mimeType", "sizes"],
+      "properties": {
+        "id": { "type": "integer" },
+        "url": {
+          "type": "string",
+          "pattern": "^(https://|http://localhost[:/])",
+          "description": "On the S3_FILE_URL host. Development (local disk) uses the CMS host, where http://localhost is allowed."
+        },
+        "alt": { "type": "string", "minLength": 1 },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "focalX": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Focal point, percent from the left. Set by the editor on the image; a crop keeps it in frame. null means the centre."
+        },
+        "focalY": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Focal point, percent from the top. null means the centre."
+        },
+        "mimeType": {
+          "enum": ["image/jpeg", "image/png", "image/webp", "image/avif"]
+        },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "thumbnail": { "$ref": "#/$defs/mediaSize" },
+            "card": { "$ref": "#/$defs/mediaSize" },
+            "hero": { "$ref": "#/$defs/mediaSize" }
+          }
+        }
+      }
+    },
+    "mediaSize": {
+      "type": "object",
+      "description": "url is null when the size wasn't generated because the original is smaller. Use the original then.",
+      "properties": {
+        "url": {
+          "type": ["string", "null"],
+          "pattern": "^(https://|http://localhost[:/])"
+        },
+        "width": { "type": ["integer", "null"] },
+        "height": { "type": ["integer", "null"] }
+      }
+    },
+    "lexical": {
+      "type": "object",
+      "required": ["root"],
+      "properties": {
+        "root": {
+          "type": "object",
+          "required": ["type", "children"],
+          "properties": {
+            "type": { "const": "root" },
+            "children": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/lexicalNode" }
+            }
+          }
+        }
+      }
+    },
+    "lexicalNode": {
+      "type": "object",
+      "required": ["type"],
+      "description": "Supported types: paragraph, heading (tag h2-h4), list (listType bullet or number) with listitem, quote, linebreak, link and autolink (fields.url, fields.newTab), text (text, format bits: bold 1, italic 2, strikethrough 4, underline 8, code 16). Other types render their children only.",
+      "if": {
+        "properties": { "type": { "const": "heading" } },
+        "required": ["type"]
+      },
+      "then": {
+        "properties": { "tag": { "enum": ["h2", "h3", "h4"] } }
+      },
+      "properties": {
+        "type": { "type": "string" },
+        "tag": { "type": "string" },
+        "listType": { "enum": ["bullet", "number"] },
+        "text": { "type": "string" },
+        "format": {
+          "oneOf": [{ "type": "integer" }, { "type": "string" }],
+          "description": "Bit flags on text nodes, alignment (\"\", \"left\", ...) on block nodes."
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^(?:/(?![/\\\\])[^\\s\\\\]*|#[a-z][a-z0-9-]*|https://[^\\s]+|mailto:[^\\s]+|tel:[+0-9(). -]+)$",
+              "description": "Same allowlist as link.href. Anything else renders as plain text."
+            },
+            "newTab": { "type": "boolean" }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lexicalNode" }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": 1,
+      "title": "Home",
+      "slug": "home",
+      "_status": "published",
+      "updatedAt": "2026-11-12T09:00:00.000Z",
+      "seo": {
+        "title": null,
+        "description": "Order for your whole team in one account.",
+        "image": null,
+        "noIndex": false
+      },
+      "layout": [
+        {
+          "id": "6733a1f0c2b1e2a1b0c0d001",
+          "blockType": "hero",
+          "blockName": null,
+          "anchorId": null,
+          "background": "dark",
+          "eyebrow": "Business ordering",
+          "heading": "Everything your team orders",
+          "body": "Browse the catalog and order for your company.",
+          "links": [
+            {
+              "id": "6733a1f0c2b1e2a1b0c0d002",
+              "label": "Shop all products",
+              "href": "/store",
+              "newTab": false,
+              "appearance": "primary"
+            }
+          ],
+          "image": null
+        },
+        {
+          "id": "6733a1f0c2b1e2a1b0c0d003",
+          "blockType": "productRail",
+          "blockName": "Best sellers",
+          "anchorId": "best-sellers",
+          "background": "default",
+          "heading": "Best sellers",
+          "source": "products",
+          "collectionHandle": null,
+          "categoryHandle": null,
+          "productHandles": ["shorts", "t-shirt"],
+          "limit": 4,
+          "viewAll": null
+        },
+        {
+          "id": "6733a1f0c2b1e2a1b0c0d004",
+          "blockType": "richText",
+          "blockName": null,
+          "anchorId": null,
+          "background": "default",
+          "width": "narrow",
+          "content": {
+            "root": {
+              "type": "root",
+              "children": [
+                {
+                  "type": "heading",
+                  "tag": "h2",
+                  "children": [
+                    { "type": "text", "text": "Net 30 terms", "format": 0 }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Approved companies can pay by invoice.",
+                      "format": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

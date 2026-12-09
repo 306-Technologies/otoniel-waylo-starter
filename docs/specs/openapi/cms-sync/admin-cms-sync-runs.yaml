@@ -1,0 +1,57 @@
+post:
+  tags: [CMS Sync]
+  operationId: startAdminCmsSyncRun
+  summary: Start a full sync
+  description: |
+    Starts a full sync, which queues every catalog record and sweeps the CMS for documents to archive. It
+    runs in the background, a page at a time, and keeps its place across restarts. Needs `settings_cms_sync:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "201":
+      description: The new run.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [run]
+            properties:
+              run:
+                $ref: ../components/schemas/CmsSyncRun.yaml
+          example:
+            {
+              "run": {
+                "id": "cmsrun_01JCA1Q2R8",
+                "status": "running",
+                "entity": "category",
+                "phase": "records",
+                "queued": 0,
+                "started_at": "2026-11-12T09:05:00.000Z",
+                "finished_at": null,
+                "last_error": null
+              }
+            }
+    "400":
+      description: The sync isn't configured on this backend.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: not_allowed
+            message: The CMS sync isn't configured
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "409":
+      description: A full sync is already running.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: conflict
+            message: A full sync is already running

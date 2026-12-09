@@ -1,0 +1,18 @@
+type: object
+additionalProperties: false
+minProperties: 1
+properties:
+  name:
+    type: string
+    minLength: 1
+  email:
+    type: string
+    format: email
+  phone:
+    type:
+      - string
+      - "null"
+  tax_id:
+    type:
+      - string
+      - "null"

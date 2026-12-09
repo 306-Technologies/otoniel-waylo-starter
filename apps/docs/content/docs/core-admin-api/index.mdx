@@ -1,0 +1,21 @@
+---
+title: Core Admin API
+description: Medusa's built-in admin routes for catalog, pricing, orders, customers, and inventory.
+---
+
+These are Medusa's own admin routes. Waylo Commerce runs them as Medusa ships them. This reference is built from Medusa's published spec for the release the backend runs, without the routes that need Medusa plugins or feature flags Waylo Commerce doesn't enable. They accept an admin token, an admin session, or a secret API key. See [Authentication](/docs/authentication).
+
+<Cards>
+  <Card title="Products" href="/docs/core-admin-api/products/GetProducts" description="Manage products, variants, and options." />
+  <Card title="Price Lists" href="/docs/core-admin-api/price-lists/GetPriceLists" description="Sale and customer-group prices, such as B2B price lists." />
+  <Card title="Orders" href="/docs/core-admin-api/orders/GetOrders" description="Orders, fulfillments, returns, and exchanges." />
+  <Card title="Draft Orders" href="/docs/core-admin-api/draft-orders/GetDraftOrders" description="Orders a merchant creates for a customer." />
+  <Card title="Customer Groups" href="/docs/core-admin-api/customer-groups/GetCustomerGroups" description="Group customers for pricing and promotions." />
+  <Card title="Inventory Items" href="/docs/core-admin-api/inventory-items/GetInventoryItems" description="Stock levels per location." />
+</Cards>
+
+<Callout type="warn">
+  Use the **Send** button only against a development backend, with a token you can throw away. Never paste a production admin token or secret API key into this site.
+</Callout>
+
+Code samples use Medusa's JS SDK (`@medusajs/js-sdk`), which works against any Waylo Commerce backend. Routes Waylo Commerce adds, such as companies, are in the [Admin API](/docs/admin-api).

@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - allow_writes
+  - store_publishable_key
+properties:
+  allow_writes:
+    type: boolean
+    description: With a secret API key, the MCP tools may call routes with methods other than `GET`. Staff signed in as themselves are limited by their role instead. Stored as the B2B setting `mcp.allow_writes`.
+  store_publishable_key:
+    type:
+      - string
+      - "null"
+    pattern: "^pk_[A-Za-z0-9]+$"
+    description: The publishable API key MCP store calls are sent with. `null` uses the oldest active key. Stored as the B2B setting `mcp.store_publishable_key`.

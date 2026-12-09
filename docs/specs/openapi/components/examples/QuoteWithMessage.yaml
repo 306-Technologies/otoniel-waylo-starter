@@ -1,0 +1,71 @@
+summary: The quote with the new message last
+value:
+  quote:
+    id: quo_01JBA3K7Q2
+    status: pending_customer
+    company_id: comp_01JB2X7Q8R
+    customer_id: cus_01JB2X7Q9T
+    cart_id: cart_01JBA3J2M4
+    cart:
+      id: cart_01JBA3J2M4
+    draft_order_id: order_01JBA3K7P8
+    order_change_id: ordch_01JBA3K7R5
+    expires_at: "2026-11-24T15:04:05.000Z"
+    accepted_at: null
+    customer:
+      id: cus_01JB2X7Q9T
+      email: buyer@northwind.example
+      first_name: Dana
+      last_name: Reyes
+    company:
+      id: comp_01JB2X7Q8R
+      name: Northwind Supply
+    messages:
+      - id: qmsg_01JBA3M1X4
+        text: We need 500 boxes a month. Is there a volume price?
+        item_id: null
+        admin_id: null
+        customer_id: cus_01JB2X7Q9T
+        customer:
+          id: cus_01JB2X7Q9T
+          first_name: Dana
+          last_name: Reyes
+        admin: null
+        created_at: "2026-10-24T15:04:05.000Z"
+      - id: qmsg_01JBA3N4Z7
+        text: Can you do 8.00 a box at 1,000 boxes?
+        item_id: ordli_01JBA3K7S1
+        admin_id: null
+        customer_id: cus_01JB2X7Q9T
+        customer:
+          id: cus_01JB2X7Q9T
+          first_name: Dana
+          last_name: Reyes
+        admin: null
+        created_at: "2026-10-25T10:12:00.000Z"
+    draft_order:
+      id: order_01JBA3K7P8
+      display_id: 1042
+      status: draft
+      currency_code: usd
+      region_id: reg_01JB1Y8Z9A
+      version: 1
+      items:
+        - id: ordli_01JBA3K7S1
+          title: Nitrile gloves
+          subtitle: Box of 100, large
+          thumbnail: null
+          product_id: prod_01JB1Z0A2B
+          variant_id: variant_01JB1Z0A3C
+          variant_sku: GLV-NIT-L-100
+          quantity: 500
+          unit_price: 9.25
+          subtotal: 4625
+          total: 4625
+      item_subtotal: 4625
+      shipping_total: 0
+      discount_total: 0
+      tax_total: 0
+      total: 4625
+    created_at: "2026-10-24T15:04:05.000Z"
+    updated_at: "2026-10-25T09:30:00.000Z"

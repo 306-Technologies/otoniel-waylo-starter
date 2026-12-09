@@ -1,0 +1,59 @@
+---
+title: Staff access
+description: Admin roles, the areas they cover, and what only a Super Admin can do.
+---
+
+Every admin request is checked against the user's roles before it reaches a route. Super Admins manage roles in the admin under **Settings > Roles & Permissions**, or with the [Access Control](/docs/admin-api/access-control/listAdminAccessRoles) routes.
+
+## Areas and levels
+
+The admin is split into named areas, such as Orders, Companies, Quotes, Products and each settings page. [`GET /admin/access-control/areas`](/docs/admin-api/access-control/listAdminAccessAreas) lists them. Admin routes that no other area covers belong to **Other tools**. A role gives each area one level:
+
+| Level | Allows |
+|---|---|
+| `none` | Nothing in the area. |
+| `view` | Opening the area's pages in the admin. Through the API, most areas let every user read, and `view` is needed only in areas that restrict reads, such as API keys, workflows, automations, notifications and invites. |
+| `edit` | `view`, plus creating and changing (`POST`). |
+| `full` | `edit`, plus deleting (`DELETE`). |
+
+Some areas only offer `none` and `view`, because writing there is for Super Admins.
+
+## Roles
+
+| Role | Gets |
+|---|---|
+| Super Admin | Everything, including managing roles. |
+| Manager | `full` in every area except settings. |
+| Viewer | `view` in every area except settings, and no changes. |
+
+These three are system roles. They keep their names and can't be deleted, and the Super Admin role's permissions can't be changed. Super Admins can add their own roles with any mix of levels. A user can hold several roles and gets the widest level each one gives. A user with no role is a Viewer.
+
+[`GET /admin/access-control/me`](/docs/admin-api/access-control/getAdminAccessControlMe) returns the signed-in user's roles and permissions. The admin uses it to hide pages a role can't open. That is a convenience only; the API refuses the request either way.
+
+## Super Admin only
+
+No custom role can grant these:
+
+- The Access Control routes, reads included, except `GET /admin/access-control/me`.
+- Resetting any user's password, and deleting a user who is a Super Admin.
+- Writing in the API keys and workflows areas, because either could be used to become a Super Admin, and in the automations area, because an automation can send store data to any URL.
+
+Secret API keys skip role checks, but not this list.
+
+The store always keeps at least one Super Admin. Removing the last Super Admin's role, or deleting that user, is refused.
+
+## New stores and upgrades
+
+- On a new store, the first admin user gets the Super Admin role. Users created after that get no role, so they are Viewers until a Super Admin gives them one.
+- On a store that existed before access control, every existing admin user becomes a Super Admin.
+
+## Errors
+
+| Status | Message | When |
+|---|---|---|
+| 403 | `Only a Super Admin can do this.` | Anything in the Super Admin only list. |
+| 403 | `Your role doesn't allow this. It needs the "<area>:<action>" permission.` | The user's roles don't give the level, for example `orders:edit`. |
+| 403 | `Only a Super Admin can delete a Super Admin.` | Deleting a Super Admin user without being one. |
+| 400 | `At least one user must keep the Super Admin role.` | A role change that would leave no Super Admin. Deleting the last Super Admin user is refused with a 400 too. |
+
+Role changes apply within 30 seconds on every server.

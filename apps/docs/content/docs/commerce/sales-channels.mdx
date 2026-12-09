@@ -1,0 +1,48 @@
+---
+title: Sales channels
+description: Where products are sold, and how publishable API keys pick the channel.
+---
+
+A **sales channel** is a place you sell: a storefront, a buyer portal, a mobile app, or an integration. One tenant can run several storefronts by giving each its own channel.
+
+## What a channel controls
+
+| | Rule |
+|---|---|
+| Products | A product is sold only in the channels it is added to. Store routes return only products in the request's channels. |
+| Stock | A [stock location](/docs/commerce/inventory) serves only the channels linked to it. Availability counts only those locations. |
+| Carts and orders | Every cart and order belongs to exactly one channel. |
+| Disabled channels | A cart can't be created in a disabled channel. |
+
+## Publishable API keys
+
+Every store request sends a publishable API key in `x-publishable-api-key`. The key decides which channels the request can see. Keys are not secret; they are meant to ship in browser code.
+
+- A key is linked to one or more channels. Manage the links with [Manage sales channels](/docs/core-admin-api/api-keys/PostApiKeysIdSalesChannels).
+- When you [create a cart](/docs/core-store-api/carts/PostCarts) without `sales_channel_id`:
+
+| Key has | Result |
+|---|---|
+| No channels | The cart gets the store's default sales channel. |
+| One channel | The cart gets that channel. |
+| Several channels | `400`. Send `sales_channel_id`. |
+
+- A `sales_channel_id` that isn't linked to the key fails with `400`.
+- A revoked key stops working on every store route.
+
+```bash
+curl -X POST http://localhost:9000/store/carts \
+  -H "x-publishable-api-key: pk_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "region_id": "reg_...", "sales_channel_id": "sc_..." }'
+```
+
+<Callout>
+  Publishable keys only scope store requests. They grant no admin access. Admin and server integrations use a secret API key. See [Authentication](/docs/authentication).
+</Callout>
+
+## Admin routes
+
+- [Sales channels](/docs/core-admin-api/sales-channels/GetSalesChannels), and [add or remove products](/docs/core-admin-api/sales-channels/PostSalesChannelsIdProducts)
+- [API keys](/docs/core-admin-api/api-keys/GetApiKeys): create, revoke, and link channels
+- [Link a stock location to channels](/docs/core-admin-api/stock-locations/PostStockLocationsIdSalesChannels)

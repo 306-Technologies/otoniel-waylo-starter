@@ -1,0 +1,570 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:content:catalog:v1",
+  "title": "catalog",
+  "description": "Documents of the synced catalog collections (catalog.md), as the storefront reads them with one locale at depth=1. Localised fields are plain strings for the requested locale. Checked in tests, never used to reject a document at runtime. New optional fields and enum values may be added in v1; the storefront ignores what it does not know.",
+  "$defs": {
+    "product": {
+      "type": "object",
+      "description": "One document of GET /api/catalog-products at depth=1.",
+      "required": [
+        "id",
+        "medusaId",
+        "medusaUpdatedAt",
+        "archived",
+        "handle",
+        "updatedAt",
+        "title",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "medusaId": {
+          "type": "string",
+          "pattern": "^[a-z]+_[A-Za-z0-9]{1,64}$"
+        },
+        "medusaUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "syncedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "archivedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "enum": ["draft", "proposed", "published", "rejected"]
+        },
+        "options": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["medusaId", "title"],
+            "properties": {
+              "id": {
+                "type": ["string", "null"]
+              },
+              "medusaId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "values": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "required": ["medusaId", "value"],
+                  "properties": {
+                    "id": {
+                      "type": ["string", "null"]
+                    },
+                    "medusaId": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["medusaId", "title"],
+            "properties": {
+              "id": {
+                "type": ["string", "null"]
+              },
+              "medusaId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "sku": {
+                "type": ["string", "null"]
+              },
+              "optionValueIds": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "categories": {
+          "type": ["array", "null"],
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "#/$defs/category"
+              }
+            ]
+          }
+        },
+        "collection": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/collection"
+            }
+          ]
+        },
+        "content": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:waylo-commerce:content:page:v1#/$defs/lexical"
+            }
+          ],
+          "description": "Editor-owned rich text, same node rules as pages."
+        },
+        "highlights": {
+          "type": ["array", "null"],
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "id": {
+                "type": ["string", "null"]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "gallery": {
+          "type": ["array", "null"],
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["image"],
+            "properties": {
+              "id": {
+                "type": ["string", "null"]
+              },
+              "image": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "$ref": "urn:waylo-commerce:content:page:v1#/$defs/media"
+                  }
+                ],
+                "description": "An id at depth=0, the media document at depth=1."
+              }
+            }
+          }
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": ["string", "null"],
+              "maxLength": 70
+            },
+            "description": {
+              "type": ["string", "null"],
+              "maxLength": 160
+            },
+            "image": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "urn:waylo-commerce:content:page:v1#/$defs/media"
+                }
+              ],
+              "description": "An id at depth=0, the media document at depth=1."
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": 1,
+          "medusaId": "prod_01JDEXAMPLE",
+          "medusaUpdatedAt": "2026-11-12T10:00:00.000Z",
+          "syncedAt": "2026-11-12T10:00:02.000Z",
+          "archived": false,
+          "archivedAt": null,
+          "handle": "shirt",
+          "title": "Shirt",
+          "subtitle": null,
+          "description": "A plain shirt.",
+          "status": "published",
+          "options": [
+            {
+              "id": "a1",
+              "medusaId": "opt_01",
+              "title": "Size",
+              "values": [
+                {
+                  "id": "b1",
+                  "medusaId": "optval_01",
+                  "value": "M"
+                }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "id": "c1",
+              "medusaId": "variant_01",
+              "title": "M",
+              "sku": "SHIRT-M",
+              "optionValueIds": ["optval_01"]
+            }
+          ],
+          "categories": [2],
+          "collection": null,
+          "content": null,
+          "highlights": [
+            {
+              "id": "d1",
+              "text": "Soft cotton"
+            }
+          ],
+          "gallery": [],
+          "seo": {
+            "title": null,
+            "description": null,
+            "image": null
+          },
+          "updatedAt": "2026-11-12T10:00:02.000Z",
+          "createdAt": "2026-11-12T10:00:02.000Z"
+        }
+      ]
+    },
+    "category": {
+      "type": "object",
+      "description": "One document of GET /api/catalog-categories at depth=1.",
+      "required": [
+        "id",
+        "medusaId",
+        "medusaUpdatedAt",
+        "archived",
+        "handle",
+        "updatedAt",
+        "name",
+        "isActive",
+        "isInternal"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "medusaId": {
+          "type": "string",
+          "pattern": "^[a-z]+_[A-Za-z0-9]{1,64}$"
+        },
+        "medusaUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "syncedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "archivedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "parent": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/category"
+            }
+          ]
+        },
+        "rank": {
+          "type": ["number", "null"]
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "isInternal": {
+          "type": "boolean"
+        },
+        "content": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:waylo-commerce:content:page:v1#/$defs/lexical"
+            }
+          ],
+          "description": "Editor-owned rich text, same node rules as pages."
+        },
+        "image": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "urn:waylo-commerce:content:page:v1#/$defs/media"
+            }
+          ],
+          "description": "An id at depth=0, the media document at depth=1."
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": ["string", "null"],
+              "maxLength": 70
+            },
+            "description": {
+              "type": ["string", "null"],
+              "maxLength": 160
+            },
+            "image": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "urn:waylo-commerce:content:page:v1#/$defs/media"
+                }
+              ],
+              "description": "An id at depth=0, the media document at depth=1."
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": 2,
+          "medusaId": "pcat_01JDEXAMPLE",
+          "medusaUpdatedAt": "2026-11-12T10:00:00.000Z",
+          "syncedAt": null,
+          "archived": false,
+          "archivedAt": null,
+          "handle": "shirts",
+          "name": "Shirts",
+          "description": null,
+          "parent": null,
+          "rank": 0,
+          "isActive": true,
+          "isInternal": false,
+          "content": null,
+          "image": null,
+          "seo": {},
+          "updatedAt": "2026-11-12T10:00:02.000Z",
+          "createdAt": "2026-11-12T10:00:02.000Z"
+        }
+      ]
+    },
+    "collection": {
+      "type": "object",
+      "description": "One document of GET /api/catalog-collections at depth=1.",
+      "required": [
+        "id",
+        "medusaId",
+        "medusaUpdatedAt",
+        "archived",
+        "handle",
+        "updatedAt",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "medusaId": {
+          "type": "string",
+          "pattern": "^[a-z]+_[A-Za-z0-9]{1,64}$"
+        },
+        "medusaUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "syncedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "archivedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:waylo-commerce:content:page:v1#/$defs/lexical"
+            }
+          ],
+          "description": "Editor-owned rich text, same node rules as pages."
+        },
+        "image": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "urn:waylo-commerce:content:page:v1#/$defs/media"
+            }
+          ],
+          "description": "An id at depth=0, the media document at depth=1."
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": ["string", "null"],
+              "maxLength": 70
+            },
+            "description": {
+              "type": ["string", "null"],
+              "maxLength": 160
+            },
+            "image": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "urn:waylo-commerce:content:page:v1#/$defs/media"
+                }
+              ],
+              "description": "An id at depth=0, the media document at depth=1."
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": 3,
+          "medusaId": "pcol_01JDEXAMPLE",
+          "medusaUpdatedAt": "2026-11-12T10:00:00.000Z",
+          "archived": false,
+          "handle": "summer",
+          "title": "Summer",
+          "content": null,
+          "image": null,
+          "seo": {
+            "title": "Summer",
+            "description": null,
+            "image": null
+          },
+          "updatedAt": "2026-11-12T10:00:02.000Z"
+        }
+      ]
+    }
+  }
+}

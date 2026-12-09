@@ -1,0 +1,11 @@
+type: string
+description: |
+  How often a spending limit resets. Periods start at midnight in the
+  `spending.timezone` setting. `none` never resets.
+enum:
+  - none
+  - daily
+  - weekly
+  - monthly
+  - quarterly
+  - yearly

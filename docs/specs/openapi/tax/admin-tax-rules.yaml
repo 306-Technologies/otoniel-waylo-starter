@@ -1,0 +1,140 @@
+get:
+  tags: [Tax Rules]
+  operationId: listAdminTaxRules
+  summary: List tax rules
+  description: The tax rules, by priority then name. Needs `tax_rules:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: tax_region_id
+      in: query
+      description: Only this tax region's rules.
+      schema:
+        type: string
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+  responses:
+    "200":
+      description: Tax rules.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [tax_rules, count, limit, offset]
+            properties:
+              tax_rules:
+                type: array
+                items:
+                  $ref: ../components/schemas/TaxRule.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "tax_rules": [
+                {
+              "id": "taxrule_01JDRA1B2C",
+              "tax_region_id": "txreg_01JD9Q2W3E",
+              "name": "Beverage excise",
+              "code": "EXCISE",
+              "method": "per_unit",
+              "rate": null,
+              "amount": 0.1,
+              "currency_code": "usd",
+              "volume_tiers": null,
+              "measure": null,
+              "measure_quantity": null,
+              "applies_to": { "product_type_ids": ["ptyp_01JD8BEV"] },
+              "priority": 1,
+              "created_at": "2026-11-27T09:00:00.000Z",
+              "updated_at": "2026-11-27T09:00:00.000Z"
+                }
+              ],
+              "count": 1,
+              "limit": 50,
+              "offset": 0
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+post:
+  tags: [Tax Rules]
+  operationId: createAdminTaxRule
+  summary: Create a tax rule
+  description: Adds a tax to a tax region. It applies to new tax calculations once the region uses the Waylo Commerce tax provider. Needs `tax_rules:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminCreateTaxRule.yaml
+        example:
+          {
+            "tax_region_id": "txreg_01JD9Q2W3E",
+            "name": "Beverage excise",
+            "code": "EXCISE",
+            "method": "per_unit",
+            "amount": 0.1,
+            "currency_code": "usd",
+            "applies_to": { "product_type_ids": ["ptyp_01JD8BEV"] },
+            "priority": 1
+          }
+  responses:
+    "201":
+      description: The created tax rule.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [tax_rule]
+            properties:
+              tax_rule:
+                $ref: ../components/schemas/TaxRule.yaml
+          example:
+            {
+              "tax_rule": {
+                "id": "taxrule_01JDRA1B2C",
+                "tax_region_id": "txreg_01JD9Q2W3E",
+                "name": "Beverage excise",
+                "code": "EXCISE",
+                "method": "per_unit",
+                "rate": null,
+                "amount": 0.1,
+                "currency_code": "usd",
+                "volume_tiers": null,
+                "measure": null,
+                "measure_quantity": null,
+                "applies_to": { "product_type_ids": ["ptyp_01JD8BEV"] },
+                "priority": 1,
+                "created_at": "2026-11-27T09:00:00.000Z",
+                "updated_at": "2026-11-27T09:00:00.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

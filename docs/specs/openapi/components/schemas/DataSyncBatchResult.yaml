@@ -1,0 +1,22 @@
+type: object
+required: [source_system, results, summary]
+properties:
+  source_system:
+    $ref: ./DataSyncSourceSystem.yaml
+  results:
+    type: array
+    description: One result per item, in the order sent.
+    items:
+      $ref: ./DataSyncItemResult.yaml
+  summary:
+    type: object
+    required: [created, updated, unchanged, failed]
+    properties:
+      created:
+        type: integer
+      updated:
+        type: integer
+      unchanged:
+        type: integer
+      failed:
+        type: integer

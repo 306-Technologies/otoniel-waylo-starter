@@ -1,0 +1,24 @@
+type: object
+required: [configured, counts, run]
+properties:
+  configured:
+    type: boolean
+    description: False when the backend has no CMS sync URL. Nothing is queued or sent then.
+  counts:
+    type: object
+    description: Items by status.
+    required: [pending, retrying, synced, failed]
+    properties:
+      pending:
+        type: integer
+      retrying:
+        type: integer
+      synced:
+        type: integer
+      failed:
+        type: integer
+  run:
+    description: The latest full sync, or null if none has run.
+    oneOf:
+      - $ref: ./CmsSyncRun.yaml
+      - type: "null"

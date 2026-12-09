@@ -1,0 +1,45 @@
+{
+  "name": "@waylo-commerce/cms",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "author": "Waylo Commerce",
+  "description": "Waylo Commerce CMS (Payload)",
+  "scripts": {
+    "dev": "next dev -p 8001",
+    "build": "next build",
+    "start": "next start -p 8001",
+    "lint": "eslint src",
+    "check-types": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "test:integration:http": "vitest run --config vitest.integration.config.ts",
+    "payload": "payload"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.91.0",
+    "@payloadcms/next": "3.91.0",
+    "@payloadcms/richtext-lexical": "3.91.0",
+    "@payloadcms/storage-s3": "3.91.0",
+    "@payloadcms/ui": "3.91.0",
+    "@waylo-commerce/ui": "workspace:*",
+    "graphql": "16.11.0",
+    "next": "16.3.8",
+    "payload": "3.91.0",
+    "pg": "^8.11.3",
+    "react": "19.0.5",
+    "react-dom": "19.0.5",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/react": "19.0.5",
+    "@types/react-dom": "19.0.5",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "eslint": "^9.13.0",
+    "eslint-config-next": "16.3.8",
+    "typescript": "^5.5.3",
+    "vitest": "5.1.0"
+  }
+}

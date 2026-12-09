@@ -1,0 +1,96 @@
+type: object
+description: Every tenant B2B setting with defaults merged. Keys and defaults follow the settings catalogue in docs/architecture.md.
+required:
+  - catalog.visibility
+  - catalog.mode
+  - company.signup_requires_approval
+  - company.default_role
+  - company.role_permissions
+  - company.invite_ttl_hours
+  - quote.enabled
+  - quote.validity_days
+  - spending.default_period
+  - spending.week_starts_on
+  - spending.timezone
+  - spending.over_limit_action
+  - spending.require_limit_currency_match
+  - approval.enabled
+  - approval.threshold_amount
+  - approval.required_approvals
+  - approval.request_ttl_hours
+  - approval.allow_self_approval
+  - mcp.allow_writes
+  - mcp.store_publishable_key
+properties:
+  catalog.visibility:
+    type: string
+    enum: [public, login_to_see_prices, login_to_view]
+    description: Who can browse the catalog and see prices. Default `public`. Only an active employee of an active company counts as signed in. `login_to_see_prices` removes prices from catalog and search responses for anyone else; `login_to_view` answers them 401. Either one answers a guest's cart request 401.
+  catalog.mode:
+    type: string
+    enum: [commerce, catalog_only]
+    description: "`catalog_only` turns off cart and checkout: store cart, payment collection and quote routes answer 403 with code `catalog_only`. Default `commerce`."
+  company.signup_requires_approval:
+    type: boolean
+    description: New companies wait for merchant approval. Default `false`.
+  company.default_role:
+    $ref: ./ConfigurableCompanyRole.yaml
+    description: Role given to employees added without one. Default `buyer`.
+  company.role_permissions:
+    $ref: ./CompanyRolePermissions.yaml
+    description: "Default: `admin` has every permission except `manage_billing`. `buyer` has `shop`. `viewer` has `view_company_orders` and `view_company_quotes`."
+  company.invite_ttl_hours:
+    type: integer
+    minimum: 1
+    description: Hours before a company invite expires. Default `168`.
+  quote.enabled:
+    type: boolean
+    description: Buyers can request quotes. Default `true`.
+  quote.validity_days:
+    type: integer
+    minimum: 1
+    description: Days a sent quote stays valid. Default `30`.
+  spending.default_period:
+    $ref: ./SpendingPeriod.yaml
+    description: Period for limits that don't set their own. Default `monthly`.
+  spending.week_starts_on:
+    type: string
+    enum: [monday, sunday]
+    description: First day of a `weekly` period. Default `monday`.
+  spending.timezone:
+    type: string
+    description: IANA time zone in which periods start at midnight. Default `America/New_York`.
+  spending.over_limit_action:
+    $ref: ./OverLimitAction.yaml
+    description: What happens when a cart would go over the buyer's limit. Default `require_approval`.
+  spending.require_limit_currency_match:
+    type: boolean
+    description: Refuse checkout in a currency the buyer has no limit in, when they have a limit in another. Default `false`.
+  approval.enabled:
+    type: boolean
+    description: Carts need approval from the company before checkout. Default `false`. Spending limit breaches need approval when `spending.over_limit_action` is `require_approval`, whatever this is set to.
+  approval.threshold_amount:
+    $ref: ./ApprovalThresholds.yaml
+    description: Per currency, the cart total from which approval is needed. Default `{}`, so every cart needs approval when approvals are on.
+  approval.required_approvals:
+    type: integer
+    minimum: 1
+    maximum: 20
+    description: Approvals a request needs. Default `1`.
+  approval.request_ttl_hours:
+    type: integer
+    minimum: 1
+    maximum: 8760
+    description: Hours before a pending request expires. Default `72`.
+  approval.allow_self_approval:
+    type: boolean
+    description: Approvers can decide their own requests. Default `false`.
+  mcp.allow_writes:
+    type: boolean
+    description: The MCP server's tools may call routes with methods other than `GET` with a secret API key. Default `false` (read-only). Staff signed in as themselves are limited by their role instead. Changed only with `POST /admin/mcp/settings` (Super Admins), not with this route.
+  mcp.store_publishable_key:
+    type:
+      - string
+      - "null"
+    pattern: "^pk_[A-Za-z0-9]+$"
+    description: The publishable API key MCP store calls are sent with, which picks the sales channel buyers see through MCP. Default `null` (the oldest active key). Changed only with `POST /admin/mcp/settings` (Super Admins), not with this route.

@@ -1,0 +1,150 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminListCompanyAddresses
+  description: Lists a company's billing and shipping addresses. Filter by `type`.
+  summary: List a company's addresses
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    - name: order
+      in: query
+      description: Field to sort by. Prefix with `-` for descending, for example `-created_at`.
+      schema:
+        type: string
+    - name: type
+      in: query
+      schema:
+        $ref: ../components/schemas/CompanyAddressType.yaml
+  responses:
+    "200":
+      description: Addresses
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - addresses
+              - count
+              - limit
+              - offset
+            properties:
+              addresses:
+                type: array
+                items:
+                  $ref: ../components/schemas/CompanyAddress.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            addresses:
+              - id: caddr_01JB2X7QC2
+                company_id: comp_01JB2X7Q8R
+                type: shipping
+                is_default: true
+                first_name: null
+                last_name: null
+                company: Northwind Supply
+                address_1: 100 Dock Road
+                address_2: null
+                city: Columbus
+                province: oh
+                postal_code: "43004"
+                country_code: us
+                phone: null
+                metadata: null
+                created_at: "2026-10-21T15:04:05.000Z"
+                updated_at: "2026-10-21T15:04:05.000Z"
+            count: 1
+            limit: 20
+            offset: 0
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Companies
+  operationId: adminCreateCompanyAddress
+  description: Adds an address. Setting `is_default` clears the default flag on the company's other addresses of the same type.
+  summary: Add an address to a company
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateCompanyAddress.yaml
+        example:
+          type: shipping
+          is_default: true
+          company: Northwind Supply
+          address_1: 100 Dock Road
+          city: Columbus
+          province: oh
+          postal_code: "43004"
+          country_code: us
+  responses:
+    "201":
+      description: Address
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - address
+            properties:
+              address:
+                $ref: ../components/schemas/CompanyAddress.yaml
+          example:
+            address:
+              id: caddr_01JB2X7QC2
+              company_id: comp_01JB2X7Q8R
+              type: shipping
+              is_default: true
+              first_name: null
+              last_name: null
+              company: Northwind Supply
+              address_1: 100 Dock Road
+              address_2: null
+              city: Columbus
+              province: oh
+              postal_code: "43004"
+              country_code: us
+              phone: null
+              metadata: null
+              created_at: "2026-10-21T15:04:05.000Z"
+              updated_at: "2026-10-21T15:04:05.000Z"
+    "400":
+      $ref: ../components/responses/CompanyBadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

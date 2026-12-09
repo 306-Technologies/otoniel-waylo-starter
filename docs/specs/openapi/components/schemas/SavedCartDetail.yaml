@@ -1,0 +1,9 @@
+allOf:
+  - $ref: ./SavedCart.yaml
+  - type: object
+    required: [items]
+    properties:
+      items:
+        type: array
+        items:
+          $ref: ./SavedCartItem.yaml

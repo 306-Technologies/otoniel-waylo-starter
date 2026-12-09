@@ -1,0 +1,81 @@
+get:
+  tags: [MCP]
+  operationId: listAdminMcpAuditEntries
+  summary: List MCP calls
+  description: Every MCP tool call, newest first, kept for 90 days. Never holds bodies or query values. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+        maximum: 100
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+    - name: actor_id
+      in: query
+      description: Only this person's calls (user, customer or API key ID).
+      schema:
+        type: string
+    - name: created_after
+      in: query
+      schema:
+        type: string
+        format: date-time
+    - name: created_before
+      in: query
+      schema:
+        type: string
+        format: date-time
+  responses:
+    "200":
+      description: MCP calls.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [audit_entries, count, limit, offset]
+            properties:
+              audit_entries:
+                type: array
+                items:
+                  $ref: ../components/schemas/McpAuditEntry.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "audit_entries": [
+                {
+                  "id": "mcpaud_01JDQ9A2B3",
+                  "actor_type": "user",
+                  "actor_id": "user_01JCA1Q2R3",
+                  "client_id": "mcpcli_01JDQ8Z0A1",
+                  "endpoint": "admin",
+                  "tool": "call_admin_api",
+                  "method": "POST",
+                  "path": "/admin/payments/pay_01JD/refund",
+                  "status": null,
+                  "refusal_code": "confirmation_required",
+                  "created_at": "2026-11-26T09:05:00.000Z"
+                }
+              ],
+              "count": 1,
+              "limit": 20,
+              "offset": 0
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

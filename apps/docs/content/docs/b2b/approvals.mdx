@@ -1,0 +1,70 @@
+---
+title: Order approvals
+description: When a cart needs a company approver's sign-off, and how requests, the cart lock and decisions work.
+---
+
+Approvals let a company keep large or over-budget orders under control: a buyer's cart waits for an approver in their company before it can be checked out. Every rule runs on the server, so no client can skip it.
+
+## When a cart needs approval
+
+| Reason | Applies when |
+|---|---|
+| `threshold` | `approval.enabled` is on and the cart total reaches `approval.threshold_amount` for its currency. A currency with no threshold needs approval for every cart. |
+| `spending_limit` | The cart takes the buyer over their [spending limit](/docs/b2b/spending-limits) and `spending.over_limit_action` is `require_approval`, whether approvals are on or not. |
+
+Both are [settings](/docs/b2b/settings) with a tenant default and a company override. Customers without a company never need approval.
+
+## The flow
+
+1. The buyer fills in the cart, addresses and shipping.
+2. The buyer requests approval with [`POST /store/carts/{id}/approval-requests`](/docs/store-api/approvals/storeRequestCartApproval). The request stores a snapshot of the cart.
+3. While the request is `pending`, the cart is locked: adding, changing or removing lines, promotions, shipping and other cart updates fail with `cart_locked`.
+4. An approver records a decision with [`POST /store/approval-requests/{id}/decisions`](/docs/store-api/approvals/storeDecideApprovalRequest).
+5. Once `approved`, the buyer checks out as usual.
+
+Request approval after choosing the delivery address and shipping. The snapshot covers the customer, email, delivery and billing addresses, phone, lines, unit prices, promotions, shipping and total, and checkout needs the cart to match it. If the cart changes while a request is pending, an approver's decision isn't recorded and the request becomes `invalidated`.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| `pending` | Waiting for approvers. The cart is locked. |
+| `approved` | Enough approvals. The cart can be checked out while it matches the snapshot. |
+| `rejected` | An approver rejected it. The cart unlocks. |
+| `invalidated` | The cart changed after approval, or while it was pending. Checkout needs a new request. |
+| `expired` | Nobody decided within `approval.request_ttl_hours` (default 72). The cart unlocks. |
+
+A cart has at most one `pending` or `approved` request. A new request after rejection, invalidation or expiry starts a fresh snapshot.
+
+## Who decides
+
+- Approvers need the `approve` permission in the cart's company. Owners and admins have it by default.
+- Approvers can't decide their own request unless `approval.allow_self_approval` is on.
+- One rejection rejects the request. It is approved once it has `approval.required_approvals` approvals (default 1). Each approver decides once.
+- Merchants see every request in the admin under **Approvals**, read-only. They can't decide in Phase 1.
+
+[`GET /store/approval-requests`](/docs/store-api/approvals/storeListApprovalRequests) lists the whole company's requests for approvers and the caller's own for everyone else.
+
+## Showing the state in a storefront
+
+[`GET /store/carts/{id}/b2b-status`](/docs/store-api/approvals/storeGetCartB2BStatus) returns whether the cart can be checked out now, the blocking reasons, why approval is needed, the latest request, and the buyer's spending. Show these and leave the decisions to the backend.
+
+| Blocking code | Show |
+|---|---|
+| `approval_required` | A "Request approval" action. |
+| `cart_locked` | That the cart is waiting for approval. |
+| `spending_limit_exceeded`, `spending_limit_currency_mismatch` | The spending limit message. |
+| `permission_denied`, `company_not_active` | That the buyer can't order for the company. |
+
+## Errors
+
+| Code | Status | When |
+|---|---|---|
+| `approval_required` | 400 | Checkout of a cart that needs an approved, matching request. |
+| `approval_not_needed` | 400 | Requesting approval for a cart no policy applies to. |
+| `approval_request_open` | 400 | The cart already has a pending or approved request. |
+| `cart_locked` | 400 | Changing a cart with a pending request, or transferring one with a pending or approved request. |
+| `cart_empty` | 400 | Requesting approval for a cart with no lines. |
+| `approval_not_pending` | 400 | Deciding a request that is no longer pending. |
+| `already_decided` | 400 | The approver already decided this request. |
+| `self_approval` | 403 | Deciding your own request without `approval.allow_self_approval`. |

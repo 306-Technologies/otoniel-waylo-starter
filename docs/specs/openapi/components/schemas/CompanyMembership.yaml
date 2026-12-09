@@ -1,0 +1,23 @@
+type: object
+required:
+  - company_id
+  - employee_id
+  - role
+  - status
+  - company_status
+  - permissions
+properties:
+  company_id:
+    type: string
+  employee_id:
+    type: string
+  role:
+    $ref: ./CompanyRole.yaml
+  status:
+    $ref: ./EmployeeStatus.yaml
+  company_status:
+    $ref: ./CompanyStatus.yaml
+  permissions:
+    type: array
+    items:
+      $ref: ./CompanyPermission.yaml

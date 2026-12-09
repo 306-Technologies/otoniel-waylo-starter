@@ -1,0 +1,17 @@
+# Overlay for otel-collector.yaml: forwards every signal to another OTLP endpoint (Waylo's, once provided).
+#   otelcol-contrib --config=otel-collector.yaml --config=otel-collector.forward.yaml
+# FORWARD_OTLP_ENDPOINT and FORWARD_OTLP_AUTHORIZATION come from the secrets store.
+exporters:
+  otlphttp/forward:
+    endpoint: ${env:FORWARD_OTLP_ENDPOINT}
+    headers:
+      authorization: ${env:FORWARD_OTLP_AUTHORIZATION}
+
+service:
+  pipelines:
+    traces:
+      exporters: [spanmetrics, otlphttp/forward]
+    metrics:
+      exporters: [otlphttp/forward]
+    logs:
+      exporters: [otlphttp/forward]

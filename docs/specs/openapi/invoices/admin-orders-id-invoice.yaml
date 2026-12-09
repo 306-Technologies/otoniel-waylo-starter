@@ -1,0 +1,105 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Order ID
+    schema:
+      type: string
+get:
+  tags:
+    - Invoices
+  operationId: getAdminOrderInvoice
+  summary: Get an order's invoice
+  description: The order's invoice, or `null` when none was issued yet. Needs `orders:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The invoice, or `null`
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoice]
+            properties:
+              invoice:
+                oneOf:
+                  - $ref: ../components/schemas/Invoice.yaml
+                  - type: "null"
+          example:
+            invoice:
+              id: inv_01JE2K8M4P
+              order_id: order_01JE2K7Q8R
+              number: INV-000042
+              display_number: 42
+              status: latest
+              issued_at: "2026-12-03T10:15:00.000Z"
+              generated_at: "2026-12-03T10:15:00.000Z"
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags:
+    - Invoices
+  operationId: generateAdminOrderInvoice
+  summary: Generate an order's invoice
+  description: |
+    Generates the order's invoice PDF from the order as it is now and the current invoice settings. Issues the next
+    invoice number when the order has no invoice yet (`201`); otherwise replaces the PDF and keeps the number and
+    invoice date (`200`). Invoices are generated automatically when an order is placed and when it changes, so this
+    is for orders placed before invoices were set up, or to pick up new invoice settings. Draft orders get no invoice.
+    Emits `invoice.issued` when a number is issued. Needs `orders:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The regenerated invoice
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoice]
+            properties:
+              invoice:
+                $ref: ../components/schemas/Invoice.yaml
+          example:
+            invoice:
+              id: inv_01JE2K8M4P
+              order_id: order_01JE2K7Q8R
+              number: INV-000042
+              display_number: 42
+              status: latest
+              issued_at: "2026-12-03T10:15:00.000Z"
+              generated_at: "2026-12-04T08:02:11.000Z"
+    "201":
+      description: A new invoice
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invoice]
+            properties:
+              invoice:
+                $ref: ../components/schemas/Invoice.yaml
+          example:
+            invoice:
+              id: inv_01JE2K8M4P
+              order_id: order_01JE2K7Q8R
+              number: INV-000042
+              display_number: 42
+              status: latest
+              issued_at: "2026-12-03T10:15:00.000Z"
+              generated_at: "2026-12-03T10:15:00.000Z"
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

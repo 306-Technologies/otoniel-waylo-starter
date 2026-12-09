@@ -1,0 +1,125 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product variant's ID.
+    schema:
+      type: string
+get:
+  tags: [Net Content]
+  operationId: getAdminProductVariantNetContent
+  summary: Get a variant's net content
+  description: The variant's net weight and volume, or `null` when it has none. Needs `products:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The net content, or `null`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [variant_measure]
+            properties:
+              variant_measure:
+                oneOf:
+                  - $ref: ../components/schemas/VariantMeasure.yaml
+                  - type: "null"
+          example:
+            {
+              "variant_measure": {
+                "id": "varmeas_01JDW1A2B3",
+                "variant_id": "variant_01JDT3ZQ7P",
+                "net_weight": 200,
+                "net_volume": null,
+                "created_at": "2026-12-02T09:00:00.000Z",
+                "updated_at": "2026-12-02T09:00:00.000Z"
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+post:
+  tags: [Net Content]
+  operationId: upsertAdminProductVariantNetContent
+  summary: Set a variant's net content
+  description: |
+    Creates or replaces the variant's net weight and volume. Needs at least one of them. Needs `products:edit`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminUpsertVariantMeasure.yaml
+        example:
+          {
+            "net_weight": 200,
+            "net_volume": null
+          }
+  responses:
+    "200":
+      description: The net content.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [variant_measure]
+            properties:
+              variant_measure:
+                $ref: ../components/schemas/VariantMeasure.yaml
+          example:
+            {
+              "variant_measure": {
+                "id": "varmeas_01JDW1A2B3",
+                "variant_id": "variant_01JDT3ZQ7P",
+                "net_weight": 200,
+                "net_volume": null,
+                "created_at": "2026-12-02T09:00:00.000Z",
+                "updated_at": "2026-12-02T09:00:00.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags: [Net Content]
+  operationId: deleteAdminProductVariantNetContent
+  summary: Remove a variant's net content
+  description: The variant is no longer taxed by `per_measure` rules. Needs `products:delete`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DeleteResponse.yaml
+          example:
+            {
+              "id": "varmeas_01JDW1A2B3",
+              "object": "variant_measure",
+              "deleted": true
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

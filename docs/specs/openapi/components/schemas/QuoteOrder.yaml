@@ -1,0 +1,43 @@
+type: object
+description: |
+  The quote's native draft order: a draft until the quote is accepted, then
+  the placed order with the same `id`. Native order fields, of which these
+  are always present. Prices are in major units.
+additionalProperties: true
+required:
+  - id
+  - display_id
+  - status
+  - currency_code
+  - items
+  - total
+properties:
+  id:
+    type: string
+  display_id:
+    type: integer
+  status:
+    type: string
+    description: Native order status, `draft` until the quote is accepted.
+  currency_code:
+    type: string
+  region_id:
+    type:
+      - string
+      - "null"
+  version:
+    type: integer
+  items:
+    type: array
+    items:
+      $ref: ./QuoteOrderItem.yaml
+  item_subtotal:
+    type: number
+  shipping_total:
+    type: number
+  discount_total:
+    type: number
+  tax_total:
+    type: number
+  total:
+    type: number

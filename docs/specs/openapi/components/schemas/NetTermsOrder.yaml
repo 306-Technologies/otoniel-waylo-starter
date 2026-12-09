@@ -1,0 +1,27 @@
+type: object
+description: An order paid by invoice (`pp_invoice_waylo-pay`) on the company's net terms, with the due date fixed when it was placed.
+required:
+  - order_id
+  - company_id
+  - terms_days
+  - due_at
+  - settled_at
+properties:
+  order_id:
+    type: string
+  company_id:
+    type: string
+  terms_days:
+    type: integer
+    minimum: 0
+    description: The company's terms when the order was placed, for example `14` for net 14. Later changes to the terms don't move it.
+  due_at:
+    type: string
+    format: date-time
+    description: When the invoice is due, the order date plus `terms_days`.
+  settled_at:
+    description: When the order was first fully paid, or `null` while anything is still owed.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: "null"

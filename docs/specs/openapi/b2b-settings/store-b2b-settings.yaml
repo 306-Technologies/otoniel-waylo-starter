@@ -1,0 +1,25 @@
+get:
+  operationId: getStoreB2BSettings
+  summary: Get public B2B settings
+  description: Returns the tenant settings the storefront uses for UI hints, such as whether prices need a login or quotes are on. The server enforces every rule regardless of what the client shows.
+  tags: [B2B Settings]
+  security:
+    - publishable_api_key: []
+  responses:
+    "200":
+      description: The public settings.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [settings]
+            properties:
+              settings:
+                $ref: ../components/schemas/StoreB2BSettings.yaml
+          example:
+            settings:
+              catalog.visibility: login_to_see_prices
+              catalog.mode: commerce
+              quote.enabled: true
+    "400":
+      $ref: ../components/responses/BadRequest.yaml

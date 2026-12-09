@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:product-attribute.deleted:v1",
+  "title": "product-attribute.deleted",
+  "description": "A product attribute was deleted, with its options and every product's value for it. The search index re-reads the products that had a value. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Product attribute ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "pattr_01JE2K7Q8R"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+type: object
+additionalProperties: false
+required: [handle, label, type]
+description: A new product attribute. `options` are only accepted for `select` and `multi_select`, and `unit` only for `number`.
+properties:
+  handle:
+    type: string
+    minLength: 1
+    maxLength: 64
+    pattern: "^[a-z0-9][a-z0-9_-]*$"
+  label:
+    type: string
+    minLength: 1
+    maxLength: 100
+  type:
+    $ref: ./ProductAttributeType.yaml
+  unit:
+    type: [string, "null"]
+    maxLength: 20
+  is_filterable:
+    type: boolean
+    default: false
+  is_visible:
+    type: boolean
+    default: true
+  rank:
+    type: integer
+    minimum: 0
+    maximum: 10000
+    default: 0
+  options:
+    type: array
+    maxItems: 200
+    items:
+      $ref: ./AdminCreateProductAttributeOption.yaml

@@ -1,0 +1,12 @@
+type: object
+description: A company's net terms as its buyers see them. The credit limit stays with the merchant.
+required:
+  - status
+  - terms_days
+properties:
+  status:
+    $ref: ./CompanyCreditStatus.yaml
+  terms_days:
+    type: integer
+    minimum: 0
+    description: Days the company has to pay an invoice, for example `30` for net 30.

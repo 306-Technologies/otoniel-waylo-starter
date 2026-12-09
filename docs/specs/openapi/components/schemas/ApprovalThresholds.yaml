@@ -1,0 +1,5 @@
+type: object
+description: Cart total, per lower-case currency code, from which a cart needs approval. A currency not listed needs approval for every cart.
+additionalProperties:
+  type: number
+  minimum: 0

@@ -1,0 +1,12 @@
+type: object
+additionalProperties: false
+required: [value]
+properties:
+  value:
+    type: string
+    minLength: 1
+    maxLength: 200
+  rank:
+    type: integer
+    minimum: 0
+    maximum: 10000

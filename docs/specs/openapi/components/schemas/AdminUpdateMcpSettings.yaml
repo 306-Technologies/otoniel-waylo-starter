@@ -1,0 +1,18 @@
+type: object
+required: [settings]
+additionalProperties: false
+properties:
+  settings:
+    type: object
+    additionalProperties: false
+    required: [allow_writes]
+    properties:
+      allow_writes:
+        type: boolean
+        description: With a secret API key, the MCP tools may call routes with methods other than `GET`.
+      store_publishable_key:
+        type:
+          - string
+          - "null"
+        pattern: "^pk_[A-Za-z0-9]+$"
+        description: The publishable API key MCP store calls are sent with. `null` uses the oldest active key. Left unchanged when omitted.

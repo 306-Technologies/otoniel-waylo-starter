@@ -1,0 +1,11 @@
+type: object
+required: [key, label, type]
+properties:
+  key:
+    type: string
+    description: Path in the payload's `data`, for example `total` or `items.product_id`.
+  label:
+    type: string
+  type:
+    type: string
+    enum: [string, number, boolean, date]

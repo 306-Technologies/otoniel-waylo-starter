@@ -1,0 +1,41 @@
+get:
+  tags:
+    - Companies
+  operationId: storeGetMyCompanyCredit
+  summary: Get the buyer's company net terms
+  description: |
+    Whether the signed-in buyer's company has net terms, so the storefront
+    can offer pay by invoice (`pp_invoice_waylo-pay`) only when it's
+    allowed. `company_credit` is `null` when the company has no net terms.
+    A hint for the UI only: checkout refuses pay by invoice with
+    `net_terms_required` unless the company has `active` net terms.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: any
+  responses:
+    "200":
+      description: The company's net terms, or `null`
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - company_credit
+            properties:
+              company_credit:
+                oneOf:
+                  - $ref: ../components/schemas/StoreCompanyCredit.yaml
+                  - type: "null"
+          example:
+            company_credit:
+              status: active
+              terms_days: 30
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

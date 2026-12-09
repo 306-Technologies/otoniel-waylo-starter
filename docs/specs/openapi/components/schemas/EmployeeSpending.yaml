@@ -1,0 +1,46 @@
+type: object
+description: |
+  The signed-in buyer's limit and spend in one currency for the current
+  period. Spend is the total at placement of the buyer's orders in that
+  currency that aren't canceled. A hint for the UI: checkout enforces the
+  limit on the server.
+required:
+  - currency_code
+  - limit
+  - period
+  - period_start
+  - period_end
+  - spent
+  - remaining
+  - over_limit_action
+properties:
+  currency_code:
+    type: string
+  limit:
+    type:
+      - number
+      - "null"
+    description: "`null` when the buyer has no limit in this currency."
+  period:
+    $ref: ./SpendingPeriod.yaml
+  period_start:
+    type:
+      - string
+      - "null"
+    format: date-time
+    description: "`null` for `none`, which counts every order."
+  period_end:
+    type:
+      - string
+      - "null"
+    format: date-time
+    description: When spend resets. `null` for `none`.
+  spent:
+    type: number
+  remaining:
+    type:
+      - number
+      - "null"
+    description: Limit minus spend, never below 0. `null` with no limit.
+  over_limit_action:
+    $ref: ./OverLimitAction.yaml

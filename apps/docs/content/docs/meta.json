@@ -1,0 +1,18 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Guides---",
+    "index",
+    "authentication",
+    "errors",
+    "b2b",
+    "admin",
+    "commerce",
+    "---API reference---",
+    "store-api",
+    "admin-api",
+    "---Core API reference---",
+    "core-store-api",
+    "core-admin-api"
+  ]
+}

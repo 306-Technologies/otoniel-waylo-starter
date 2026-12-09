@@ -1,0 +1,104 @@
+get:
+  tags: [Imports]
+  operationId: getAdminImport
+  summary: Get an import
+  description: The import with its counts. Poll it while `running` to show progress. Needs `import:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    "200":
+      description: The import.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [import]
+            properties:
+              import:
+                $ref: ../components/schemas/Import.yaml
+          example:
+            {
+              "import": {
+                "id": "imp_01JD2K8Q4N",
+                "platform": "shopify",
+                "filename": "products_export_1.csv",
+                "status": "previewed",
+                "columns": ["Handle", "Title", "Body (HTML)", "Variant SKU", "Variant Price"],
+                "mapping": { "handle": "Handle", "title": "Title", "description": "Body (HTML)", "sku": "Variant SKU", "price": "Variant Price", "barcode": null },
+                "missing_fields": [],
+                "currency_code": "usd",
+                "stock_location_id": "sloc_01JD2K7Z3M",
+                "sales_channel_id": "sc_01JD2K7Y9P",
+                "image_base_url": null,
+                "counts": { "total": 3, "create": 2, "update": 0, "skip": 0, "error": 1, "created": 0, "updated": 0, "skipped": 0, "failed": 0 },
+                "created_at": "2026-11-18T10:00:00.000Z",
+                "confirmed_at": null,
+                "finished_at": null,
+                "last_error": null
+              }
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+delete:
+  tags: [Imports]
+  operationId: deleteAdminImport
+  summary: Discard an import
+  description: |
+    Deletes an import and its product rows. A `running` import can't be deleted. Products it already wrote stay in
+    the catalog. Needs `import:delete`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    "200":
+      description: Deleted.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, object, deleted]
+            properties:
+              id:
+                type: string
+              object:
+                type: string
+                enum: [import]
+              deleted:
+                type: boolean
+                enum: [true]
+          example:
+            { "id": "imp_01JD2K8Q4N", "object": "import", "deleted": true }
+    "400":
+      description: The import is running.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          example:
+            type: not_allowed
+            message: A running import can't be deleted
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,19 @@
+type: string
+description: |
+  - `quotes_disabled` (403): the `quote.enabled` setting is off.
+  - `invalid_quote_transition` (400): the quote's current status doesn't allow the action.
+  - `quote_expired` (400): the quote is past `expires_at`.
+  - `cart_empty` (400): the cart has no items.
+  - `cart_completed` (400): the cart has already been checked out.
+  - `cart_quoted` (400): the cart already has a quote, so it can't be quoted again or checked out.
+  - `item_not_in_quote` (400): a message's `item_id` is not a line item on the quote.
+  - `quote_not_editable` (400): a native order edit or draft order route was refused for a quote's draft order. Line and shipping edits and requesting the edit need `pending_merchant`; the rest are always refused (see the admin Quotes tag).
+enum:
+  - quotes_disabled
+  - invalid_quote_transition
+  - quote_expired
+  - cart_empty
+  - cart_completed
+  - cart_quoted
+  - item_not_in_quote
+  - quote_not_editable

@@ -1,0 +1,24 @@
+type: object
+description: Gives a company net terms, or changes the terms it has.
+additionalProperties: false
+required:
+  - status
+  - terms_days
+properties:
+  status:
+    $ref: ./CompanyCreditStatus.yaml
+  terms_days:
+    type: integer
+    minimum: 0
+    maximum: 365
+    description: Days the buyer has to pay an invoice.
+  credit_limit:
+    description: Most the company may owe on unpaid net-terms orders, in major units. Omit to keep the current limit; send `null` to remove it.
+    oneOf:
+      - type: number
+        minimum: 0
+      - type: "null"
+  currency_code:
+    type: string
+    pattern: "^[a-zA-Z]{3}$"
+    description: ISO 4217 code of `credit_limit`, one the store supports. Stored in lower case. Omit to keep the current currency, or the company's currency on a new record. Changing the currency of an existing limit needs `credit_limit` in the same request, or the request is refused with 400.

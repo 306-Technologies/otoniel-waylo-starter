@@ -1,0 +1,42 @@
+post:
+  tags: [Data Sync]
+  operationId: syncAdminDataSyncInventoryLevels
+  summary: Sync stock levels
+  description: |
+    Sets the sellable quantity of synced variants per stock location, each found by the variant's `source_id`. Reserved
+    quantities are never changed (ADR 0025, external stock and reservations). The variant must
+    manage inventory with a single inventory item. Needs `data_sync:edit` (staff users; secret API keys aren't limited by roles).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AdminSyncInventoryLevels.yaml
+        example:
+          {
+            "source_system": "erp",
+            "items": [{ "source_id": "ITEM-1001-M", "levels": [{ "location_id": "sloc_01JDT41B2C", "stocked_quantity": 140 }] }]
+          }
+  responses:
+    "200":
+      description: One result per item. `id` is the inventory item; `created` means a new location level was added.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/DataSyncBatchResult.yaml
+          example:
+            {
+              "source_system": "erp",
+              "results": [{ "source_id": "ITEM-1001-M", "status": "updated", "id": "iitem_01JDT41C3D", "error": null }],
+              "summary": { "created": 0, "updated": 1, "unchanged": 0, "failed": 0 }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

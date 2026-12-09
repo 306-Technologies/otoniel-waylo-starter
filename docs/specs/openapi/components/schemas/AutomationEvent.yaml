@@ -1,0 +1,14 @@
+type: object
+description: An event automations can run on, with the fields its payload carries and conditions can test.
+required: [name, label, group, fields]
+properties:
+  name:
+    type: string
+  label:
+    type: string
+  group:
+    type: string
+  fields:
+    type: array
+    items:
+      $ref: ./AutomationEventField.yaml

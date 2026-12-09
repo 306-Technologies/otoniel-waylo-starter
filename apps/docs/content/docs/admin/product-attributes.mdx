@@ -1,0 +1,29 @@
+---
+title: Product attributes
+description: Describe products with specifications buyers can read and filter by.
+---
+
+A product attribute is a specification products can have, such as material, voltage or certifications. You define the attribute once, then set its value on each product. Visible attributes show as **Specifications** on the product page; filterable ones become filters on the shop and category pages.
+
+## Create an attribute
+
+1. Go to **Settings > Product Attributes** and choose **Create**.
+2. Enter a **Label**. The **Handle** fills in from it; it can't change later.
+3. Choose a **Type**: *Text*, *Number* (with an optional unit, such as `mm`), *Yes / no*, *Single choice* or *Multiple choice*. For a choice type, add its options.
+4. Turn on **Filterable** to offer it as a filter, and **Visible** to show it on the product page. **Rank** sets the order, lowest first.
+
+Options of a choice attribute can be added, renamed and deleted from the attribute's page. Renaming an option updates every product that has it.
+
+## Set a product's values
+
+1. Go to **Products** and open the product.
+2. Under **Attributes**, choose **Edit**.
+3. Fill in the attributes the product has, and leave the others empty. Save.
+
+## Who can change attributes
+
+Attributes and their options follow the **Product attributes** area under **Settings > Access control**. A product's values are part of the product, so they follow the **Products** area.
+
+## API
+
+[`/admin/product-attributes`](/docs/admin-api/product-attributes/listAdminProductAttributes) and [`/admin/products/:id/attribute-values`](/docs/admin-api/product-attributes/setAdminProductAttributeValues). Storefronts read [`GET /store/product-attributes`](/docs/store-api/product-attributes/listStoreProductAttributes) and [`GET /store/products/:id/attribute-values`](/docs/store-api/product-attributes/listStoreProductAttributeValues), and filter search on the product index's `attribute_values` facet.

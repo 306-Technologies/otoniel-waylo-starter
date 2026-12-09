@@ -1,0 +1,33 @@
+type: object
+required:
+  - id
+  - title
+  - thumbnail
+  - quantity
+  - product_id
+  - variant_id
+  - sku
+properties:
+  id:
+    type: string
+  title:
+    type: string
+  thumbnail:
+    oneOf:
+      - type: string
+      - type: "null"
+  quantity:
+    type: integer
+  product_id:
+    oneOf:
+      - type: string
+      - type: "null"
+  variant_id:
+    oneOf:
+      - type: string
+      - type: "null"
+  sku:
+    description: The variant's SKU when the order was placed.
+    oneOf:
+      - type: string
+      - type: "null"

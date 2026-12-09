@@ -1,0 +1,8 @@
+type: string
+enum:
+  - latest
+  - stale
+description: |
+  `latest` when the PDF matches the order. `stale` once the order changed (an order edit, return, claim or
+  exchange, or an update to its addresses) and the PDF hasn't been generated again yet. A stale invoice still
+  downloads, showing the order as it was when the PDF was last generated.

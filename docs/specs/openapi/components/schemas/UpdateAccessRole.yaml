@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+properties:
+  name:
+    type: string
+    minLength: 1
+    maxLength: 100
+  description:
+    type:
+      - string
+      - "null"
+    maxLength: 500
+  permissions:
+    type: array
+    description: Replaces the role's permissions. Refused for a Super Admin role.
+    items:
+      type: string

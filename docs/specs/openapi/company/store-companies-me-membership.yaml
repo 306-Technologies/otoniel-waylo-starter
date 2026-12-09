@@ -1,0 +1,45 @@
+get:
+  tags:
+    - Companies
+  operationId: storeGetMyMembership
+  summary: Get my role and permissions
+  description: |
+    Returns the caller's employee ID, role, and effective permissions, or
+    `null` when the caller has no company. Clients use this to decide what
+    to show. The server checks permissions on every call regardless.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: any
+  responses:
+    "200":
+      description: The caller's membership
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - membership
+            properties:
+              membership:
+                oneOf:
+                  - $ref: ../components/schemas/CompanyMembership.yaml
+                  - type: "null"
+          example:
+            membership:
+              company_id: comp_01JB2X7Q8R
+              employee_id: emp_01JB2X7QA1
+              role: admin
+              status: active
+              company_status: active
+              permissions:
+                - manage_company
+                - manage_employees
+                - approve
+                - view_company_orders
+                - view_company_quotes
+                - shop
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml

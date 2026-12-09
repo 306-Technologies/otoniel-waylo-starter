@@ -1,0 +1,20 @@
+type: object
+additionalProperties: false
+description: The fields to change. `handle` and `type` can't change; create a new attribute instead.
+properties:
+  label:
+    type: string
+    minLength: 1
+    maxLength: 100
+  unit:
+    type: [string, "null"]
+    maxLength: 20
+    description: Only for `number` attributes.
+  is_filterable:
+    type: boolean
+  is_visible:
+    type: boolean
+  rank:
+    type: integer
+    minimum: 0
+    maximum: 10000

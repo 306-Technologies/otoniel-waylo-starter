@@ -1,0 +1,57 @@
+get:
+  tags:
+    - Automations
+  operationId: adminListAutomationColumns
+  summary: List the columns of the automations table
+  description: |
+    The columns the admin's automations table can show, in their default
+    order. The admin hides, shows and reorders them, and saves those
+    choices as views with Medusa's `/admin/views/automations/configurations`
+    routes. Needs the `view_configurations` feature flag, which Waylo
+    Commerce turns on.
+
+    In the Automations access area (`settings_automations`).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The table's columns
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - columns
+            properties:
+              columns:
+                type: array
+                items:
+                  $ref: ../components/schemas/AdminViewColumn.yaml
+          example:
+            columns:
+              - id: name
+                field: name
+                name: Name
+                data_type: string
+                category: field
+                sortable: true
+                hideable: false
+                default_visible: true
+                default_order: 100
+                context: display
+              - id: is_active
+                field: is_active
+                name: Status
+                data_type: boolean
+                category: status
+                sortable: true
+                hideable: true
+                default_visible: true
+                default_order: 500
+                context: display
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

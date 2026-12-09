@@ -1,0 +1,65 @@
+type: object
+description: A request for approval of one cart, with its decisions.
+required:
+  - id
+  - cart_id
+  - company_id
+  - status
+  - reasons
+  - required_approvals
+  - approvals_count
+  - cart_total
+  - currency_code
+  - requested_by
+  - expires_at
+  - decisions
+  - items
+  - cart_totals
+  - created_at
+  - updated_at
+properties:
+  id:
+    type: string
+  cart_id:
+    type: string
+  company_id:
+    type: string
+  status:
+    $ref: ./ApprovalRequestStatus.yaml
+  reasons:
+    type: array
+    items:
+      $ref: ./ApprovalReason.yaml
+  required_approvals:
+    type: integer
+    minimum: 1
+  approvals_count:
+    type: integer
+    minimum: 0
+  cart_total:
+    type: number
+    description: The cart total when approval was requested.
+  currency_code:
+    type: string
+  requested_by:
+    $ref: ./ApprovalPerson.yaml
+  expires_at:
+    type: string
+    format: date-time
+  decisions:
+    type: array
+    items:
+      $ref: ./ApprovalDecision.yaml
+  items:
+    type: array
+    description: The cart's line items now. Empty when the cart was deleted.
+    items:
+      $ref: ./ApprovalCartItem.yaml
+  cart_totals:
+    $ref: ./ApprovalCartTotals.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

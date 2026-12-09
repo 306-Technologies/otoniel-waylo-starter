@@ -1,0 +1,99 @@
+{
+  "name": "@waylo-commerce/company",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Companies, company addresses, and employees for B2B buyers",
+  "files": [
+    ".medusa/server",
+    "!.medusa/server/**/__tests__",
+    "src",
+    "index.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    },
+    "./package.json": "./package.json",
+    "./admin": {
+      "import": "./.medusa/server/src/admin/index.mjs",
+      "require": "./.medusa/server/src/admin/index.js",
+      "default": "./.medusa/server/src/admin/index.js"
+    },
+    "./workflows": "./.medusa/server/src/workflows/index.js",
+    "./membership": "./.medusa/server/src/membership/index.js",
+    "./cart-checks": "./.medusa/server/src/cart-checks/index.js",
+    "./spending": "./.medusa/server/src/spending/index.js",
+    "./modules/*": "./.medusa/server/src/modules/*/index.js",
+    "./*": "./.medusa/server/src/*.js"
+  },
+  "keywords": [
+    "medusa-plugin",
+    "medusa-v2"
+  ],
+  "scripts": {
+    "build": "medusa plugin:build && tsc --declaration --emitDeclarationOnly --outDir .medusa/server",
+    "dev": "medusa plugin:develop",
+    "db:generate": "medusa plugin:db:generate",
+    "lint": "medusa lint",
+    "check-types": "tsc --noEmit && tsc --noEmit -p src/admin/tsconfig.json",
+    "test:unit": "TEST_TYPE=unit NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --passWithNoTests",
+    "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit"
+  },
+  "dependencies": {
+    "@waylo-commerce/admin-ui": "workspace:*",
+    "@waylo-commerce/b2b-settings": "workspace:*",
+    "@waylo-commerce/types": "workspace:*",
+    "@waylo-commerce/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@hookform/resolvers": "5.5.7",
+    "@medusajs/admin-sdk": "2.22.0",
+    "@medusajs/cli": "2.22.0",
+    "@medusajs/dashboard": "2.22.0",
+    "@medusajs/eslint-plugin": "2.22.0",
+    "@medusajs/framework": "2.22.0",
+    "@medusajs/icons": "2.22.0",
+    "@medusajs/js-sdk": "2.22.0",
+    "@medusajs/medusa": "2.22.0",
+    "@medusajs/test-utils": "2.22.0",
+    "@medusajs/ui": "4.2.7",
+    "@swc/core": "^1.7.28",
+    "@swc/jest": "^0.2.36",
+    "@tanstack/react-query": "5.64.2",
+    "@types/jest": "^29.5.13",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "^20.12.11",
+    "@types/react": "^18.3.2",
+    "@types/react-dom": "^18.2.25",
+    "eslint": "^9.39.4",
+    "jest": "^29.7.0",
+    "jiti": "^2.7.0",
+    "jsonwebtoken": "9.0.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "7.83.0",
+    "react-router-dom": "7.18.2",
+    "ts-node": "^10.9.2",
+    "typescript": "5.9.2",
+    "zod": "4.2.0"
+  },
+  "peerDependencies": {
+    "@hookform/resolvers": "5.5.7",
+    "@medusajs/admin-sdk": "2.22.0",
+    "@medusajs/dashboard": "2.22.0",
+    "@medusajs/framework": "2.22.0",
+    "@medusajs/icons": "2.22.0",
+    "@medusajs/js-sdk": "2.22.0",
+    "@medusajs/medusa": "2.22.0",
+    "@medusajs/ui": "4.2.7",
+    "@tanstack/react-query": "5.64.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "7.83.0",
+    "react-router-dom": "7.18.2",
+    "zod": "4.2.0"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

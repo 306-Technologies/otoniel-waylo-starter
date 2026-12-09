@@ -1,0 +1,11 @@
+description: Invalid input, or a company rule was broken. Rule failures carry a `CompanyErrorCode`; schema validation failures carry no code.
+content:
+  application/json:
+    schema:
+      anyOf:
+        - $ref: ../schemas/CompanyError.yaml
+        - $ref: ../schemas/Error.yaml
+    example:
+      code: last_owner
+      type: not_allowed
+      message: A company must keep at least one active owner.

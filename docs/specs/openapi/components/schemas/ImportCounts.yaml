@@ -1,0 +1,24 @@
+type: object
+description: |
+  Products by planned action, then by outcome once the import runs. Once an import has ended, no product is `pending`,
+  so `created + updated + skipped + failed` equals `total`.
+required: [total, create, update, skip, error, created, updated, skipped, failed]
+properties:
+  total:
+    type: integer
+  create:
+    type: integer
+  update:
+    type: integer
+  skip:
+    type: integer
+  error:
+    type: integer
+  created:
+    type: integer
+  updated:
+    type: integer
+  skipped:
+    type: integer
+  failed:
+    type: integer

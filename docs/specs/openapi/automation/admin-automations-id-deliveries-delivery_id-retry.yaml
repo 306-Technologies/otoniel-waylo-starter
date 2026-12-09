@@ -1,0 +1,80 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: delivery_id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags: [Automations]
+  operationId: retryAdminAutomationDelivery
+  summary: Retry a delivery
+  description: Sends a `failed` or `retrying` delivery again now, with the same `webhook-id` and payload. A failure schedules retries again. Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The delivery after the attempt.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [delivery]
+            properties:
+              delivery:
+                $ref: ../components/schemas/AutomationDelivery.yaml
+          example:
+            {
+              "delivery": {
+                "id": "autodel_01JCA1Q2R5",
+                "automation_id": "auto_01JCA1Q2R3",
+                "action_id": "autoact_01JCA1Q2R4",
+                "action_type": "webhook",
+                "event_name": "order.placed",
+                "event_id": "evt_01JCA1Q2R6",
+                "status": "delivered",
+                "attempts": 1,
+                "is_test": false,
+                "payload": {
+                  "id": "evt_01JCA1Q2R6",
+                  "type": "order.placed",
+                  "version": "v1",
+                  "timestamp": "2026-11-12T09:05:00.000Z",
+                  "data": {
+                    "id": "order_01JCA1Q2R7",
+                    "display_id": 1042,
+                    "total": 1250,
+                    "currency_code": "usd"
+                  }
+                },
+                "next_attempt_at": null,
+                "last_attempt_at": "2026-11-12T09:05:01.000Z",
+                "response_status": 200,
+                "last_error": null,
+                "attempt_log": [
+                  {
+                    "attempt": 1,
+                    "ok": true,
+                    "response_status": 200,
+                    "error": null,
+                    "attempted_at": "2026-11-12T09:05:01.000Z"
+                  }
+                ],
+                "created_at": "2026-11-12T09:05:00.000Z",
+                "updated_at": "2026-11-12T09:05:01.000Z"
+              }
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,7 @@
+type: string
+description: |
+  `pending` until the import reaches the product. Products planned as `error` end `failed` with their reason, those
+  planned as `skip` end `skipped`, products left when an import is canceled end `skipped`, and products left when an
+  import fails end `failed` with the import's `last_error`. A `failed` product
+  carries a `reason`; the rest of the import still runs.
+enum: [pending, created, updated, skipped, failed]

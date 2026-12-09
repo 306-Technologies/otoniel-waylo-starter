@@ -1,0 +1,27 @@
+type: object
+description: |
+  A filterable product attribute, for the listing filters. Its search facet values are the `attribute_values` entries
+  `<handle>:<value>` on the product search index.
+required: [handle, label, type, unit, rank, options]
+properties:
+  handle:
+    type: string
+  label:
+    type: string
+  type:
+    $ref: ./ProductAttributeType.yaml
+  unit:
+    type: [string, "null"]
+  rank:
+    type: integer
+  options:
+    type: array
+    description: The choices of a `select` or `multi_select` attribute, by rank. Empty for other types.
+    items:
+      type: object
+      required: [value, rank]
+      properties:
+        value:
+          type: string
+        rank:
+          type: integer

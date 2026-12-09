@@ -1,0 +1,8 @@
+type: object
+description: A product a `per_measure` rule can target, because at least one of its variants has the net content.
+required: [id, title]
+properties:
+  id:
+    type: string
+  title:
+    type: string

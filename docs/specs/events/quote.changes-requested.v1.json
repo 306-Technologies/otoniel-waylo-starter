@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:quote.changes-requested:v1",
+  "title": "quote.changes-requested",
+  "description": "The buyer asked for changes to a sent or rejected quote. The quote is pending_merchant again. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Quote ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "quo_01JBA3K7Q2"
+    }
+  ]
+}

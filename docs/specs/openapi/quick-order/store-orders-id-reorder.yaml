@@ -1,0 +1,65 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Quick Order
+  operationId: storeReorder
+  summary: Add a past order's items to a cart
+  description: |
+    Adds the items of one of the signed-in customer's orders to their cart, at today's prices and in the quantities ordered.
+    Lines whose variant is no longer sold come back in `skipped`.
+    Order rules and the approval lock apply as for any add. Another customer's order or cart is 404.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: none
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [cart_id]
+          additionalProperties: false
+          properties:
+            cart_id:
+              type: string
+        example:
+          cart_id: cart_01JBC2M1A0
+  responses:
+    "200":
+      description: Items added
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [cart_id, added, skipped]
+            properties:
+              cart_id:
+                type: string
+              added:
+                type: integer
+              skipped:
+                type: array
+                items:
+                  $ref: ../components/schemas/ReorderSkippedLine.yaml
+          example:
+            cart_id: cart_01JBC2M1A0
+            added: 3
+            skipped:
+              - title: Floor squeegee
+                variant_id: variant_01JBC2M1C4
+                quantity: 2
+                reason: variant_unavailable
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

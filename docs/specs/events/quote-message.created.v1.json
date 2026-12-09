@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:quote-message.created:v1",
+  "title": "quote-message.created",
+  "description": "A buyer or merchant added a message to a quote. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id",
+    "quote_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Quote message ID"
+    },
+    "quote_id": {
+      "type": "string",
+      "description": "Quote ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "qmsg_01JBA3M1X4",
+      "quote_id": "quo_01JBA3K7Q2"
+    }
+  ]
+}

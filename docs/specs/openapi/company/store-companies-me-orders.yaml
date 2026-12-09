@@ -1,0 +1,103 @@
+get:
+  tags:
+    - Companies
+  operationId: storeListMyCompanyOrders
+  summary: List my company's orders
+  description: |
+    Every order placed for the caller's company, newest first unless `order` says otherwise, with who placed it. Draft orders (quotes) are left out.
+    Buyers without `view_company_orders` use Medusa's `GET /store/orders` for their own orders.
+
+    Errors: `permission_denied`.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: view_company_orders
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    - name: order
+      in: query
+      description: Field to sort by. Prefix with `-` for descending. Defaults to `-created_at`.
+      schema:
+        type: string
+    - name: customer_id
+      in: query
+      description: Only orders placed by this customer.
+      schema:
+        type: string
+    - name: created_after
+      in: query
+      description: Only orders placed at or after this time.
+      schema:
+        type: string
+        format: date-time
+  responses:
+    "200":
+      description: Company orders
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - orders
+              - count
+              - limit
+              - offset
+            properties:
+              orders:
+                type: array
+                items:
+                  $ref: ../components/schemas/CompanyOrder.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            orders:
+              - id: order_01JB2X7QZ3
+                display_id: 3
+                status: pending
+                fulfillment_status: not_fulfilled
+                payment_status: authorized
+                currency_code: eur
+                total: 4094
+                item_count: 131
+                po_number: PO-2026-0418
+                placed_by:
+                  id: cus_01JB2X7QF4
+                  email: jordan@northwind.example
+                  first_name: Jordan
+                  last_name: Lee
+                items:
+                  - id: ordli_01JB2X7R0A
+                    title: Crew Hoodie
+                    thumbnail: null
+                    quantity: 40
+                    product_id: prod_01JB2X7R1B
+                    variant_id: variant_01JB2X7R2C
+                    sku: HOOD-BLK-XL
+                created_at: "2026-11-26T13:05:00.000Z"
+            count: 1
+            limit: 20
+            offset: 0
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

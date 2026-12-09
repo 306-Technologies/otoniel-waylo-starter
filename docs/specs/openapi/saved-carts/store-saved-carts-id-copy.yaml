@@ -1,0 +1,59 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+post:
+  tags:
+    - Saved Carts
+  operationId: storeCopySavedCart
+  summary: Copy a saved cart into a cart
+  description: |
+    Adds every item of a saved cart to one of the signed-in customer's carts, at that cart's prices. The saved cart is
+    left as it is. This is how a colleague checks out a shared cart: each buyer checks out their own cart, so two
+    people never pay for the same one. Needs `shop` in an active company for a colleague's cart. Lines with no
+    variant are skipped.
+  security:
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  x-waylo-permission: shop
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [cart_id]
+          additionalProperties: false
+          properties:
+            cart_id:
+              type: string
+        example:
+          cart_id: cart_01JBC2P7Q2
+  responses:
+    "200":
+      description: Items added
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [cart_id, added]
+            properties:
+              cart_id:
+                type: string
+              added:
+                type: integer
+          example:
+            cart_id: cart_01JBC2P7Q2
+            added: 2
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "403":
+      $ref: ../components/responses/CompanyForbidden.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

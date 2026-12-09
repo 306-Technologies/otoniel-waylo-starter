@@ -1,0 +1,5 @@
+type: string
+description: "`active` lets the company's buyers pay on net terms. `on_hold` keeps the terms but blocks new net-terms orders."
+enum:
+  - active
+  - on_hold

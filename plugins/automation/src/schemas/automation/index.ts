@@ -1,0 +1,5 @@
+export * from "./automation-conditions.schema"
+export * from "./create-automation.schema"
+export * from "./list-automation-deliveries.schema"
+export * from "./list-automations.schema"
+export * from "./update-automation.schema"

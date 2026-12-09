@@ -1,0 +1,36 @@
+type: object
+description: |
+  Everything the storefront needs to explain checkout for one cart. Hints
+  only: completing the cart runs the same checks on the server.
+required: [cart_id, can_checkout, blocking, approval, spending]
+properties:
+  cart_id:
+    type: string
+  can_checkout:
+    type: boolean
+    description: "`true` when `blocking` is empty."
+  blocking:
+    type: array
+    items:
+      $ref: ./B2BBlockingCode.yaml
+  approval:
+    type: object
+    required: [required, reasons, request]
+    properties:
+      required:
+        type: boolean
+        description: The cart needs an approved request to check out.
+      reasons:
+        type: array
+        items:
+          $ref: ./ApprovalReason.yaml
+      request:
+        description: The cart's latest request, or `null` if it never had one.
+        oneOf:
+          - $ref: ./ApprovalRequest.yaml
+          - type: "null"
+  spending:
+    description: The buyer's spending in the cart's currency. `null` for customers without a company.
+    oneOf:
+      - $ref: ./EmployeeSpending.yaml
+      - type: "null"

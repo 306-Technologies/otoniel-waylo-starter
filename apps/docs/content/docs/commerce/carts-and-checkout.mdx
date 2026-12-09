@@ -1,0 +1,45 @@
+---
+title: Carts and checkout
+description: From an empty cart to a placed order.
+---
+
+A **cart** collects items, addresses, a shipping method, and a payment session. Completing it places an [order](/docs/commerce/orders). Every call below needs the publishable API key; send the customer's token too when they are signed in.
+
+## The checkout flow
+
+| Step | Call |
+|---|---|
+| 1. Create the cart | [`POST /store/carts`](/docs/core-store-api/carts/PostCarts) with `region_id`. Store the cart ID on the client. |
+| 2. Add items | [`POST /store/carts/{id}/line-items`](/docs/core-store-api/carts/PostCartsIdLineItems) with `variant_id` and `quantity`. |
+| 3. Set email and addresses | [`POST /store/carts/{id}`](/docs/core-store-api/carts/PostCartsId) |
+| 4. Pick shipping | [List options](/docs/core-store-api/shipping-options/GetShippingOptions) with `cart_id`, then [add a shipping method](/docs/core-store-api/carts/PostCartsIdShippingMethods). |
+| 5. Start payment | [Create a payment collection](/docs/core-store-api/payment-collections/PostPaymentCollections) for the cart, then [a payment session](/docs/core-store-api/payment-collections/PostPaymentCollectionsIdPaymentSessions) with a provider from the region. |
+| 6. Complete | [`POST /store/carts/{id}/complete`](/docs/core-store-api/carts/PostCartsIdComplete) |
+
+```bash
+curl -X POST http://localhost:9000/store/carts/cart_.../complete \
+  -H "x-publishable-api-key: pk_..." \
+  -H "Authorization: Bearer <customer token>"
+```
+
+## Rules
+
+- The cart's region sets its currency. Changing the region reprices every line.
+- Prices are recalculated on every change, from the current [prices and price lists](/docs/commerce/pricing). You can't set a line price from the store.
+- Only variants that are in the cart's sales channel and in stock (or allow backorders) can be added. See [Inventory](/docs/commerce/inventory).
+- A cart created by a signed-in customer belongs to them. To attach a guest cart after sign-in, call [Set cart customer](/docs/core-store-api/carts/PostCartsIdCustomer).
+- Changing items or the region after step 5 can change the total. Create the payment session again before completing.
+- Apply discount codes with [Add promotions](/docs/core-store-api/carts/PostCartsIdPromotions). See [Promotions](/docs/commerce/promotions).
+
+## Completing
+
+Completion creates the order, then reserves stock (along with linking the order, counting promotion usage, and sending `order.placed`), then authorizes payment. If anything fails, nothing is kept.
+
+- Success returns `{ "type": "order", "order": { ... } }`. Clear the stored cart ID.
+- A payment that fails or needs more steps returns `200` with `{ "type": "cart", "cart": { ... }, "error": { ... } }`. Show the error and let the buyer retry.
+- Other failures, such as a missing shipping method or a rule check, return a normal [error](/docs/errors).
+- A second complete call while the first is still running returns `409`.
+
+## Company carts
+
+A cart created by a company employee is linked to their company, and checkout adds company rules on top of the ones above. See [Company checkout](/docs/b2b/checkout).

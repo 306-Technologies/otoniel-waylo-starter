@@ -1,0 +1,7 @@
+type: string
+enum: [variant, product]
+description: |
+  Where the rule comes from.
+  - `variant`: the variant's own rule. `id` is that rule's.
+  - `product`: the variant has no rule of its own, so its product's rule applies. `id` is the product rule's, so variants
+    of one product share it.

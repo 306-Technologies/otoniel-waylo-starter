@@ -1,0 +1,11 @@
+{
+  "title": "Admin",
+  "pages": [
+    "staff-access",
+    "automations",
+    "mcp",
+    "tax-rules",
+    "quantity-rules",
+    "product-attributes"
+  ]
+}

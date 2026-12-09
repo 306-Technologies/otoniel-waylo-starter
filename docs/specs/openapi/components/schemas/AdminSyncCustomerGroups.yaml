@@ -1,0 +1,20 @@
+type: object
+additionalProperties: false
+required: [source_system, items]
+properties:
+  source_system:
+    $ref: ./DataSyncSourceSystem.yaml
+  items:
+    type: array
+    minItems: 1
+    maxItems: 500
+    items:
+      type: object
+      additionalProperties: false
+      required: [source_id, name]
+      properties:
+        source_id:
+          $ref: ./DataSyncSourceId.yaml
+        name:
+          type: string
+          maxLength: 255

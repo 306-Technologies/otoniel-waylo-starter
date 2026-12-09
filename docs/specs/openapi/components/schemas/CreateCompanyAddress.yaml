@@ -1,0 +1,12 @@
+unevaluatedProperties: false
+allOf:
+  - $ref: ./CompanyAddressFields.yaml
+  - type: object
+    required:
+      - type
+    properties:
+      type:
+        $ref: ./CompanyAddressType.yaml
+      is_default:
+        type: boolean
+        default: false

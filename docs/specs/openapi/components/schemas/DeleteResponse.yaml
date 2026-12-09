@@ -1,0 +1,13 @@
+type: object
+required:
+  - id
+  - object
+  - deleted
+properties:
+  id:
+    type: string
+  object:
+    type: string
+  deleted:
+    type: boolean
+    const: true

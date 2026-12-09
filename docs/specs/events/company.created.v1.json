@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:waylo-commerce:event:company.created:v1",
+  "title": "company.created",
+  "description": "A company was created, by a merchant or through buyer signup. Consumers read current state from the API; the payload carries IDs only. New fields may be added in v1; consumers ignore fields they do not know.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Company ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "comp_01JB2X7Q8R"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+name: Deploy
+
+# Builds the server, worker, storefront, CMS and docs images, pushes them to GHCR,
+# then redeploys on Coolify: the server first (it runs the migrations), then the
+# worker, storefront, CMS and docs site. Two branches deploy, each to its own GitHub environment
+# and image tag: `deploy` -> production, `staging` -> staging.
+# See docs/deployment.md.
+on:
+  push:
+    branches: [deploy, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/waylo-commerce
+  # The image tag Coolify pulls in each environment is the branch name.
+  RELEASE_TAG: ${{ github.ref_name }}
+
+jobs:
+  api:
+    name: Build server and worker
+    if: github.ref_name == 'deploy' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase image prefix
+        run: echo "IMAGE_PREFIX=${IMAGE_PREFIX,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/server.Dockerfile
+          target: server
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-server:${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/server.Dockerfile
+          target: worker
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-worker:${{ github.sha }}
+          cache-from: type=gha,scope=api
+
+  storefront:
+    name: Build storefront
+    if: github.ref_name == 'deploy' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'deploy' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase image prefix
+        run: echo "IMAGE_PREFIX=${IMAGE_PREFIX,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/storefront.Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-storefront:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_MEDUSA_BACKEND_URL=${{ vars.NEXT_PUBLIC_MEDUSA_BACKEND_URL }}
+            NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_BASE_URL=${{ vars.NEXT_PUBLIC_BASE_URL }}
+            NEXT_PUBLIC_DEFAULT_REGION=${{ vars.NEXT_PUBLIC_DEFAULT_REGION }}
+            NEXT_PUBLIC_STORE_NAME=${{ vars.NEXT_PUBLIC_STORE_NAME }}
+          cache-from: type=gha,scope=storefront-${{ github.ref_name }}
+          cache-to: type=gha,scope=storefront-${{ github.ref_name }},mode=max
+
+  cms:
+    name: Build CMS
+    if: github.ref_name == 'deploy' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase image prefix
+        run: echo "IMAGE_PREFIX=${IMAGE_PREFIX,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/cms.Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-cms:${{ github.sha }}
+          cache-from: type=gha,scope=cms
+          cache-to: type=gha,scope=cms,mode=max
+
+  docs:
+    name: Build docs site
+    if: github.ref_name == 'deploy' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase image prefix
+        run: echo "IMAGE_PREFIX=${IMAGE_PREFIX,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/docs.Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-docs:${{ github.sha }}
+          cache-from: type=gha,scope=docs
+          cache-to: type=gha,scope=docs,mode=max
+
+  release:
+    name: Promote and redeploy
+    needs: [api, storefront, cms, docs]
+    if: github.ref_name == 'deploy' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'deploy' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check settings
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          SERVER_UUID: ${{ vars.COOLIFY_SERVER_UUID }}
+          WORKER_UUID: ${{ vars.COOLIFY_WORKER_UUID }}
+          STOREFRONT_UUID: ${{ vars.COOLIFY_STOREFRONT_UUID }}
+          CMS_UUID: ${{ vars.COOLIFY_CMS_UUID }}
+          DOCS_UUID: ${{ vars.COOLIFY_DOCS_UUID }}
+        run: |
+          case "${COOLIFY_URL:-}" in
+            https://*) ;;
+            *) echo "::error::COOLIFY_URL must be set and use https"; exit 1 ;;
+          esac
+          for name in COOLIFY_TOKEN SERVER_UUID WORKER_UUID STOREFRONT_UUID CMS_UUID DOCS_UUID; do
+            if [ -z "$(printenv "$name")" ]; then
+              echo "::error::$name is not set in the ${{ github.ref_name == 'deploy' && 'production' || 'staging' }} environment"
+              exit 1
+            fi
+          done
+      - name: Release server, then worker, storefront, CMS and docs
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          SERVER_UUID: ${{ vars.COOLIFY_SERVER_UUID }}
+          WORKER_UUID: ${{ vars.COOLIFY_WORKER_UUID }}
+          STOREFRONT_UUID: ${{ vars.COOLIFY_STOREFRONT_UUID }}
+          CMS_UUID: ${{ vars.COOLIFY_CMS_UUID }}
+          DOCS_UUID: ${{ vars.COOLIFY_DOCS_UUID }}
+        run: |
+          set -eu
+          host="${COOLIFY_URL#https://}"
+          echo "::add-mask::${host%%/*}"
+          base="${COOLIFY_URL%/}/api/v1"
+          out="$RUNNER_TEMP/coolify.json"
+          prefix="${IMAGE_PREFIX,,}"
+
+          promote() {
+            for image in "$@"; do
+              docker buildx imagetools create \
+                --tag "$prefix-$image:$RELEASE_TAG" "$prefix-$image:$GITHUB_SHA"
+            done
+          }
+
+          call() {
+            code=$(curl --silent --output "$out" --write-out '%{http_code}' \
+              --header "Authorization: Bearer ${COOLIFY_TOKEN}" "$@")
+            case "$code" in 2*) ;; *) echo "::error::Coolify returned HTTP $code"; exit 1 ;; esac
+          }
+
+          deploy_and_wait() {
+            call --request POST "$base/deploy?uuid=$1&force=false"
+            ids=$(jq -r '.deployments[].deployment_uuid' "$out")
+            [ -n "$ids" ] || { echo "::error::Coolify started no deployment"; exit 1; }
+            for id in $ids; do
+              status=""
+              for _ in $(seq 1 120); do
+                call "$base/deployments/$id"
+                status=$(jq -r '.status' "$out")
+                case "$status" in
+                  finished) echo "deployment finished"; break ;;
+                  failed|cancelled*) echo "::error::Coolify deployment $status"; exit 1 ;;
+                esac
+                sleep 10
+              done
+              [ "$status" = "finished" ] || { echo "::error::Coolify deployment timed out"; exit 1; }
+            done
+          }
+
+
+          # The server migrates, so the other services only move once it is up.
+          promote server
+          deploy_and_wait "$SERVER_UUID"
+          promote worker storefront cms docs
+          deploy_and_wait "$WORKER_UUID,$STOREFRONT_UUID,$CMS_UUID,$DOCS_UUID"

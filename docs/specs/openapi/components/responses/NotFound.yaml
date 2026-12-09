@@ -1,0 +1,8 @@
+description: Not found, or not visible to the caller.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml
+    example:
+      type: not_found
+      message: Company address with id caddr_01JB2X7QC2 was not found

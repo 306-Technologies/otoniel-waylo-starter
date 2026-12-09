@@ -1,0 +1,52 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags:
+    - Companies
+  operationId: adminGetOrderNetTerms
+  summary: Get an order's invoice due date
+  description: |
+    The net terms an order was placed on when it was paid by invoice
+    (`pp_invoice_waylo-pay`): the terms, the due date and when it was
+    settled. `null` for an order not paid by invoice, or one placed
+    without net terms.
+
+    Capturing the order's payment is how a merchant marks the invoice
+    paid; `settled_at` is set once nothing is owed.
+
+    In the Orders access area (`orders`).
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The order's net terms, or `null`
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - net_terms_order
+            properties:
+              net_terms_order:
+                oneOf:
+                  - $ref: ../components/schemas/NetTermsOrder.yaml
+                  - type: "null"
+          example:
+            net_terms_order:
+              order_id: order_01JD8M3Q7R
+              company_id: comp_01JD8KX2N4
+              terms_days: 14
+              due_at: "2026-12-15T22:34:22.049Z"
+              settled_at: null
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

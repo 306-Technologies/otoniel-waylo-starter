@@ -1,0 +1,58 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: The product's ID.
+    schema:
+      type: string
+get:
+  tags: [Price Tiers]
+  operationId: listStoreProductPriceTiers
+  summary: List a product's volume prices
+  description: |
+    The unit price per quantity range for each variant of a published product in the publishable key's sales channels,
+    worked out with the same pricing context as the cart: the region's currency and the signed-in customer's groups
+    (so a company's price lists apply). Adjacent ranges with the same price are merged. Variants with a single price
+    for every quantity are left out. The cart prices each line by its quantity on its own; this route only shows the
+    tiers. When the catalog hides prices from the caller (`catalog.visibility` is `login_to_see_prices`),
+    `price_tiers` is left out of the response.
+  security:
+    - publishable_api_key: []
+    - publishable_api_key: []
+      jwt_token: []
+    - publishable_api_key: []
+      cookie_auth: []
+  parameters:
+    - name: region_id
+      in: query
+      required: true
+      description: The region whose currency and prices apply.
+      schema:
+        type: string
+  responses:
+    "200":
+      description: The product's price tiers, ordered by variant and `min_quantity`.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              price_tiers:
+                type: array
+                items:
+                  $ref: ../components/schemas/VariantPriceTier.yaml
+          example:
+            {
+              "price_tiers": [
+                { "variant_id": "variant_01JDT3ZQ7P", "currency_code": "eur", "min_quantity": 1, "max_quantity": 9, "amount": 9.95 },
+                { "variant_id": "variant_01JDT3ZQ7P", "currency_code": "eur", "min_quantity": 10, "max_quantity": 49, "amount": 8.5 },
+                { "variant_id": "variant_01JDT3ZQ7P", "currency_code": "eur", "min_quantity": 50, "max_quantity": null, "amount": 7.25 }
+              ]
+            }
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      description: "`catalog.visibility` is `login_to_view` and the caller isn't a signed-in buyer."
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

@@ -1,0 +1,5 @@
+type: string
+enum: [weight, volume]
+description: |
+  The net content a `per_measure` rule charges on: `weight` is the variant's net weight in grams, `volume` its net
+  volume in millilitres.

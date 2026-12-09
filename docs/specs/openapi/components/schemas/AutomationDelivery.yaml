@@ -1,0 +1,46 @@
+type: object
+description: One action's delivery of one event, with its attempts. Payloads can hold customer data, so deliveries sit in a restricted access area.
+required: [id, automation_id, action_id, action_type, event_name, event_id, status, attempts, is_test, payload, next_attempt_at, last_attempt_at, response_status, last_error, attempt_log, created_at, updated_at]
+properties:
+  id:
+    type: string
+    description: Also sent as the `webhook-id` header, the same on every retry.
+  automation_id:
+    type: string
+  action_id:
+    type: string
+  action_type:
+    $ref: ./AutomationActionType.yaml
+  event_name:
+    type: string
+  event_id:
+    type: string
+  status:
+    $ref: ./AutomationDeliveryStatus.yaml
+  attempts:
+    type: integer
+  is_test:
+    type: boolean
+  payload:
+    $ref: ./AutomationWebhookPayload.yaml
+  next_attempt_at:
+    type: ["string", "null"]
+    format: date-time
+  last_attempt_at:
+    type: ["string", "null"]
+    format: date-time
+  response_status:
+    type: ["integer", "null"]
+  last_error:
+    type: ["string", "null"]
+  attempt_log:
+    type: array
+    description: Every attempt, oldest first. Deliveries created before the attempt log existed have an empty log.
+    items:
+      $ref: ./AutomationDeliveryAttempt.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

@@ -1,0 +1,33 @@
+type: object
+description: |
+  A SKU that matched a variant. Rows with the same SKU are merged into one line and their quantities summed; `rows` lists
+  them. `unit_price` is the price of one unit for the cart's region and the buyer's customer groups; the cart applies
+  volume prices once the items are added. `available_quantity` is `null` when the variant's stock isn't managed.
+required: [sku, quantity, rows, variant_id, product_id, product_title, variant_title, thumbnail, unit_price, currency_code, available_quantity]
+properties:
+  sku:
+    type: string
+  quantity:
+    type: integer
+    minimum: 1
+  rows:
+    type: array
+    items:
+      type: integer
+      minimum: 1
+  variant_id:
+    type: string
+  product_id:
+    type: string
+  product_title:
+    type: string
+  variant_title:
+    type: [string, "null"]
+  thumbnail:
+    type: [string, "null"]
+  unit_price:
+    type: [number, "null"]
+  currency_code:
+    type: string
+  available_quantity:
+    type: [integer, "null"]

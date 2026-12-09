@@ -1,0 +1,9 @@
+description: The caller's role lacks the permission, or only an owner may do this.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/CompanyError.yaml
+    example:
+      code: permission_denied
+      type: forbidden
+      message: Your role does not have the manage_employees permission.

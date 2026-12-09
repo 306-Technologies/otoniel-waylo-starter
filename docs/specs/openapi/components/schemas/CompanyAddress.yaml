@@ -1,0 +1,77 @@
+type: object
+required:
+  - id
+  - company_id
+  - type
+  - is_default
+  - first_name
+  - last_name
+  - company
+  - address_1
+  - address_2
+  - city
+  - province
+  - postal_code
+  - country_code
+  - phone
+  - metadata
+  - created_at
+  - updated_at
+properties:
+  id:
+    type: string
+  company_id:
+    type: string
+  type:
+    $ref: ./CompanyAddressType.yaml
+  is_default:
+    type: boolean
+  first_name:
+    type:
+      - string
+      - "null"
+  last_name:
+    type:
+      - string
+      - "null"
+  company:
+    type:
+      - string
+      - "null"
+  address_1:
+    type:
+      - string
+      - "null"
+  address_2:
+    type:
+      - string
+      - "null"
+  city:
+    type:
+      - string
+      - "null"
+  province:
+    type:
+      - string
+      - "null"
+  postal_code:
+    type:
+      - string
+      - "null"
+  country_code:
+    type:
+      - string
+      - "null"
+    description: ISO 3166-1 alpha-2, lowercase
+  phone:
+    type:
+      - string
+      - "null"
+  metadata:
+    $ref: ./Metadata.yaml
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

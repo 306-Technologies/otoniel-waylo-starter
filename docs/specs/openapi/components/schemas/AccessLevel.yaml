@@ -1,0 +1,3 @@
+type: string
+description: How much of an area a role can use. `view` opens its pages, `edit` adds create and update, `full` adds delete.
+enum: [none, view, edit, full]

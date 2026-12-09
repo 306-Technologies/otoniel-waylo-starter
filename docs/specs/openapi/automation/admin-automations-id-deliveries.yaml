@@ -1,0 +1,103 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+get:
+  tags: [Automations]
+  operationId: listAdminAutomationDeliveries
+  summary: List deliveries
+  description: The automation's deliveries, newest first. Needs `settings_automations:view`.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  parameters:
+    - name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+    - name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+    - name: status
+      in: query
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas/AutomationDeliveryStatus.yaml
+  responses:
+    "200":
+      description: Deliveries.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [deliveries, count, limit, offset]
+            properties:
+              deliveries:
+                type: array
+                items:
+                  $ref: ../components/schemas/AutomationDelivery.yaml
+              count:
+                type: integer
+              limit:
+                type: integer
+              offset:
+                type: integer
+          example:
+            {
+              "deliveries": [
+                {
+                  "id": "autodel_01JCA1Q2R5",
+                  "automation_id": "auto_01JCA1Q2R3",
+                  "action_id": "autoact_01JCA1Q2R4",
+                  "action_type": "webhook",
+                  "event_name": "order.placed",
+                  "event_id": "evt_01JCA1Q2R6",
+                  "status": "delivered",
+                  "attempts": 1,
+                  "is_test": false,
+                  "payload": {
+                    "id": "evt_01JCA1Q2R6",
+                    "type": "order.placed",
+                    "version": "v1",
+                    "timestamp": "2026-11-12T09:05:00.000Z",
+                    "data": {
+                      "id": "order_01JCA1Q2R7",
+                      "display_id": 1042,
+                      "total": 1250,
+                      "currency_code": "usd"
+                    }
+                  },
+                  "next_attempt_at": null,
+                  "last_attempt_at": "2026-11-12T09:05:01.000Z",
+                  "response_status": 200,
+                  "last_error": null,
+                  "attempt_log": [
+                    {
+                      "attempt": 1,
+                      "ok": true,
+                      "response_status": 200,
+                      "error": null,
+                      "attempted_at": "2026-11-12T09:05:01.000Z"
+                    }
+                  ],
+                  "created_at": "2026-11-12T09:05:00.000Z",
+                  "updated_at": "2026-11-12T09:05:01.000Z"
+                }
+              ],
+              "count": 1,
+              "limit": 20,
+              "offset": 0
+            }
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml

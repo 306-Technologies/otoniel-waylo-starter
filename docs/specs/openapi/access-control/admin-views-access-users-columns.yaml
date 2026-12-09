@@ -1,0 +1,56 @@
+get:
+  tags: [Access Control]
+  operationId: adminListAccessUserColumns
+  summary: List the columns of the access users table
+  description: |
+    The columns the admin's users table on Roles & Permissions can show, in
+    their default order. The admin hides, shows and reorders them, and saves
+    those choices as views with Medusa's
+    `/admin/views/access-users/configurations` routes. Needs the
+    `view_configurations` feature flag, which Waylo Commerce turns on.
+
+    Super Admins only.
+  security:
+    - jwt_token: []
+    - cookie_auth: []
+    - secret_api_key: []
+  responses:
+    "200":
+      description: The table's columns
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - columns
+            properties:
+              columns:
+                type: array
+                items:
+                  $ref: ../components/schemas/AdminViewColumn.yaml
+          example:
+            columns:
+              - id: email
+                field: email
+                name: User
+                data_type: string
+                category: field
+                sortable: true
+                hideable: false
+                default_visible: true
+                default_order: 100
+                context: display
+              - id: role_ids
+                field: role_ids
+                name: Roles
+                data_type: string
+                category: field
+                sortable: false
+                hideable: true
+                default_visible: true
+                default_order: 200
+                context: display
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/AccessForbidden.yaml

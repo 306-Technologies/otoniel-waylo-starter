@@ -1,0 +1,20 @@
+type: object
+additionalProperties: false
+description: |
+  The variant's net content, replacing what it had. Send a weight, a volume or both; a field left out or `null` is cleared.
+  To remove both, delete the net content instead.
+properties:
+  net_weight:
+    type:
+      - number
+      - "null"
+    exclusiveMinimum: 0
+    maximum: 100000000
+    description: Net weight in grams.
+  net_volume:
+    type:
+      - number
+      - "null"
+    exclusiveMinimum: 0
+    maximum: 100000000
+    description: Net volume in millilitres.
